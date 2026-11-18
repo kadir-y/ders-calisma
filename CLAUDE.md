@@ -10,10 +10,10 @@ Build, lint, test ya da paket yöneticisi yok. Her sayfa tek dosyalık HTML: CSS
 
 ## Yapı
 
-- Kökteki `index.html` ders listesi, her ders klasörünün kendi `index.html` dizini var. Yeni ders: klasör aç, kök `index.html` listesine satır ekle, `README.md` tablosunu güncelle. Soru sayıları hem kök dizinde hem README'de elle yazılı; soru eklenip çıkarılınca ikisi de güncellenmeli.
+- Kökteki `index.html` ders listesi, her ders klasörünün kendi `index.html` dizini var. Linkler klasöre değil dosyaya verilir (`ileri_mikro/index.html`, `../index.html`), yoksa dosya tarayıcıda yerel açıldığında çalışmaz. Yeni ders: klasör aç, kök `index.html` listesine satır ekle, `README.md` tablosunu güncelle. Soru sayıları hem kök dizinde hem README'de elle yazılı; soru eklenip çıkarılınca ikisi de güncellenmeli.
 - `ag-programlama/` (BSM 451): `*-test.html` çoktan seçmeli testler, `bosluk-N-*.html` C kodu boşluk doldurma atölyeleri.
 - `finansal-okuryazarlik/` (SAU 751): `oran-analizi-deneme.html` deneme sınavı.
-- `ileri_mikro/` (İleri Mikroişlemciler, TM4C123): `kod-okuma-testi.html`, `adres-atolyesi.html`, `kod-atolyesi.html`. Kaynaklar aynı klasörde: derste yazdırılan kodlar `code.txt`–`code9.txt`, eski vizeler `ileri2026_paylasim/` (2021.pdf, ilerimikro2024.docx; gitignore'da). Bu ders için başka kaynak kullanılmıyor.
+- `ileri_mikro/` (İleri Mikroişlemciler, TM4C123): satır satır yazma sayfaları. `vize-2024-s1…s4.html`, `vize-2021-s1.html`, `vize-2021-s1-timer.html`, `vize-2021-s3.html` vize soruları; `code.html`, `code2.html`…`code9.html` derste yazdırılan dosyaların kendisi; `code7-duzeltilmis.html`, `code8-tamamlanmis.html` düzeltilmiş çözümler. Kaynaklar aynı klasörde: derste yazdırılan kodlar `code.txt`–`code9.txt`, eski vizeler `ileri2026_paylasim/` (2021.pdf, ilerimikro2024.docx; gitignore'da). Bu ders için başka kaynak kullanılmıyor. (Eski kod okuma testi, adres ve kod atölyeleri kullanıcının isteğiyle kaldırıldı; git geçmişinde `7fd149b`.)
 
 Sayfalar bir artifact şablonundan geliyor: `<title>` ve font linkleri `<body>` içinde duruyor. Renkler `:root` üzerinde token olarak tanımlı; koyu tema hem `@media (prefers-color-scheme: dark)` altında `:root:not([data-theme="light"])` ile hem de `:root[data-theme="dark"]` ile iki kez tanımlanıyor. Yeni renk eklerken üç bloğa da ekle.
 
@@ -29,14 +29,16 @@ Sayfalar bir artifact şablonundan geliyor: `<title>` ve font linkleri `<body>` 
 
 `QH` ve `QS` soru sırasına göre indeksli paralel diziler. Soru eklerken, silerken ya da sıralarken ikisi de aynı şekilde güncellenmeli, uzunlukları `Q` ile eşit kalmalı.
 
-**İleri Mikro sayfaları**:
-- `kod-okuma-testi.html`, Ağ Programlama test motorunun bir türevi. Alanlar `{sec, src, q, c?, o, quote, exp}`: `src` kaynak dosya ya da sınav sorusu, `c` soruya eklenen kod parçası. `q` ve `o` içinde `ters tırnak` kod olarak gösterilir.
-- `adres-atolyesi.html` soruları `GEN.m1`–`GEN.m5` ile her seferinde üretir.
-- `kod-atolyesi.html`'de görevler `TASKS` dizisinde; kodda `⟦n⟧` işaretleri `blanks[n]` ile eşleşir. Bir boşluk şu alanlarla kontrol edilir: `a` kabul edilen yazımlar (büyük/küçük harf duyarlı), `num` sayısal değer(ler), `chk` özel kontrol, `g` sırası önemsiz grup. Sayılar `evalNum` ile çözülür: `0x`, `0b`, onluk ve `GPIO_PIN_n|…` yazımlarının hepsi eşdeğer kabul edilir. Bir görevi değiştirdikten sonra her boşluğun `show` değeri `judgeTask` ile "ok" dönmeli.
+**İleri Mikro satır satır yazma**: 18 sayfa birebir aynı; yalnızca `<title>`, `<h1>` ve `const PAGE = "…"` satırı farklı. Her dosyada bütün görevler (`TASKS`) ve `code*.txt` dosyalarının metni (`RAW`) bulunuyor. Ortak koddaki bir düzeltme 18 dosyaya da aynen uygulanmalı; sonra `diff vize-2024-s1.html code.html` yalnızca o üç satırı göstermeli. Bir `code*.txt` değişirse `RAW` içindeki metni de bütün dosyalarda güncelle.
+- Görev alanları: `id`, `page` (dosya adı), `group` (dizindeki başlık), `title`, `src`, `text`, isteğe bağlı `circuit`, `given`, `vars`. `TASKS` sırası sayfaların önceki/sonraki sırasıdır.
+- Kod iki biçimde verilir. Vize görevlerinde `L` satır listesi: `[kod, not?, başka kabul edilen yazımlar?]`. Kod dosyası görevlerinde `raw: "codeN.txt"`, satır notları `notes` içinde, anahtar satırın boşlukları atılmış kodu; `#include` notları ortak `COMMON` sözlüğünde.
+- Satırdaki `//` sonrası ipucu olarak gösterilir, yazılmaz. `{ }`, `#include`, yorum ve `/* */` blok satırları hazır gösterilir. Karşılaştırmada bütün boşluklar atılır, büyük/küçük harf duyarlı. Durum `state()` ile: hedefin önekiyse sarı, ortak önekten sonra `TOL` (3) ve üstü karakter fazlaysa kırmızı, tam eşitse yeşil.
+- Bilgi kutusu `infoHtml()` ile kurulur: satırın notu, satırdaki her ad için görevin `vars` sözlüğü ya da genel `GL` sözlüğü, `0x`/`0b` sayıların bit açılımı, port adreslerinin maske/pin çözümü.
+- Görev değiştirdikten sonra her satırın kendi kodu ve alternatifleri `state()` ile "g" dönmeli. Ders dizinindeki (`ileri_mikro/index.html`) `data-total` satır sayıları elle yazılı; satır eklenip çıkarılınca güncellenmeli.
 
 ## Kayıt
 
-Cevaplar yalnızca `localStorage`'da tutuluyor, sunucu yok. Anahtarlar: testlerde `kN-test-v1`, boşluk atölyelerinde `bosluk-satir-<modül>-stats`, deneme sınavında `oran-deneme-v4`, İleri Mikro'da `mikro-okuma-v1`, `mikro-adres-v1`, `mikro-atolye-v1`. Kaydedilen veri soru sırasına bağlı; soru seti değişince eski cevapların yanlış sorulara eşlenmemesi için anahtardaki sürüm numarasını artır.
+Cevaplar yalnızca `localStorage`'da tutuluyor, sunucu yok. Anahtarlar: testlerde `kN-test-v1`, boşluk atölyelerinde `bosluk-satir-<modül>-stats`, deneme sınavında `oran-deneme-v4`, İleri Mikro'da `mikro-satir-v1` (görev başına satır girdileri `inp`, bakılan satırlar `peek`, dizinde gösterilen ilerleme `sum`). Kaydedilen veri soru sırasına bağlı; soru seti değişince eski cevapların yanlış sorulara eşlenmemesi için anahtardaki sürüm numarasını artır.
 
 ## İçerik kaynağı
 
