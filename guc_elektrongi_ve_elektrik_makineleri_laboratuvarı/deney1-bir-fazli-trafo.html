@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Bir Fazlı Transformatör Testi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: tek sütun soru kartları; üstte yapışkan ilerleme + filtre çubuğu. Alıntılar fosforlu kalem gibi işaretlenir. */
+:root {
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --ink: #142033;
+  --muted: #5b6779;
+  --line: #d6dde8;
+  --accent: #1d4fc4;
+  --accent-soft: #e3eafb;
+  --mark: #fff0a8;
+  --mark-ink: #3b3000;
+  --ok: #157a46;
+  --ok-soft: #e1f4e9;
+  --bad: #b42318;
+  --bad-soft: #fde7e5;
+  --s1: #1f66d1;
+  --s2: #c2410c;
+  --s3: #0f766e;
+  --s4: #7a3ee0;
+  --s5: #b4235a;
+  --s6: #8a6d00;
+  --genel: #5b6779;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1520; --surface: #172030; --ink: #e6ecf5; --muted: #9aa7ba; --line: #2a3546;
+    --accent: #7ea2ff; --accent-soft: #1d2a47; --mark: #4a3f10; --mark-ink: #fff3c4;
+    --ok: #5fd394; --ok-soft: #143325; --bad: #ff8a80; --bad-soft: #3a1a1a;
+    --s1: #6aa4ff; --s2: #ff9a62; --s3: #4fd1c2; --s4: #b896ff; --s5: #ff7fae; --s6: #e2c14a; --genel: #9aa7ba;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1520; --surface: #172030; --ink: #e6ecf5; --muted: #9aa7ba; --line: #2a3546;
+  --accent: #7ea2ff; --accent-soft: #1d2a47; --mark: #4a3f10; --mark-ink: #fff3c4;
+  --ok: #5fd394; --ok-soft: #143325; --bad: #ff8a80; --bad-soft: #3a1a1a;
+  --s1: #6aa4ff; --s2: #ff9a62; --s3: #4fd1c2; --s4: #b896ff; --s5: #ff7fae; --s6: #e2c14a; --genel: #9aa7ba;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--surface);
+}
+.wrap {
+  max-width: 820px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+header.intro { padding-block: 32px 20px; }
+.eyebrow {
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted);
+}
+h1 {
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(28px, 6vw, 40px);
+  line-height: 1.1; margin: 6px 0 12px; text-wrap: balance; letter-spacing: -0.01em;
+}
+.intro p { margin: 0 0 10px; max-width: 65ch; color: var(--muted); }
+.intro p strong { color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font-size: 14px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend mark { background: var(--mark); color: var(--mark-ink); padding: 0 4px; border-radius: 2px; }
+
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.bar .wrap { padding-block: 10px; display: grid; gap: 10px; }
+.score { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 14px; }
+.score b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; }
+.score .ok b { color: var(--ok); }
+.score .bad b { color: var(--bad); }
+.progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; display: flex; }
+.progress i { display: block; height: 100%; }
+.progress .p-ok { background: var(--ok); }
+.progress .p-bad { background: var(--bad); }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip {
+  font: 500 13px/1 var(--font-body); padding: 7px 11px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.chip:focus-visible, .opt:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+.btn {
+  font: 600 13px/1 var(--font-body); padding: 7px 11px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--line); background: transparent; color: var(--muted);
+}
+.btn:hover { color: var(--ink); border-color: var(--muted); }
+
+main { padding-block: 20px 60px; }
+.section-head {
+  display: flex; align-items: baseline; gap: 10px; margin: 28px 0 12px;
+  font-family: var(--font-display); font-weight: 800; font-size: 22px;
+}
+.section-head small { font: 400 13px var(--font-mono); color: var(--muted); }
+.list { display: grid; gap: 14px; }
+
+.q {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 18px 18px 16px; min-width: 0;
+  border-left: 4px solid var(--sec);
+}
+.q-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
+.num { font: 600 13px var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.tag {
+  font: 600 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
+  color: var(--sec); border: 1px solid currentColor; padding: 4px 6px; border-radius: 4px;
+}
+.src {
+  margin-left: auto; font: 500 12px/1 var(--font-mono); color: var(--accent);
+  background: var(--accent-soft); padding: 5px 8px; border-radius: 4px; white-space: nowrap;
+}
+.q h3 { font: 600 17px/1.45 var(--font-body); margin: 0 0 12px; text-wrap: pretty; }
+.opts { display: grid; gap: 8px; }
+.opt {
+  display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; text-align: left;
+  width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
+  background: transparent; color: var(--ink); font: 400 15px/1.45 var(--font-body); cursor: pointer;
+}
+.opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.opt:disabled { cursor: default; }
+.opt .l {
+  font: 600 13px/22px var(--font-mono); text-align: center; border-radius: 50%;
+  width: 24px; height: 24px; border: 1px solid var(--line); color: var(--muted);
+}
+.opt.is-right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.is-right .l { background: var(--ok); color: var(--surface); border-color: var(--ok); }
+.opt.is-wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.is-wrong .l { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.opt.dim { opacity: .55; }
+
+.fb { margin-top: 14px; display: grid; gap: 10px; }
+.verdict { font: 600 14px var(--font-body); }
+.verdict.ok { color: var(--ok); }
+.verdict.bad { color: var(--bad); }
+.quote {
+  margin: 0; padding: 10px 12px; border-radius: 6px; background: var(--bg);
+  border: 1px dashed var(--line); font-size: 15px;
+}
+.quote .where { display: block; font: 600 12px var(--font-mono); color: var(--accent); margin-bottom: 4px; }
+.quote mark { background: var(--mark); color: var(--mark-ink); padding: 1px 3px; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.exp { margin: 0; font-size: 15px; color: var(--ink); }
+.exp b { font-weight: 600; }
+.exp code, .q h3 code, .opt code { font-family: var(--font-mono); font-size: .92em; }
+.exp p { margin: 0 0 6px; }
+.exp ol, .exp ul { margin: 4px 0 6px; padding-left: 22px; display: grid; gap: 3px; }
+.exp .f { font-family: var(--font-mono); font-size: .9em; background: var(--bg); padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+.exp .res { font-weight: 600; color: var(--ok); }
+.q h3 .f, .opt .f { font-family: var(--font-mono); font-size: .92em; }
+.empty { text-align: center; color: var(--muted); padding: 40px 0; }
+@media (max-width: 520px) {
+  .src { margin-left: 0; }
+  .q { padding: 14px 14px 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fb { animation: fade .18s ease-out; }
+  @keyframes fade { from { opacity: .3; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
+}
+</style>
+
+<header class="wrap intro">
+  <a href="index.html" style="font:500 13px/1 var(--font-mono);color:var(--accent);text-decoration:none">← Elektrik Makineleri Lab.</a>
+  <div class="eyebrow" style="margin-top:14px">Elektrik Makineleri Lab. · Deney föyü bölüm 1</div>
+  <h1>Bir Fazlı Transformatör Deneyleri</h1>
+  <p>Boşta çalışma, kısa devre ve yüklü çalışma deneyleri; eşdeğer devre parametreleri ve regülasyon. Etiket: 2 kVA, 220 V, 4 A, 50 Hz.</p>
+  <p>Sayısal sorular adım adım çözülür: hangi ölçüm alındı, hangi formüle girdi, sonuç ne çıktı. Yanlış şıklar çoğunlukla sık yapılan hatalardan gelir; açıklama hangi hatanın hangi sonucu verdiğini gösterir.</p>
+  <div class="legend">
+    <span><b style="font-family:var(--font-mono);color:var(--accent)">Föy s.X · bölüm</b> = sorunun dayandığı yer</span>
+    <span><mark>sarı vurgu</mark> = föydeki ifade ya da formül</span>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="score">
+      <span>Cevaplanan <b id="s-done">0</b>/<b id="s-total">0</b></span>
+      <span class="ok">Doğru <b id="s-ok">0</b></span>
+      <span class="bad">Yanlış <b id="s-bad">0</b></span>
+      <span>Başarı <b id="s-pct">%0</b></span>
+    </div>
+    <div class="progress" aria-hidden="true"><i class="p-ok" id="p-ok"></i><i class="p-bad" id="p-bad"></i></div>
+    <div class="filters" role="toolbar" aria-label="Filtreler">
+      <button class="chip" id="f-all" data-sec="all" aria-pressed="true">Tümü</button>
+      <button class="chip" data-sec="GENEL" aria-pressed="false">Genel bilgi</button>
+      <button class="chip" data-sec="BOS" aria-pressed="false">Boşta</button>
+      <button class="chip" data-sec="KD" aria-pressed="false">Kısa devre</button>
+      <button class="chip" data-sec="ESD" aria-pressed="false">Eşdeğer devre</button>
+      <button class="chip" data-sec="YUK" aria-pressed="false">Yüklü · verim</button>
+      <button class="chip" data-sec="REG" aria-pressed="false">Regülasyon</button>
+      <span class="sep"></span>
+      <button class="chip" id="f-wrong" data-only="wrong" aria-pressed="false">Yanlışlarım</button>
+      <button class="chip" id="f-blank" data-only="blank" aria-pressed="false">Boşlar</button>
+      <span class="sep"></span>
+      <button class="btn" id="b-reveal">Tüm cevapları göster</button>
+      <button class="btn" id="b-reset">Sıfırla</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="main"></main>
+
+<script>
+// o[0] her zaman doğru cevaptır; şıklar soru id'sine göre sabit karıştırılır.
+// o[0] her zaman doğru cevaptır; şıklar soru sırasına göre sabit karıştırılır.
+// Sayısal sorular tek bir örnek ölçüm setini izler: boşta V1=220 V, I10=0,5 A, P10=22 W, V20=110 V;
+// kısa devre V1k=12 V, I1k=4 A, P1k=32 W. Böylece bir sorunun sonucu sonrakinde kullanılabiliyor.
+const Q = [
+// ───────────── GENEL BİLGİ ─────────────
+{sec:"GENEL",p:5,s:"1.1",q:"Transformatörde şebekeden beslenen sargıya ne ad verilir?",
+ o:["Primer sargı","Sekonder sargı","Tersiyer sargı","Alt gerilim sargısı","Uyarma sargısı"],
+ quote:"Beslenen sargı primer, diğer sargıya sekonder denir.",
+ exp:"Üst/alt gerilim adı sargının <b>gerilim seviyesini</b>, primer/sekonder adı <b>beslenip beslenmediğini</b> anlatır. Alçaltıcı trafoda primer üst gerilim sargısıdır; deneyde AG tarafından beslersen primer AG sargısı olur."},
+{sec:"GENEL",p:5,s:"1.1",q:"Üçgen bağlanmış üçüncü (tersiyer) sargı hangi amaçla kullanılır?",
+ o:["Dengesiz yüklerde bacaklardaki magnetik dengenin bozulmamasını sağlamak","Sekonder gerilimini iki katına çıkarmak","Demir kayıplarını sıfıra indirmek","Mıknatıslanma akımını ölçmek","Kısa devre akımını sınırlamak"],
+ quote:"dengesiz yüklerde bacaklardaki magnetik dengenin bozulmamasını sağlamak amacı ile ilaveten üçgen bağlanmış üçüncü bir sargı da (tersiyer) kullanılır.",
+ exp:"Tersiyer sargı üçgen bağlıdır; dengesiz yükte oluşan sıfır bileşen akılarını üçgen içinde dolaşan akımla dengeler."},
+{sec:"GENEL",p:5,s:"1.1",q:"Gerilimi ve akımı ölçmek amacıyla kullanılan transformatörlere ne denir?",
+ o:["Ölçü transformatörleri","Güç transformatörleri","Oto-transformatörler","Tersiyer transformatörler","Yalıtım transformatörleri"],
+ quote:"gerilimi ve akımı ölçmek amacıyla kullanılıyorsa, bunlara ölçü transformatörleri denir. Ölçü trafolarının gerilim ve akım transformatörleri olmak üzere iki çeşidi vardır.",
+ exp:"Üst gerilimden alt gerilime güç aktaranlar <b>güç</b>, ölçüm için kullanılanlar <b>ölçü</b> transformatörleridir. Ölçü trafolarının iki çeşidi var: gerilim ve akım trafosu."},
+{sec:"GENEL",p:6,s:"1.1 (1)",q:"f = 50 Hz, N<sub>1</sub> = 400 sarım ve Φ<sub>m</sub> = 2,5 mWb için primerde indüklenen E<sub>1</sub> kaç volttur?",
+ o:["222 V","314 V","157 V","444 V","0,222 V"],
+ quote:"E1 = 4.44 ⋅ f ⋅ N1 ⋅ φm   (1)",
+ exp:"<ol><li><span class=\"f\">4,44 = 2π/√2</span>: tepe akıdan efektif emk'ya geçiş katsayısı.</li><li>mWb → Wb: <span class=\"f\">2,5 mWb = 0,0025 Wb</span></li><li><span class=\"f\">E1 = 4,44 · 50 · 400 · 0,0025</span> = <span class=\"res\">222 V</span></li></ol><p>314 V çıkıyorsa √2'ye bölmeyi unutmuşsun (<span class=\"f\">2π·f·N·Φ</span> tepe değeri verir). 0,222 V çıkıyorsa mWb'yi iki kez çevirmişsin.</p>"},
+{sec:"GENEL",p:6,s:"1.1 (3)",q:"N<sub>1</sub> = 400, N<sub>2</sub> = 200 sarımlı trafonun primerinde E<sub>1</sub> = 220 V indükleniyorsa E<sub>2</sub> kaçtır?",
+ o:["110 V","440 V","220 V","55 V","880 V"],
+ quote:"E1 / E2 = N1 / N2   (3)",
+ exp:"<span class=\"f\">E2 = E1 · N2/N1 = 220 · 200/400</span> = <span class=\"res\">110 V</span>. İki emk de aynı Φ<sub>m</sub> ve aynı f ile indüklendiği için oranları yalnızca sarım sayılarına bağlıdır: (1)'i (2)'ye böl."},
+{sec:"GENEL",p:5,s:"1.1",q:"Sekonder yüklendiğinde primerdeki amper-sarım dengesi için föyde ne söylenir?",
+ o:["Yük akımının amper-sarımı, primere ek olarak akan akımın amper-sarımını ortadan kaldırır; yalnız mıknatıslanma akımının etkisi kalır","Yük arttıkça mıknatıslanma akımı da aynı oranda artar","Sekonder akımı primer akımına eşit olur","Yük akımı akıyı yük akımıyla orantılı artırır","Yükte primer akımı sıfıra düşer"],
+ quote:"Bu akımın magnetik etkisi (amper-sarımı), şebekeden üst gerilim sargısına akan akımın magnetik etkisini (amper-sarımını) ortadan kaldırır. Böylece boşta çalışmadan kısa devreye kadar yalnız mıknatıslanma akımının mıknatıslayıcı etkisi kalır.",
+ exp:"Denklem (4) bunu söyler: <span class=\"f\">I0 = I1 + (N2/N1)·I2</span> (fazörel). Primer akımı = mıknatıslanma akımı + sekonder akımını dengeleyen kısım. Çekirdekteki akı yaklaşık sabit kalır."},
+
+// ───────────── BOŞTA ÇALIŞMA ─────────────
+{sec:"BOS",p:7,s:"1.2.1",q:"Bir fazlı trafonun boşta çalışma deneyinde aşağıdakilerden hangisi BULUNMAZ?",
+ o:["Sargı dirençleri ve kaçak reaktanslar (Req, Xeq)","Boşta çalışma kayıpları","Mıknatıslama akımı ve demir kaybı akımı","Demir açısı","Boştaki değiştirme oranı"],
+ quote:"boşta çalışma kayıpları, mıknatıslama akımı, demir kaybı akımı, demir açısı ve transformatörün boştaki değiştirme oranını tayin etmektir.",
+ exp:"Boşta çalışma <b>paralel kolu</b> (R<sub>c</sub>, X<sub>M</sub>) verir. Seri koldaki R<sub>eq</sub> ve X<sub>eq</sub> <b>kısa devre</b> deneyinden bulunur."},
+{sec:"BOS",p:7,s:"1.2.1",q:"Boşta çalışma ölçümlerinden hangi eşdeğer devre parametreleri hesaplanır?",
+ o:["Demir direnci (Rc) ve mıknatıslama reaktansı (XM)","Eşdeğer direnç (Req) ve eşdeğer reaktans (Xeq)","Yalnızca primer sargı direnci R1","Kısa devre empedansı Zk","Yük direnci Ryük"],
+ quote:"Ölçülen değerlerden, transformatör parametrelerinden demir direnci ve mıknatıslama reaktansı hesaplanır.",
+ exp:"Sekonder açıkken akım yalnızca mıknatıslanma kolundan geçer. Seri kollardaki düşüm ihmal edilebilecek kadar küçük olduğundan ölçüm doğrudan R<sub>c</sub> ve X<sub>M</sub>'yi gösterir."},
+{sec:"BOS",p:8,s:"1.2.2",q:"Boşta çalışma deneyinde primere uygulanan gerilim en fazla ne kadar olabilir?",
+ o:["Anma geriliminin 1,1 katı","Anma geriliminin 0,5 katı","Anma geriliminin 2 katı","Anma akımını akıtan gerilim","Sınır yok, kademe kademe artırılır"],
+ quote:"Transformatörün anma gerilim değerinin 1.1 katı aşılmamalıdır.",
+ exp:"Anma geriliminin üstünde çekirdek doyuma girer. Mıknatıslanma akımı ve demir kaybı hızla büyür."},
+{sec:"BOS",p:8,s:"1.2.2",q:"Boşta çalışmada wattmetrenin okuduğu P<sub>10</sub> gücü neden demir kaybına (P<sub>Fe</sub>) eşit kabul edilir?",
+ o:["Boşta akım çok küçük olduğu için primer sargıdaki jul (bakır) kaybı ihmal edilir","Boşta çalışmada çekirdekte akı oluşmaz","Sekonder akımı nominal değerdedir","Wattmetre yalnızca reaktif gücü okur","Demir kaybı akımdan bağımsız olduğu için sıfırdır"],
+ quote:"Boşta çalışma akımının çok küçük olması sebebiyle bu akımın primer sargıda meydana getireceği jul kayıpları ihmal edilecek kadar küçüktür. O halde toplam boşta çalışma kaybı P0'ın transformatörün toplam demir kaybı Pfe'yi karşıladığı kabul edilir.",
+ exp:"Kontrol: <span class=\"f\">I10 = 0,5 A</span>, <span class=\"f\">R1 = 1 Ω</span> ise primer bakır kaybı <span class=\"f\">0,5²·1 = 0,25 W</span>. Bu, 22 W'lık P<sub>10</sub>'un yanında ihmal edilir. Gerilim nominal olduğu için akı da nominaldir, demir kaybı tamdır."},
+{sec:"BOS",p:8,s:"1.2.2",q:"Boşta çekilen I<sub>10</sub> akımının bileşenleri için hangisi doğrudur?",
+ o:["Im reaktif bileşen mıknatıslanmayı sağlar, Ic aktif bileşen demir kayıplarını karşılar","Im aktif bileşen demir kaybını, Ic reaktif bileşen mıknatıslanmayı karşılar","İki bileşen de aktiftir ve bakır kaybını karşılar","I10 tek bileşenlidir, ayrıştırılamaz","Ic sekonder yük akımıdır"],
+ quote:"I10 akımının mıknatıslanmayı sağlayan Im reaktif bileşeni ile demir kayıplarını karşılayan Ic aktif bileşeni vardır.",
+ exp:"<b>I<sub>c</sub></b> gerilimle aynı fazda (aktif, R<sub>c</sub>'den akar). <b>I<sub>m</sub></b> gerilimden 90° geride (reaktif, X<sub>M</sub>'den akar). <span class=\"f\">I10² = Ic² + Im²</span>"},
+{sec:"BOS",p:8,s:"1.2.2",q:"Demir açısı Ψ nedir ve neyi gösterir?",
+ o:["I10 ile Im arasındaki açıdır; kullanılan saçların kalitesini gösterir","V1 ile I10 arasındaki açıdır; yükün tipini gösterir","V1 ile V20 arasındaki açıdır; dönüştürme oranını gösterir","I1 ile I2 arasındaki açıdır; verimi gösterir","Kısa devre empedansının açısıdır"],
+ quote:"I10 ile Im arasında Ψ açısına demir açısı denir. Bu açı transformatörde kullanılan saçların kalitesini gösterir.",
+ exp:"Kaliteli saçta demir kaybı, dolayısıyla I<sub>c</sub> küçüktür. I<sub>10</sub> neredeyse I<sub>m</sub> üzerine düşer ve Ψ küçük çıkar. Fazör diyagramında (Şekil 1.6) <span class=\"f\">φ0 + Ψ ≈ 90°</span>."},
+{sec:"BOS",p:8,s:"1.2.2",q:"Demir açısını bulmak için P<sub>12</sub> gücü nasıl ölçülür?",
+ o:["Trafo boşta iken W1 wattmetresinin gerilim uçları sekonder uçlarına bağlanır","W1'in akım bobini sekondere seri bağlanır","Sekonder kısa devre edilip W1 okunur","Primer gerilimi 1,1 Vn'e çıkarılıp W1 okunur","W1 tamamen sökülür, P12 = V1·I10 alınır"],
+ quote:"Bu açıyı bulmak için transformatör boşta iken W1 wattmetresinin gerilim uçları trafonun sekonder uçlarına bağlanılarak P12 gücü bulunur.",
+ exp:"Akım bobini hâlâ I<sub>10</sub>'u ölçer, gerilim bobini V<sub>20</sub>'yi görür. Bu bağlantıdaki okuma (5) formülüne girer: <span class=\"f\">sinΨ = P12 / (I10·V20)</span>"},
+{sec:"BOS",p:9,s:"1.2.2",q:"Boşta deneyinde V<sub>1</sub> = 220 V, I<sub>10</sub> = 0,5 A, P<sub>10</sub> = 22 W okundu. cos φ<sub>0</sub> kaçtır?",
+ o:["0,2","0,1","0,98","5","0,4"],
+ quote:"Tablo 1.1: V1 [V] · P10 [W] · I10 [A] · V20 [V] · Cos φ0",
+ exp:"<ol><li>Görünür güç: <span class=\"f\">S0 = V1·I10 = 220·0,5 = 110 VA</span></li><li><span class=\"f\">cos φ0 = P10 / S0 = 22/110</span> = <span class=\"res\">0,2</span></li><li><span class=\"f\">φ0 = arccos 0,2 ≈ 78,5°</span></li></ol><p>Küçük cos φ<sub>0</sub> beklenir: boştaki akımın çoğu reaktif mıknatıslanma akımıdır. 0,98 sin φ<sub>0</sub>'dır; 0,1 ise P'yi yalnızca V'ye bölmekten çıkar.</p>"},
+{sec:"BOS",p:8,s:"1.2.2",q:"Aynı ölçümlerle (V<sub>1</sub> = 220 V, I<sub>10</sub> = 0,5 A, P<sub>10</sub> = 22 W) I<sub>c</sub> ve I<sub>m</sub> kaçtır?",
+ o:["Ic = 0,10 A, Im ≈ 0,49 A","Ic = 0,49 A, Im ≈ 0,10 A","Ic = 0,10 A, Im = 0,40 A","Ic = 0,25 A, Im = 0,25 A","Ic = 0,20 A, Im = 0,30 A"],
+ quote:"I10 akımının mıknatıslanmayı sağlayan Im reaktif bileşeni ile demir kayıplarını karşılayan Ic aktif bileşeni vardır.",
+ exp:"<ol><li><span class=\"f\">Ic = P10/V1 = 22/220 = 0,10 A</span> (ya da <span class=\"f\">I10·cos φ0 = 0,5·0,2</span>)</li><li><span class=\"f\">Im = √(I10² − Ic²) = √(0,25 − 0,01) = √0,24</span> = <span class=\"res\">0,49 A</span> (ya da <span class=\"f\">I10·sin φ0</span>)</li></ol><p>Tuzak: bileşenler <b>fazör</b>dür, aritmetik çıkarma yapılmaz (0,5 − 0,1 = 0,4 yanlış).</p>"},
+{sec:"BOS",p:9,s:"1.2.2 (5)",q:"Boşta trafoda I<sub>10</sub> = 0,5 A, V<sub>20</sub> = 110 V ve sekonder bağlantısında P<sub>12</sub> = 11 W okunuyor. Demir açısı Ψ yaklaşık kaç derecedir?",
+ o:["11,5°","78,5°","0,2°","30°","5,7°"],
+ quote:"SinΨ = P12 / (I10 · V20)   (5)",
+ exp:"<ol><li><span class=\"f\">sinΨ = 11 / (0,5·110) = 11/55 = 0,2</span></li><li><span class=\"f\">Ψ = arcsin 0,2</span> ≈ <span class=\"res\">11,5°</span></li></ol><p>Kontrol: <span class=\"f\">φ0 + Ψ = 78,5° + 11,5° = 90°</span>. 78,5° arccos'tan gelir, o φ<sub>0</sub>'dır.</p>"},
+{sec:"BOS",p:9,s:"Şekil 1.6",q:"Boşta çalışma fazör diyagramına göre cos φ<sub>0</sub> = 0,2 olan trafonun demir açısı için hangisi doğrudur?",
+ o:["Ψ = 90° − φ0 olduğundan sinΨ = cos φ0 = 0,2","Ψ = φ0 olduğundan Ψ ≈ 78,5°","Ψ = 180° − φ0","Ψ her zaman 45°'dir","Ψ, V1 ile E1 arasındaki δ açısıdır"],
+ quote:"Şekil 1.6 Transformatörün boşta çalışma fazör diyagramı",
+ exp:"Diyagramda I<sub>m</sub>, V<sub>1</sub>'e diktir (90°). φ<sub>0</sub> V<sub>1</sub>–I<sub>10</sub> arası, Ψ I<sub>10</sub>–I<sub>m</sub> arasıdır. İkisinin toplamı 90° olur. Bu yüzden (5)'ten çıkan sinΨ, cos φ<sub>0</sub>'a eşit çıkmalıdır; iki ölçümü birbirine kontrol ettirirsin. δ ≈ 0 ise V<sub>1</sub> ile E<sub>1</sub> arasındaki küçük açıdır."},
+{sec:"BOS",p:7,s:"1.2.1",q:"Boşta deneyinde V<sub>1</sub> = 220 V, V<sub>20</sub> = 110 V okunduysa boştaki değiştirme oranı kaçtır ve nasıl bulunur?",
+ o:["a = V1/V20 = 2","a = V20/V1 = 0,5","a = I10·V1 = 110","a = P10/V20 = 0,2","Boşta oran bulunamaz, yük gerekir"],
+ quote:"demir açısı ve transformatörün boştaki değiştirme oranını tayin etmektir.",
+ exp:"Sekonder açıkken I<sub>2</sub> = 0'dır ve sargı düşümü yoktur. Bu yüzden <span class=\"f\">V1/V20 ≈ E1/E2 = N1/N2</span> = <span class=\"res\">2</span>. Bu oran indirgemede kullanılır: <span class=\"f\">R2' = a²·R2</span>"},
+{sec:"BOS",p:7,s:"1.2.2",q:"Föyde boşta çalışma deneyinde trafo hangi taraftan beslenir?",
+ o:["Alçak gerilim tarafından, (i) bağlantısıyla","Yüksek gerilim tarafından, (ii) bağlantısıyla","Her iki taraftan aynı anda","Sekonder kısa devre edilerek","Oto-trafo kullanılmadan doğrudan şebekeden"],
+ quote:"Yukarıdaki bağlantı yapıldıktan sonra i) alçak gerilim tarafından ii) yüksek gerilim tarafından (i) seçilerek, transformatör yüksüz durumda şebekeye bağlanır.",
+ exp:"Boşta deneyi <b>anma gerilimi</b> ister. AG tarafının anma gerilimi düşük olduğu için kaynak ve ölçü aletleri açısından güvenlidir. Şekil 1.2'de oto-trafo ile beslenir; (i) ve (ii)'de a3-a4 ve A3-A5 uçları kısa devre edilir."},
+
+// ───────────── KISA DEVRE ─────────────
+{sec:"KD",p:10,s:"1.3.1",q:"Kısa devre deneyinin amacı nedir?",
+ o:["Sekonderi kısa devre edilmiş trafonun çektiği güç ve akımı ölçüp kısa devre direnci ve reaktansını bulmak","Demir direnci ve mıknatıslama reaktansını bulmak","Demir açısını ölçmek","Verimin yükle değişimini çıkarmak","Bağlama grubunu belirlemek"],
+ quote:"sekonderi kısa devre edilmiş transformatörün şebekeden çektiği güçle akımlarını primer gerilime bağlı olarak ölçmektedir, transformatörün kısa devre reaktansı ve kısa devre direncini bulmaktır.",
+ exp:"Kısa devre deneyi <b>seri kolu</b> (R<sub>eq</sub>, X<sub>eq</sub>) verir. Paralel kolu boşta deneyi verir."},
+{sec:"KD",p:10,s:"1.3.2",q:"Kısa devre deneyi yapılırken hangisine dikkat edilir?",
+ o:["Gerilim sıfırdan yavaşça artırılır, primer akımı nominal değere kadar çıkılır; gözler A2 ampermetresindedir","Gerilim önce anma değerine ayarlanıp sonra sekonder kısa devre edilir","Akım nominalin 1,25 katına kadar artırılır","Wattmetre devreden çıkarılır","Gerilim anma geriliminin 1,1 katına kadar çıkarılır"],
+ quote:"gerilim sıfırdan yavaş ve dikkatli bir şekilde küçük değer aralıkları ile transformatör primer akımını nominal değerine kadar artırılır. Bu esnada gözler mutlak suretle A2 Ampermetresinde olmalıdır. Büyük kısa devre akımlarının geçmesine müsaade edilmemelidir.",
+ exp:"Sekonder kısa devreyken anma gerilimi uygulanırsa akım nominalin onlarca katına çıkar. Bu yüzden düşük gerilimle başlanır: anma akımı genelde anma geriliminin yalnızca %4–10'unda akar."},
+{sec:"KD",p:15,s:"1.7.2 S2",q:"Kısa devre deneyinde primer wattmetresinin okuduğu P<sub>1k</sub> neden bakır kaybı sayılır?",
+ o:["Uygulanan gerilim çok küçük olduğundan akı ve demir kaybı ihmal edilir; anma akımı aktığı için okunan güç bakır kaybıdır","Kısa devrede akı en büyük değerine çıkar","Bakır kaybı gerilimden bağımsız olduğu için","Kısa devrede sargılardan akım geçmez","Wattmetre yalnızca demir kaybını ölçer"],
+ quote:"Boşta çalışma ve kısa devre deneylerinde primerdeki wattmetrede okunan güçler hangi kayıpları kapsar? Açıklayınız.",
+ exp:"Boşta deneyinin tersi: <b>boşta</b> V nominal, I küçük → P<sub>10</sub> ≈ P<sub>Fe</sub>. <b>Kısa devrede</b> I nominal, V küçük (≈ %5 V<sub>n</sub>) → <span class=\"f\">P1k ≈ Pcu</span>. Demir kaybı V²'yle orantılı olduğu için nominalin yaklaşık 1/400'üne düşer."},
+{sec:"KD",p:10,s:"1.3.2",q:"Kısa devre deneyinde V<sub>1k</sub> = 12 V, I<sub>1k</sub> = 4 A, P<sub>1k</sub> = 32 W okundu. cos φ<sub>k</sub> kaçtır?",
+ o:["0,67","0,33","2,67","0,75","1,5"],
+ quote:"Tablo 1.2: V1k [V] · P1k · I1k [A] · Cos φk",
+ exp:"<ol><li><span class=\"f\">Sk = V1k·I1k = 12·4 = 48 VA</span></li><li><span class=\"f\">cos φk = 32/48</span> = <span class=\"res\">0,67</span></li></ol><p>Boştaki 0,2'ye göre çok daha büyük: kısa devrede akım ağırlıklı olarak dirençlerden (aktif) geçer.</p>"},
+{sec:"KD",p:10,s:"1.3.2",q:"Anma gerilimi 220 V olan trafoda anma akımı V<sub>1k</sub> = 12 V'ta akıyor. Bağıl kısa devre gerilimi u<sub>k</sub> yüzde kaçtır?",
+ o:["%5,45","%18,3","%54,5","%0,55","%12"],
+ quote:"Akım kaynağının gerilimi, yani trafonun Vk kısa devre akımı gerilimi değiştirilir ve her defasında akım ve güç okunur.",
+ exp:"<span class=\"f\">uk = V1k / V1n · 100 = 12/220 · 100</span> = <span class=\"res\">%5,45</span>. Bu sayı küçük olduğu için kısa devre deneyinde demir kaybı ihmal edilebilir."},
+{sec:"KD",p:10,s:"1.3.2",q:"Tablo 1.2'de P<sub>1k</sub>'nın birimi [V] yazılmış. Doğru birim hangisidir?",
+ o:["W (watt)","V (volt)","VA","var","Ω"],
+ quote:"Tablo 1.2 Transformatörün kısa devre deneyinde oluşturulacak gözlem tablosu ... P1k [V]",
+ exp:"P<sub>1k</sub> wattmetreden okunan <b>aktif güçtür</b>, birimi W. Föydeki [V] yazım hatası; raporda düzeltip yaz."},
+{sec:"KD",p:10,s:"1.3.2",q:"Boşta ve kısa devre deneyleri birlikte neyin hesaplanmasını sağlar?",
+ o:["Demir ve bakır kayıpları bilindiği için verim hesabı","Bağlama grubunun bulunması","Demir açısının ölçülmesi","Sekonder gerilimin frekansının bulunması","Mıknatıslanma eğrisinin çizilmesi"],
+ quote:"Buraya kadar yaptığımız iki çalışma sonuçlarıyla (demir ve bakır kayıpları) verim hesabı yapılabilir.",
+ exp:"<span class=\"f\">η = P2 / (P2 + PFe + x²·Pcu,n)</span>. P<sub>Fe</sub> boştan, P<sub>cu,n</sub> kısa devreden gelir; x yük oranıdır."},
+
+// ───────────── EŞDEĞER PARAMETRELER ─────────────
+{sec:"ESD",p:13,s:"1.5 (6)",q:"Boşta ölçümünden (V<sub>1</sub> = 220 V, P<sub>10</sub> = 22 W) demir direnci R<sub>c1</sub> kaç ohm'dur?",
+ o:["2200 Ω","10 Ω","440 Ω","0,1 Ω","48 400 Ω"],
+ quote:"Rc1 = E1² / PFe1 ≅ V1² / P10   (6)",
+ exp:"<ol><li><span class=\"f\">E1 ≈ V1</span> (boşta seri düşüm ihmal), <span class=\"f\">PFe ≈ P10</span></li><li><span class=\"f\">Rc1 = 220² / 22 = 48 400 / 22</span> = <span class=\"res\">2200 Ω</span></li></ol><p>Kontrol: <span class=\"f\">V1/Ic = 220/0,1 = 2200 Ω</span>, aynı sonuç. 10 Ω, V/P yapınca çıkar.</p>"},
+{sec:"ESD",p:13,s:"1.5 (7)",q:"Föydeki (7) yaklaşımıyla (V<sub>1</sub> = 220 V, I<sub>10</sub> = 0,5 A) mıknatıslama reaktansı X<sub>M1</sub> kaçtır?",
+ o:["440 Ω","2200 Ω","110 Ω","0,0023 Ω","22 Ω"],
+ quote:"XM1 = E1 / Im1 ≅ V1 / Im1   veya   XM1 = E1 / I10 ≅ V1 / I10   (7)",
+ exp:"<span class=\"f\">XM1 ≈ V1/I10 = 220/0,5</span> = <span class=\"res\">440 Ω</span>. Bu yaklaşım, I<sub>10</sub>'un neredeyse tamamı I<sub>m</sub>'den oluştuğu için geçerli (cos φ<sub>0</sub> küçük)."},
+{sec:"ESD",p:13,s:"1.5 (7)",q:"Aynı ölçümle X<sub>M1</sub>'yi yaklaşıksız (I<sub>m</sub> ile) hesaplarsan kaç bulursun? (I<sub>10</sub> = 0,5 A, cos φ<sub>0</sub> = 0,2)",
+ o:["≈ 449 Ω","440 Ω","2200 Ω","≈ 1100 Ω","≈ 89 Ω"],
+ quote:"XM1 = E1 / Im1 ≅ V1 / Im1",
+ exp:"<ol><li><span class=\"f\">sin φ0 = √(1 − 0,2²) = 0,980</span></li><li><span class=\"f\">Im = I10·sin φ0 = 0,5·0,980 = 0,490 A</span></li><li><span class=\"f\">XM1 = 220/0,490</span> ≈ <span class=\"res\">449 Ω</span></li></ol><p>Yaklaşık değerle (440 Ω) farkı %2. 89 Ω, <span class=\"f\">V·cos φ0 / I</span> gibi karışık bir işlemden çıkar.</p>"},
+{sec:"ESD",p:14,s:"1.5 (9)",q:"Kısa devre ölçümünden (I<sub>1k</sub> = 4 A, P<sub>1k</sub> = 32 W) eşdeğer direnç R<sub>eq1</sub> kaçtır?",
+ o:["2 Ω","8 Ω","3 Ω","1 Ω","128 Ω"],
+ quote:"Req1 = Pcu1 / I1K²   (9)",
+ exp:"<ol><li>Kısa devrede <span class=\"f\">P1k ≈ Pcu1</span></li><li><span class=\"f\">Pcu = I²·Req</span> → <span class=\"f\">Req1 = 32 / 4² = 32/16</span> = <span class=\"res\">2 Ω</span></li></ol><p>8 Ω: akımın karesini almayı unutmuşsun. 3 Ω: o Z<sub>eq</sub>. 1 Ω: o ikiye bölünmüş R<sub>1</sub>.</p>"},
+{sec:"ESD",p:14,s:"1.5 (10)",q:"Aynı deneyde V<sub>1k</sub> = 12 V, I<sub>1k</sub> = 4 A ise Z<sub>eq1</sub> kaçtır?",
+ o:["3 Ω","48 Ω","0,33 Ω","2 Ω","2,24 Ω"],
+ quote:"Zeq1 = √(Req1² + Xeq1²)   Zeq1 = V1K / I1K   dır.   (10)",
+ exp:"<span class=\"f\">Zeq1 = 12/4</span> = <span class=\"res\">3 Ω</span>. Sekonder kısa devre olduğu için kaynak yalnızca seri empedansı görür; paralel kol ihmal edilir."},
+{sec:"ESD",p:14,s:"1.5 (12)",q:"Z<sub>eq1</sub> = 3 Ω ve R<sub>eq1</sub> = 2 Ω ise X<sub>eq1</sub> kaçtır?",
+ o:["≈ 2,24 Ω","1 Ω","≈ 3,61 Ω","5 Ω","1,5 Ω"],
+ quote:"Xeq1 = √(Zeq1² − Req1²)   (12)",
+ exp:"<span class=\"f\">Xeq1 = √(3² − 2²) = √5</span> ≈ <span class=\"res\">2,24 Ω</span>. Empedans üçgeni: R ve X dik bileşen, Z hipotenüs. Doğrudan çıkarma (3 − 2 = 1) yanlış; toplama altında kök almak (√13 = 3,61) da yanlış."},
+{sec:"ESD",p:14,s:"1.5 (9)(12)",q:"R<sub>eq1</sub> = 2 Ω, X<sub>eq1</sub> = 2,24 Ω bulunduysa primer ve primere indirgenmiş sekonder parametreleri nasıl dağıtılır?",
+ o:["R1 ≅ R2' ≅ 1 Ω, Xl1 ≅ X'l2 ≅ 1,12 Ω","R1 = 2 Ω, R2' = 0; Xl1 = 2,24 Ω, X'l2 = 0","R1 ≅ R2' ≅ 4 Ω, Xl1 ≅ X'l2 ≅ 4,48 Ω","R1 = R2' = 2 Ω, Xl1 = X'l2 = 2,24 Ω","R1 = 1 Ω, R2' = 0,25 Ω (a = 2'ye bölünür)"],
+ quote:"Req1 = R1 + R'2 tanımı ile ... R1 ≅ R'2 ≅ Req1 / 2 bulunur ... Xl1 ≅ X'l2 ≅ Xeq1 / 2",
+ exp:"Kısa devre deneyi yalnızca <b>toplamı</b> verir; ikiye bölmek bir kabuldür. Primere indirgenmiş değerler eşit alınır. Gerçek sekonder direnci <span class=\"f\">R2 = R2'/a² = 1/4 = 0,25 Ω</span>."},
+{sec:"ESD",p:14,s:"1.5",q:"Kısa devre ölçümünden eşdeğer reaktansa giden doğru işlem sırası hangisidir?",
+ o:["Zeq = V1k/I1k → Req = P1k/I1k² → Xeq = √(Zeq² − Req²) → ikiye böl","Req = V1k/I1k → Zeq = P1k/I1k → Xeq = Zeq − Req","Xeq = V1k/I1k → Req = P1k/V1k → Zeq = Req + Xeq","Req = P1k/I1k → Xeq = V1k/I1k → Zeq = Req·Xeq","Zeq = P1k/V1k → Xeq = Zeq/2 → Req = Xeq/2"],
+ quote:"Ayrıca; Zeq1 = √(Req1² + Xeq1²)   Zeq1 = V1K / I1K dır ... Xeq1 = √(Zeq1² − Req1²)",
+ exp:"Ezber: <b>V/I → Z</b>, <b>P/I² → R</b>, <b>√(Z² − R²) → X</b>, <b>ikiye böl → R<sub>1</sub>, R<sub>2</sub>'</b>. Boşta tarafında da aynısının tersi: <b>V²/P → R<sub>c</sub></b>, <b>V/I<sub>m</sub> → X<sub>M</sub></b>."},
+{sec:"ESD",p:13,s:"1.5",q:"Dönüştürme oranı a = 2 olan trafoda sekonder sargı direnci R<sub>2</sub> = 0,25 Ω'dur. Primere indirgenmiş R<sub>2</sub>' kaçtır?",
+ o:["1 Ω","0,5 Ω","0,125 Ω","0,0625 Ω","4 Ω"],
+ quote:"Req1 = R1 + R'2 tanımı ile   (8)",
+ exp:"Güç korunur: <span class=\"f\">I2²·R2 = I1²·R2'</span>, <span class=\"f\">I2 = a·I1</span> → <span class=\"f\">R2' = a²·R2 = 4·0,25</span> = <span class=\"res\">1 Ω</span>. Empedans indirgemede oranın <b>karesi</b> kullanılır, gerilimde oranın kendisi."},
+{sec:"ESD",p:13,s:"1.5",q:"Hangi eşleştirme doğrudur?",
+ o:["Boşta deneyi → Rc, XM (paralel kol); kısa devre deneyi → Req, Xeq (seri kol)","Boşta deneyi → Req, Xeq; kısa devre deneyi → Rc, XM","İki deney de yalnızca Rc'yi verir","Yüklü çalışma deneyi → Rc, XM","Kısa devre deneyi → demir açısı"],
+ quote:"Şekil 1.12 Transformatörün T eşdeğer devresi ... Boşta çalışma deneyinden; ... Kısa devre deneyinden",
+ exp:"Boşta: I küçük → seri koldaki düşüm yok, akım paralel koldan akar. Kısa devre: V küçük → paralel kola giden akım yok, akım seri koldan akar. Her deney eşdeğer devrenin bir yarısını gösterir."},
+
+// ───────────── YÜKLÜ ÇALIŞMA ─────────────
+{sec:"YUK",p:11,s:"1.4.1",q:"Yüklü çalışma deneyinin amacı nedir?",
+ o:["Sabit primer gerilimde sekonderi farklı omik yüklerle yükleyip verimin yükle değişimini belirlemek","Kısa devre reaktansını bulmak","Demir açısını ölçmek","Mıknatıslanma eğrisini çıkarmak","Bağlama grubunu doğrulamak"],
+ quote:"sabit primer gerilimi ile beslenmekte olan transformatörün sekonderini farklı omik yüklerle yükleyerek transformatör veriminin yüke göre değişiminin belirlenmesidir.",
+ exp:"Sonuç grafiği: <span class=\"f\">η = f(%P1)</span>, burada <span class=\"f\">%P1 = P1/Pn</span>."},
+{sec:"YUK",p:11,s:"1.4.2",q:"Yüklü çalışmada sekonder akımı I<sub>2</sub> hangi aralıkta değiştirilir?",
+ o:["En küçük değerden nominal akımın 1,25 katına kadar","Sıfırdan nominal akımın yarısına kadar","Yalnızca nominal akımda","Nominal akımın 2 katından 3 katına kadar","Kısa devre akımına kadar"],
+ quote:"Ryük yük direnci ayar edilerek I2 akımı en küçük değerden nominal akımın 1.25 katına kadar değer alması sağlanılarak Tablo 1.3'teki okumalar yapılır.",
+ exp:"Tablo 1.3'te 1/4, 2/4, 3/4 ve 4/4 yük sütunları var. 1,25 kata çıkılması aşırı yükte verimin düşüşünü görmek içindir (rapor sorusu 4)."},
+{sec:"YUK",p:13,s:"Tablo 1.3",q:"Yüklü çalışmada P<sub>1</sub> = 480 W, P<sub>2</sub> = 450 W okundu. Verim ve toplam kayıp nedir?",
+ o:["η = %93,75, kayıp 30 W","η = %106,7, kayıp 30 W","η = %93,75, kayıp 930 W","η = %6,25, kayıp 30 W","η = %90, kayıp 48 W"],
+ quote:"Tablo 1.3: V1 · V2 · P1 [W] · P2 [W] · I1 · I2 · Cos ϕ1 · η",
+ exp:"<ol><li><span class=\"f\">η = P2/P1 = 450/480</span> = <span class=\"res\">0,9375 → %93,75</span></li><li><span class=\"f\">Kayıp = P1 − P2 = 30 W</span> = P<sub>Fe</sub> + P<sub>cu</sub></li></ol><p>Verim 1'den büyük çıkıyorsa giriş ile çıkışı yer değiştirmişsin.</p>"},
+{sec:"YUK",p:10,s:"1.3–1.4",q:"P<sub>Fe</sub> = 22 W (boştan), tam yük bakır kaybı P<sub>cu,n</sub> = 32 W (kısa devreden). Tam yükte P<sub>2</sub> = 800 W veriliyorsa verim kaçtır?",
+ o:["≈ %93,7","≈ %96,2","≈ %97,3","%93,25","%100"],
+ quote:"Buraya kadar yaptığımız iki çalışma sonuçlarıyla (demir ve bakır kayıpları) verim hesabı yapılabilir.",
+ exp:"<ol><li><span class=\"f\">Kayıp = PFe + Pcu = 22 + 32 = 54 W</span></li><li><span class=\"f\">P1 = P2 + kayıp = 854 W</span></li><li><span class=\"f\">η = 800/854</span> ≈ <span class=\"res\">%93,7</span></li></ol><p>%93,25 ise <span class=\"f\">1 − 54/800</span> yapmaktan çıkar: kayıp çıkışa değil <b>girişe</b> bölünmeli.</p>"},
+{sec:"YUK",p:10,s:"1.3–1.4",q:"Aynı trafo yarı yükte (P<sub>2</sub> = 400 W, aynı cos φ) çalışıyor. Verim kaçtır?",
+ o:["≈ %93,0","≈ %91,3","≈ %88,1","≈ %93,7","≈ %95,2"],
+ quote:"Şekil 1.11 Yük değerlerine göre verim, demir ve bakır kayıpları değişimi",
+ exp:"<ol><li>Demir kaybı yükten bağımsız: <span class=\"f\">PFe = 22 W</span></li><li>Bakır kaybı akımın karesiyle: <span class=\"f\">Pcu = (1/2)²·32 = 8 W</span></li><li><span class=\"f\">η = 400/(400 + 22 + 8) = 400/430</span> ≈ <span class=\"res\">%93,0</span></li></ol><p>%91,3: bakır kaybını doğrusal (16 W) almışsın. %88,1: bakır kaybını hiç azaltmamışsın.</p>"},
+{sec:"YUK",p:15,s:"1.7.2 S1",q:"P<sub>0</sub> = P<sub>k</sub> (P<sub>Fe</sub> = P<sub>cu</sub>) olduğunda ne olur? P<sub>Fe</sub> = 22 W, P<sub>cu,n</sub> = 32 W için bu hangi yükte gerçekleşir?",
+ o:["Verim maksimum olur; yaklaşık %83 yükte","Verim minimum olur; %100 yükte","Trafo kısa devre olur; %50 yükte","Regülasyon sıfır olur; %69 yükte","Verim maksimum olur; %69 yükte"],
+ quote:"Ne zaman P0 = Pk (veya PFe = Pcu) olur? Pratikte bu durumdan yararlanmak mümkün müdür?",
+ exp:"<ol><li>Verim, değişken kayıp sabit kayba eşit olunca en büyüktür: <span class=\"f\">x²·Pcu,n = PFe</span></li><li><span class=\"f\">x = √(22/32) = √0,6875</span> ≈ <span class=\"res\">0,83 → %83 yük</span></li></ol><p>Pratikte trafo en sık hangi yükte çalışacaksa en yüksek verim orada olacak şekilde tasarlanır. %69, karekök almadan 22/32'den çıkar.</p>"},
+{sec:"YUK",p:15,s:"1.7.2 S4",q:"Tam yükün üzerine çıkıldığında verim nasıl değişir?",
+ o:["Düşer; bakır kaybı akımın karesiyle artarken çıkış gücü yalnız akımla doğrusal artar","Artar; demir kaybı yükle azalır","Değişmez; kayıplar sabittir","Artar; bakır kaybı yükle azalır","Sıfıra düşer"],
+ quote:"Tam yükün üzerinde bir yüklenme söz konusu olursa verim nasıl değişir? Neden?",
+ exp:"Örnekle: 1,25 yükte <span class=\"f\">Pcu = 1,25²·32 = 50 W</span>, <span class=\"f\">P2 = 1000 W</span> → <span class=\"f\">η = 1000/1072 = %93,3</span>. Tam yükte %93,7 idi. Maksimum noktası geçildiği için eğri aşağı iner."},
+
+// ───────────── REGÜLASYON ─────────────
+{sec:"REG",p:14,s:"1.6 (13)",q:"Föydeki regülasyon bağıntısında V<sub>1</sub>' neyi gösterir?",
+ o:["Primer geriliminin sekondere indirgenmiş değerini (V1/a)","Primer gerilimin kendisini","Kısa devre gerilimini","Tam yükteki sekonder gerilimini","Demir direnci üzerindeki gerilimi"],
+ quote:"Şekil 1.13 Primeri sekondere indirgenmiş yaklaşık eşdeğer devre ... %Regülasyon = 100 · (V1' − V2) / V1'   (13)",
+ exp:"Eşdeğer devre sekondere indirgendiği için primer gerilimi <span class=\"f\">V1' = V1/a</span> olarak görünür. Bu, boştaki sekonder gerilimine eşittir. Regülasyon: boştan tam yüke sekonder geriliminin yüzde ne kadar düştüğü."},
+{sec:"REG",p:14,s:"1.6 (13)",q:"V<sub>1</sub>' = 110 V iken tam omik yükte V<sub>2</sub> = 106 V ölçüldü. Regülasyon yüzde kaçtır?",
+ o:["%3,64","%3,77","%4","%96,4","%0,036"],
+ quote:"%Regülasyon = 100 · (V1' − V2) / V1'   (13)",
+ exp:"<span class=\"f\">100·(110 − 106)/110 = 400/110</span> = <span class=\"res\">%3,64</span>. Payda V<sub>1</sub>'dür. V<sub>2</sub>'ye bölersen %3,77 çıkar."},
+{sec:"REG",p:14,s:"1.6",q:"Primere indirgenmiş R<sub>eq1</sub> = 2 Ω, a = 2, tam yük sekonder akımı I<sub>2</sub> = 8 A. Tam omik yükteki gerilim düşümünü ve regülasyonu yaklaşık hesapla (V<sub>1</sub>' = 110 V).",
+ o:["Req2 = 0,5 Ω, ΔV ≈ 4 V, %Reg ≈ %3,6","Req2 = 2 Ω, ΔV ≈ 16 V, %Reg ≈ %14,5","Req2 = 8 Ω, ΔV ≈ 64 V, %Reg ≈ %58","Req2 = 1 Ω, ΔV ≈ 8 V, %Reg ≈ %7,3","Req2 = 0,5 Ω, ΔV ≈ 4 V, %Reg ≈ %1,8"],
+ quote:"Şekil 1.13 Primeri sekondere indirgenmiş yaklaşık eşdeğer devre",
+ exp:"<ol><li>Sekondere indirge: <span class=\"f\">Req2 = Req1/a² = 2/4 = 0,5 Ω</span></li><li>Omik yükte (cos φ = 1) düşüm ağırlıkla dirençtedir: <span class=\"f\">ΔV ≈ I2·Req2 = 8·0,5 = 4 V</span></li><li><span class=\"f\">%Reg ≈ 4/110·100</span> ≈ <span class=\"res\">%3,6</span></li></ol><p>Ölçülen 106 V ile tutarlı. Endüktif yükte X<sub>eq</sub> de düşüme katılır (<span class=\"f\">ΔV ≈ I(R cos φ + X sin φ)</span>), regülasyon büyür.</p>"},
+{sec:"REG",p:15,s:"1.7.2 S5",q:"Föyde regülasyon hangi çalışma koşulu için hesaplanır?",
+ o:["Tam yük, tam omik yük","Boşta çalışma","Kısa devre","1,25 kat aşırı yük, endüktif","Yarı yük, kapasitif"],
+ quote:"bağıntısından transformatörün tam yükü için hesaplanacaktır ... Tam omik yük için regülâsyonu hesap ediniz.",
+ exp:"Yüklü çalışma deneyi omik yükle yapılıyor. Bu yüzden regülasyon 4/4 yük sütunundaki V<sub>2</sub> ile hesaplanır."}
+];
+
+const SEC_COLOR = {GENEL:"var(--s6)",BOS:"var(--s1)",KD:"var(--s2)",ESD:"var(--s3)",YUK:"var(--s4)",REG:"var(--s5)"};
+const SEC_NAME = {GENEL:"Genel bilgi · 1.1",BOS:"Boşta çalışma deneyi · 1.2",KD:"Kısa devre deneyi · 1.3",ESD:"Eşdeğer devre parametreleri · 1.5",YUK:"Yüklü çalışma ve verim · 1.4",REG:"Regülasyon · 1.6"};
+const LETTERS = "ABCDE";
+const KEY = "elmak-d1-v1";
+
+// Sabit karıştırma: her soru her açılışta aynı şık sırasıyla gelir.
+function seeded(n){ let x = (n + 1) * 2654435761 % 4294967296; return () => { x = (x * 1664525 + 1013904223) % 4294967296; return x / 4294967296; }; }
+Q.forEach((q, i) => {
+  q.id = i;
+  const r = seeded(i * 7 + 3);
+  const idx = q.o.map((_, k) => k);
+  for (let k = idx.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [idx[k], idx[j]] = [idx[j], idx[k]]; }
+  q.order = idx; // order[görünen konum] = orijinal indeks
+});
+
+let answers = {};
+try { answers = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { answers = {}; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch (e) {} }
+
+let fSec = "all", fOnly = null, revealAll = false;
+const main = document.getElementById("main");
+
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function render(){
+  main.innerHTML = "";
+  let lastSec = null, list = null, shown = 0;
+  Q.forEach(q => {
+    if (fSec !== "all" && q.sec !== fSec) return;
+    const a = answers[q.id];
+    if (fOnly === "wrong" && !(a !== undefined && a !== 0)) return;
+    if (fOnly === "blank" && a !== undefined) return;
+    if (q.sec !== lastSec) {
+      lastSec = q.sec;
+      const h = document.createElement("h2");
+      h.className = "section-head";
+      h.style.color = SEC_COLOR[q.sec];
+      const cnt = Q.filter(x => x.sec === q.sec).length;
+      h.innerHTML = `<span>${SEC_NAME[q.sec]}</span><small>${cnt} soru</small>`;
+      main.appendChild(h);
+      list = document.createElement("div"); list.className = "list"; main.appendChild(list);
+    }
+    list.appendChild(card(q)); shown++;
+  });
+  if (!shown) main.innerHTML = `<p class="empty">Bu filtrede gösterilecek soru yok.</p>`;
+  stats();
+}
+
+function card(q){
+  const el = document.createElement("article");
+  el.className = "q"; el.style.setProperty("--sec", SEC_COLOR[q.sec]); el.id = "q" + q.id;
+  const a = answers[q.id];
+  const answered = a !== undefined;
+  const open = answered || revealAll;
+  el.innerHTML = `
+    <div class="q-top">
+      <span class="num">Soru ${q.id + 1}</span>
+      <span class="tag">${q.sec}</span>
+      <span class="src">Föy s.${q.p} · ${q.s}</span>
+    </div>
+    <h3>${q.q}</h3>
+    <div class="opts"></div>`;
+  const opts = el.querySelector(".opts");
+  q.order.forEach((orig, pos) => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.type = "button"; b.id = `q${q.id}o${pos}`;
+    b.innerHTML = `<span class="l">${LETTERS[pos]}</span><span></span>`;
+    b.lastChild.textContent = q.o[orig];
+    if (open) {
+      b.disabled = true;
+      if (orig === 0) b.classList.add("is-right");
+      else if (answered && orig === a) b.classList.add("is-wrong");
+      else b.classList.add("dim");
+    } else {
+      b.addEventListener("click", () => { answers[q.id] = orig; save(); el.replaceWith(card(q)); stats(); });
+    }
+    opts.appendChild(b);
+  });
+  if (open) {
+    const rightPos = q.order.indexOf(0);
+    const fb = document.createElement("div"); fb.className = "fb";
+    let verdict = "";
+    if (answered) verdict = a === 0
+      ? `<div class="verdict ok">Doğru. Cevap ${LETTERS[rightPos]}.</div>`
+      : `<div class="verdict bad">Yanlış. Doğru cevap ${LETTERS[rightPos]}.</div>`;
+    fb.innerHTML = `${verdict}
+      <blockquote class="quote"><span class="where">Föy sayfa ${q.p}, bölüm ${q.s}:</span><mark>${esc(q.quote)}</mark></blockquote>
+      <div class="exp">${q.exp}</div>`;
+    el.appendChild(fb);
+  }
+  return el;
+}
+
+function stats(){
+  const total = Q.length;
+  const done = Object.keys(answers).length;
+  const ok = Object.values(answers).filter(v => v === 0).length;
+  const bad = done - ok;
+  document.getElementById("s-total").textContent = total;
+  document.getElementById("s-done").textContent = done;
+  document.getElementById("s-ok").textContent = ok;
+  document.getElementById("s-bad").textContent = bad;
+  document.getElementById("s-pct").textContent = "%" + (done ? Math.round(ok / done * 100) : 0);
+  document.getElementById("p-ok").style.width = (ok / total * 100) + "%";
+  document.getElementById("p-bad").style.width = (bad / total * 100) + "%";
+}
+
+document.querySelectorAll("[data-sec]").forEach(b => b.addEventListener("click", () => {
+  fSec = b.dataset.sec;
+  document.querySelectorAll("[data-sec]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+}));
+document.querySelectorAll("[data-only]").forEach(b => b.addEventListener("click", () => {
+  fOnly = fOnly === b.dataset.only ? null : b.dataset.only;
+  document.querySelectorAll("[data-only]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.only === fOnly)));
+  render();
+}));
+const reveal = document.getElementById("b-reveal");
+reveal.addEventListener("click", () => {
+  revealAll = !revealAll;
+  reveal.textContent = revealAll ? "Cevapları gizle" : "Tüm cevapları göster";
+  render();
+});
+const reset = document.getElementById("b-reset");
+let armed = false;
+reset.addEventListener("click", () => {
+  if (!armed) { armed = true; reset.textContent = "Emin misin? Tekrar bas"; setTimeout(() => { armed = false; reset.textContent = "Sıfırla"; }, 3000); return; }
+  armed = false; reset.textContent = "Sıfırla";
+  answers = {}; save(); revealAll = false; reveal.textContent = "Tüm cevapları göster"; render();
+});
+
+render();
+</script>
+
+</body>
+</html>

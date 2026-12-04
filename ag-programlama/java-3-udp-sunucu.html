@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>UDPSunucu.java · UDP sunucu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: üstte görev şeridi; görev kartı = soru, devre, kâğıttaki liste, araç çubuğu, gizli satırlardan oluşan kod alanı. */
+:root {
+  --bg: #f1f2f4; --surface: #ffffff; --ink: #161b22; --muted: #5a6370; --line: #d8dce2;
+  --accent: #1d5fc4; --accent-soft: #e2edfa;
+  --ok: #157a46;
+  --code-bg: #1b2028; --code-ink: #e6e9ee; --code-muted: #8b95a3; --code-acc: #ff9aa5;
+  --blank-bg: #2a313c; --blank-line: #4a5462;
+  /* kod alanı her iki temada koyu: satır durum renkleri aynı */
+  --st-y: #e8c547; --st-r: #ff6b5e; --st-g: #4fd18b;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1216; --surface: #171b21; --ink: #e5e8ec; --muted: #9aa3ae; --line: #2a3039;
+    --accent: #6aa5ff; --accent-soft: #17283d;
+    --ok: #5fd394;
+    --code-bg: #0b0e12; --code-ink: #e6e9ee; --code-muted: #7d8794; --code-acc: #ff9aa5;
+    --blank-bg: #1d232c; --blank-line: #3a4350;
+    --st-y: #e8c547; --st-r: #ff6b5e; --st-g: #4fd18b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1216; --surface: #171b21; --ink: #e5e8ec; --muted: #9aa3ae; --line: #2a3039;
+  --accent: #6aa5ff; --accent-soft: #17283d;
+  --ok: #5fd394;
+  --code-bg: #0b0e12; --code-ink: #e6e9ee; --code-muted: #7d8794; --code-acc: #ff9aa5;
+  --blank-bg: #1d232c; --blank-line: #3a4350;
+  --st-y: #e8c547; --st-r: #ff6b5e; --st-g: #4fd18b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 920px; margin: 0 auto; padding-block: 32px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px; }
+.eyebrow { font: 600 11.5px/1.3 var(--f-mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.eyebrow a { color: inherit; }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(28px, 6vw, 40px); line-height: 1.1; margin: 8px 0 12px; text-wrap: balance; }
+h2 { font-family: var(--f-display); font-weight: 700; font-size: 22px; line-height: 1.2; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.lead { color: var(--muted); max-width: 68ch; }
+.lead + .lead { margin-top: 10px; }
+code { font-family: var(--f-mono); font-size: .92em; }
+.key { display: inline-flex; gap: 6px 14px; flex-wrap: wrap; margin-top: 12px; font: 500 13px/1.3 var(--f-mono); color: var(--muted); }
+.key span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+
+button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.back { font: 500 13px/1 var(--f-mono); color: var(--accent); text-decoration: none; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 16px; min-width: 0; }
+.thead { display: grid; gap: 6px; }
+.src { justify-self: start; font: 600 12px/1 var(--f-mono); color: var(--accent); background: var(--accent-soft); padding: 5px 8px; border-radius: 4px; }
+.qtext { font-size: 16px; max-width: 72ch; display: grid; gap: 8px; }
+.qtext blockquote { margin: 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--bg); border-radius: 0 8px 8px 0; font-size: 15.5px; }
+.qtext ul { margin: 0; padding-left: 20px; display: grid; gap: 3px; }
+.circuit { background: var(--bg); border-radius: 8px; padding: 10px; overflow-x: auto; }
+.circuit svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
+details { border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+summary { cursor: pointer; padding: 10px 12px; font: 600 14px/1.3 var(--f-body); }
+details pre { margin: 0; padding: 0 12px 12px; font: 13px/1.6 var(--f-mono); white-space: pre-wrap; color: var(--muted); }
+
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { font: 600 14px/1 var(--f-body); padding: 10px 14px; border-radius: 8px; cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--ink); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn:hover { border-color: var(--muted); }
+.btn:disabled { opacity: .45; cursor: default; }
+.prog { margin-left: auto; font: 600 14px/1 var(--f-mono); color: var(--muted); }
+
+/* kod alanı */
+.lines { background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 10px 0; font: 14px/1.5 var(--f-mono); --indk: 1; }
+.row { display: grid; grid-template-columns: 64px 2.4em minmax(0, 1fr) 36px; align-items: start; gap: 0 8px; padding: 2px 10px; }
+.row .no { font: 12px/30px var(--f-mono); color: var(--code-muted); text-align: right; }
+.row.pk .no::after { content: "•"; color: var(--st-y); margin-left: 2px; }
+.cell { min-width: 0; padding-left: calc(var(--ind) * 1ch * var(--indk)); }
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; }
+.fx { white-space: pre-wrap; line-height: 30px; color: var(--code-ink); }
+.cmt { color: var(--code-muted); font-size: 12.5px; line-height: 1.4; }
+input.in { flex: 1 1 22ch; min-width: 12ch; font: 14px/1 var(--f-mono); color: var(--code-ink); background: var(--blank-bg); border: 1px dashed var(--blank-line); border-left-width: 3px; border-radius: 4px; padding: 6px 8px; }
+input.in::placeholder { color: var(--code-muted); }
+input.in.y { border: 1px solid var(--st-y); border-left-width: 3px; background: color-mix(in srgb, var(--st-y) 14%, var(--code-bg)); }
+input.in.r { border: 1px solid var(--st-r); border-left-width: 3px; background: color-mix(in srgb, var(--st-r) 18%, var(--code-bg)); }
+input.in.g { border: 1px solid var(--st-g); border-left-width: 3px; background: color-mix(in srgb, var(--st-g) 16%, var(--code-bg)); color: var(--st-g); }
+.rev { margin-top: 3px; padding: 3px 8px; border-radius: 4px; background: color-mix(in srgb, var(--st-y) 8%, transparent); color: var(--st-y); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; }
+.peek, .info { font: 600 11.5px/1 var(--f-mono); color: var(--code-muted); background: transparent; border: 1px solid var(--blank-line); border-radius: 4px; cursor: pointer; height: 26px; margin-top: 2px; }
+.peek { width: 64px; }
+.peek[aria-pressed="true"] { color: var(--st-y); border-color: var(--st-y); }
+.info { width: 28px; justify-self: end; font-size: 13px; font-style: italic; font-family: Georgia, serif; }
+.info[aria-expanded="true"] { color: var(--code-acc); border-color: var(--code-acc); }
+.peek:hover, .info:hover { color: var(--code-ink); border-color: var(--code-muted); }
+.ibox { margin: 4px 10px 8px calc(64px + 2.4em + 26px); padding: 10px 12px; border-radius: 6px; background: var(--blank-bg); border-left: 3px solid var(--code-acc); font: 14px/1.55 var(--f-body); display: grid; gap: 8px; }
+.ibox code { color: var(--code-acc); font-size: 13px; }
+.ibox b { font-weight: 600; }
+.gl { display: grid; grid-template-columns: minmax(0, max-content) 1fr; gap: 2px 10px; }
+.gl > code { font-weight: 600; overflow-wrap: anywhere; }
+.gl span code { font-weight: 400; }
+
+.finish a.btn { text-decoration: none; }
+.finish { padding: 12px 14px; border-radius: 8px; border: 1px solid var(--ok); background: color-mix(in srgb, var(--ok) 8%, var(--surface)); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 15px; }
+.note { font-size: 15px; padding: 12px 14px; border-radius: 8px; background: var(--bg); border: 1px dashed var(--line); display: grid; gap: 6px; }
+.note b { font-weight: 600; }
+.pager { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.pager a.btn { text-decoration: none; display: inline-flex; flex-direction: column; gap: 4px; line-height: 1.25; max-width: 48%; }
+.pager a.btn small { font: 500 11.5px/1 var(--f-mono); color: var(--muted); }
+.pager a.next { margin-left: auto; text-align: right; }
+@media (max-width: 600px) { .pager a.btn { max-width: 100%; width: 100%; } }
+
+@media (max-width: 600px) {
+  .card { padding: 14px; }
+  .lines { font-size: 12.5px; --indk: .5; }
+  .row { grid-template-columns: 48px 1.8em minmax(0, 1fr) 30px; gap: 0 6px; padding: 2px 6px; }
+  .peek { width: 48px; font-size: 10.5px; }
+  .info { width: 26px; }
+  input.in { font-size: 12.5px; padding: 6px; }
+  .ibox { margin-left: 10px; }
+  .gl { grid-template-columns: 1fr; }
+  .prog { margin-left: 0; width: 100%; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <a class="back" href="index.html">← Ağ Programlama</a>
+    <div class="eyebrow" style="margin-top:14px">BSM 451 Ağ Programlama · Satır satır yazma</div>
+    <h1>UDPSunucu.java · UDP sunucu</h1>
+    <p class="lead">Her satır gizli: satıra tıkla ve yazmaya başla. Takılırsan satır başındaki <b>göster</b> ile bak, sondaki <b>i</b> ile satırdaki komutların ve değişkenlerin ne işe yaradığını oku. Boşluklar önemsiz, büyük/küçük harf önemli. Enter ya da ↓ sonraki satıra, ↑ öncekine geçer.</p>
+    <div class="key" aria-label="Renkler">
+      <span style="--c:var(--st-y)">doğru gidiyor</span>
+      <span style="--c:var(--st-r)">3+ karakter yanlış</span>
+      <span style="--c:var(--st-g)">satır tamam</span>
+      <span style="--c:var(--st-y)">• bakılarak yazıldı</span>
+    </div>
+  </header>
+
+  <article class="card" id="task"></article>
+</div>
+
+<script>
+// Ağ Programlama satır satır yazma sayfalarının verisi. build-satir.py bu dosyayı ve kaynak kodları her sayfaya gömer.
+// Sözlük: bir satırda geçen her ad için info kutusunda gösterilir. Görevin vars alanı aynı adı ezer.
+const GL = {
+  // C · pcap
+  pcap_t: "Açılmış bir ağ arayüzünün tanıtıcısı (handle). Paket gönderme ve yakalama fonksiyonları bununla çalışır.",
+  pcap_lookupdev: "Paket gönderilecek/yakalanacak varsayılan ağ arayüzünü (ör. eth0) bulur, adını döndürür. Bulamazsa NULL döner, hata errbuffer'a yazılır.",
+  pcap_open_live: "<code>(arayüz, snaplen, promisc, timeout_ms, errbuf)</code>: arayüzü canlı yakalama/gönderme için açar. snaplen = bir paketten alınacak en fazla bayt, promisc = 1 ise karta gelen her paket alınır.",
+  pcap_sendpacket: "<code>(handle, tampon, boyut)</code>: tampondaki ham baytları olduğu gibi arayüzden gönderir. Başarıda 0 döner; bu yüzden <code>!= 0</code> hata kontrolüdür.",
+  pcap_geterr: "Son pcap hatasının metnini döndürür.",
+  pcap_lookupnet: "Arayüzün ağ adresini ve alt ağ maskesini bulur. Filtre derlemek için gerekir; hata olursa -1 döner.",
+  pcap_compile: "<code>(handle, &bpf, ifade, optimize, netmask)</code>: \"icmp && dst …\" gibi metin filtresini BPF koduna derler.",
+  pcap_setfilter: "Derlenmiş filtreyi tanıtıcıya uygular: bundan sonra yalnız filtreye uyan paketler yakalanır.",
+  pcap_loop: "<code>(handle, adet, callback, kullanıcı_verisi)</code>: adet kadar paket yakalar ve her biri için callback'i çağırır. 0 ya da -1: sonsuz.",
+  pcap_close: "Tanıtıcıyı kapatır.",
+  pcap_findalldevs: "Bilgisayardaki bütün arayüzlerin listesini (pcap_if_t bağlı listesi) verir.",
+  pcap_freealldevs: "pcap_findalldevs'in ayırdığı listeyi serbest bırakır.",
+  pcap_if_t: "Arayüz listesi düğümü: name, addresses, next alanları var.",
+  pcap_addr_t: "Bir arayüzün adres listesi düğümü: addr, next.",
+  pcap_pkthdr: "Yakalanan paketin başlık bilgisi: caplen (yakalanan bayt), len (gerçek uzunluk), ts (zaman).",
+  caplen: "Yakalanan bayt sayısı.",
+  bpf_program: "Derlenmiş paket filtresi (Berkeley Packet Filter).",
+  bpf_u_int32: "pcap'in 32 bitlik işaretsiz tamsayı tipi; IP ve maske için.",
+  PCAP_ERRBUF_SIZE: "pcap hata tamponunun boyutu (256).",
+  BUFSIZ: "stdio'nun standart tampon boyutu (8192); burada snaplen olarak kullanılmış.",
+  u_char: "unsigned char: 0–255 arası bir bayt. Paket dizileri bu tipte.",
+  ether_header: "netinet/if_ether.h'deki Ethernet başlığı yapısı: ether_dhost, ether_shost, ether_type.",
+  ether_type: "Ethernet başlığındaki tip alanı (ağ bayt sırasında).",
+  ETHERTYPE_IP: "0x0800: yük bir IPv4 paketi.",
+  ntohs: "Network to host short: 16 bitlik değeri ağ bayt sırasından (big-endian) makine sırasına çevirir.",
+  inet_ntoa: "in_addr yapısındaki IPv4 adresini \"192.168.1.5\" metnine çevirir.",
+  sa_family: "Adres ailesi alanı; AF_INET = IPv4.",
+  strtok: "Metni verilen ayraçla parçalar. İlk çağrıda metin, sonrakilerde NULL verilir.",
+  atoi: "Metni tamsayıya çevirir: \"192\" → 192.",
+  strcpy: "Metni hedef diziye kopyalar.",
+  strcat: "Metni hedefin sonuna ekler.",
+  strcmp: "İki metni karşılaştırır; eşitse 0 döner.",
+  strncmp: "İki metnin ilk n karakterini karşılaştırır; eşitse 0.",
+  clock: "Programın başından beri geçen işlemci saat tikini döndürür.",
+  clock_t: "clock()'un döndürdüğü tip.",
+  CLOCKS_PER_SEC: "Saniyedeki tik sayısı; süre = (end − begin) / CLOCKS_PER_SEC.",
+  argc: "Komut satırı argüman sayısı (program adı dahil).",
+  argv: "Komut satırı argümanları: argv[0] program adı, argv[1] ilk argüman.",
+  printf: "Biçimli ekrana yazdırma. %s metin, %d tamsayı, %u işaretsiz, %f ondalık.",
+  fprintf: "Biçimli yazdırma, ama verilen akıma; stderr = hata akışı.",
+  stderr: "Standart hata çıkışı.",
+  exit: "Programı verilen kodla sonlandırır.",
+  EXIT_FAILURE: "Hata çıkış kodu (1).",
+  NULL: "Boş işaretçi.",
+  sizeof: "Bir tipin ya da değişkenin bayt cinsinden boyutu (derleme zamanında).",
+  // C · soket
+  socket: "<code>socket(alan, tip, protokol)</code>: yeni bir soket oluşturur, dosya tanıtıcısı (int) döndürür; hata -1.",
+  AF_INET: "Adres ailesi: IPv4.",
+  SOCK_STREAM: "Akış soketi = TCP (bağlantılı, güvenilir, sıralı). UDP için SOCK_DGRAM.",
+  bzero: "Belleği sıfırlar: <code>bzero(adres, boyut)</code>. memset(…, 0, …) ile aynı.",
+  sockaddr_in: "IPv4 soket adresi yapısı: sin_family, sin_port, sin_addr.",
+  sockaddr: "Genel soket adresi yapısı; bind/connect/accept bunu bekler, sockaddr_in bu tipe çevrilir (SA*).",
+  sin_family: "Adres ailesi alanı: AF_INET.",
+  sin_addr: "IP adresi alanı (struct in_addr).",
+  s_addr: "in_addr içindeki 32 bitlik IP değeri (ağ bayt sırasında).",
+  sin_port: "Port alanı; ağ bayt sırasında olmalı, bu yüzden htons ile yazılır.",
+  htons: "Host to network short: 16 bitlik portu ağ bayt sırasına (big-endian) çevirir. 8080 = 0x1F90 → bayt sırası 1F 90.",
+  htonl: "Host to network long: 32 bitlik değeri ağ bayt sırasına çevirir.",
+  INADDR_ANY: "0.0.0.0: sunucu makinedeki bütün arayüzlerden gelen bağlantıları kabul eder.",
+  inet_addr: "\"127.0.0.1\" metnini ağ bayt sırasındaki 32 bit IP'ye çevirir.",
+  bind: "Soketi bir IP + port'a bağlar. Yalnız sunucuda; başarıda 0.",
+  listen: "<code>listen(soket, kuyruk)</code>: soketi pasif dinlemeye geçirir; kuyruk = kabul edilmeyi bekleyen en fazla bağlantı.",
+  accept: "Kuyruktaki bağlantıyı kabul eder ve o istemciyle konuşmak için <b>yeni</b> bir soket döndürür. Bağlantı gelene kadar bekler.",
+  connect: "İstemci: sunucuya bağlanır, TCP üçlü el sıkışmasını başlatır (SYN, SYN-ACK, ACK). Başarıda 0.",
+  read: "<code>read(soket, tampon, boyut)</code>: soketten okur; veri gelene kadar bekler.",
+  write: "<code>write(soket, tampon, boyut)</code>: sokete yazar (gönderir).",
+  close: "Soketi (dosya tanıtıcısını) kapatır.",
+  getchar: "Klavyeden bir karakter okur.",
+  MAX: "#define MAX 80: mesaj tamponunun boyutu.",
+  PORT: "#define PORT 8080: sunucunun dinlediği TCP portu.",
+  SA: "#define SA struct sockaddr: tip dönüşümünü kısaltmak için.",
+  func: "Sohbet fonksiyonu: döngüde oku–yaz; \"exit\" gelince biter.",
+  define: "#define: önişlemci sabiti; derlemeden önce ad, değerle değiştirilir.",
+  for: "<code>for(;;)</code> sonsuz döngü.",
+  // Java
+  Socket: "TCP istemci soketi. <code>new Socket(host, port)</code> bağlantıyı kurar (C'deki socket + connect).",
+  ServerSocket: "TCP sunucu soketi. <code>new ServerSocket(port, backlog)</code> C'deki socket + bind + listen'ı birlikte yapar.",
+  PrintWriter: "Metin yazıcı. <code>new PrintWriter(akış, true)</code>: true = her println'den sonra otomatik flush.",
+  BufferedReader: "Tamponlu metin okuyucu; readLine() ile satır satır okur.",
+  InputStreamReader: "Bayt akışını (InputStream) karakter akışına çevirir.",
+  getOutputStream: "Soketin gönderme (çıkış) bayt akışı.",
+  getInputStream: "Soketin alma (giriş) bayt akışı.",
+  readLine: "Bir satır okur (\\n'e kadar); akış kapanmışsa null.",
+  println: "Satır yazar ve sonuna \\n ekler.",
+  UnknownHostException: "Sunucu adı IP'ye çözülemediğinde fırlatılır.",
+  IOException: "Giriş/çıkış hatası (bağlantı kopması, port meşgul vb.).",
+  RuntimeException: "Denetlenmeyen çalışma zamanı hatası (ör. NullPointerException).",
+  System: "Java sistem sınıfı: System.in klavye, System.out ekran, System.err hata akışı.",
+  equals: "İki String'in içeriğini karşılaştırır (== referansı karşılaştırır, metinde kullanılmaz).",
+  toUpperCase: "Metni büyük harfe çevirir; sunucunun yaptığı iş bu.",
+  getBytes: "String'i bayt dizisine çevirir; DatagramPacket bayt ister.",
+  DatagramSocket: "UDP soketi. Parametresiz: işletim sistemi boş bir port verir (istemci). <code>new DatagramSocket(port)</code>: o portu dinler (sunucu).",
+  DatagramPacket: "UDP paketi. Gönderirken <code>(veri, uzunluk, IP, port)</code>, alırken <code>(tampon, uzunluk)</code>.",
+  InetAddress: "IP adresi sınıfı.",
+  getByName: "Ad ya da metin IP'den InetAddress üretir: \"localhost\" → 127.0.0.1.",
+  send: "UDP paketini gönderir; bağlantı kurulmaz, her paket hedefini taşır.",
+  receive: "UDP paketi gelene kadar bekler, gelen veriyi paketin tamponuna doldurur.",
+  getData: "Paketin bayt tamponu.",
+  getAddress: "Paketi gönderenin IP'si; cevap bu adrese döner.",
+  getPort: "Paketi gönderenin portu.",
+  setSoTimeout: "receive() en fazla bu kadar ms bekler, sonra SocketTimeoutException fırlatır. UDP'de cevap gelmeyebileceği için gerekli.",
+  ExecutorService: "İş parçacığı havuzu arayüzü.",
+  Executors: "Hazır havuzlar üreten yardımcı sınıf.",
+  newFixedThreadPool: "Sabit sayıda iş parçacıklı havuz: aynı anda en fazla o kadar istemciye hizmet verilir (DoS'a karşı sınır).",
+  execute: "İşi (Runnable/Thread) havuza verir; boş iş parçacığı onu çalıştırır.",
+  Thread: "İş parçacığı sınıfı. run() içindeki kod ayrı iş parçacığında çalışır.",
+  run: "İş parçacığının yapacağı iş.",
+  Logger: "java.util.logging günlükleyicisi.",
+  getLogger: "Verilen adlı günlükleyiciyi alır ya da oluşturur.",
+  FileHandler: "Günlük kayıtlarını dosyaya yazan işleyici. <code>(dosya, limit_bayt, dosya_sayısı)</code> biçimi dönen dosyalar kullanır.",
+  addHandler: "Günlükleyiciye işleyici ekler. Kök günlükleyiciye (\"\") eklenirse bütün günlükleyiciler o dosyaya yazar.",
+  Level: "Günlük seviyesi: SEVERE, WARNING, INFO …",
+  SEVERE: "En ciddi günlük seviyesi.",
+  getRemoteSocketAddress: "Karşı tarafın (istemcinin) IP:port'u.",
+  getLocalSocketAddress: "Bu soketin yerel IP:port'u.",
+  getClientSocket: "Handler'daki istemci soketinin getter'ı.",
+  getIn: "Handler'daki okuyucunun getter'ı.",
+  getOut: "Handler'daki yazıcının getter'ı.",
+  extends: "Kalıtım: Handler, Thread sınıfından türetiliyor.",
+  final: "Değeri sonradan değiştirilemez (sabit).",
+  static: "Sınıfa ait; nesne oluşturmadan kullanılır.",
+  throws: "Bu metot şu hatayı fırlatabilir; çağıran yakalamalı.",
+  try: "Hata fırlatabilecek kod bloğu.",
+  catch: "Fırlatılan hatayı yakalayan blok.",
+  finally: "Hata olsa da olmasa da çalışan blok; soket burada kapatılır.",
+  main: "Programın giriş noktası.",
+  while: "Koşul doğru oldukça tekrar eden döngü.",
+  break: "Döngüden çıkar."
+};
+const PORTS = {};   // numInfo ileri_mikro'dan geldi; burada port adres çözümü yok
+
+// Paket alan haritaları: [ilk bayt, uzunluk, ad, açıklama]
+const ETH = [
+  [0, 6, "Hedef MAC", "Ethernet başlığı (14 bayt) bununla başlar."],
+  [6, 6, "Kaynak MAC", "Paketi gönderen kartın MAC adresi."]
+];
+const F_ARP = [...ETH,
+  [12, 2, "EtherType", "0x0806 = ARP."],
+  [14, 2, "Donanım tipi", "0x0001 = Ethernet."],
+  [16, 2, "Protokol tipi", "0x0800 = IPv4."],
+  [18, 1, "Donanım adres uzunluğu", "6: MAC 6 bayt."],
+  [19, 1, "Protokol adres uzunluğu", "4: IPv4 4 bayt."],
+  [20, 2, "Opcode", "0x0001 istek, 0x0002 cevap."],
+  [22, 6, "Gönderen MAC (ARP)", "Ethernet kaynak MAC'iyle aynı."],
+  [28, 4, "Gönderen IP", "Her oktet ayrı bayt: 10.9.27.225 → 0a 09 1b e1."],
+  [32, 6, "Hedef MAC (ARP)", "İstekte bilinmiyor, sıfır: aranan zaten bu."],
+  [38, 4, "Hedef IP", "MAC'i sorulan cihazın IP'si."]
+];
+const F_ICMP = [...ETH,
+  [12, 2, "EtherType", "0x0800 = IPv4."],
+  [14, 1, "Versiyon + IHL", "0x45: üst 4 bit versiyon (4), alt 4 bit başlık uzunluğu 5 × 4 = 20 bayt."],
+  [15, 1, "Servis tipi (ToS)", "0x00: özel öncelik yok."],
+  [16, 2, "Toplam uzunluk", "IP başlığı + ICMP: 20 + 16 = 36 = 0x0024. Ethernet başlığı sayılmaz."],
+  [18, 2, "Identification", "Parçalanan paketlerin parçalarını eşleştirmek için kimlik."],
+  [20, 2, "Flags + fragment offset", "0x0000: parçalama yok."],
+  [22, 1, "TTL", "0x40 = 64: her router 1 azaltır, 0 olunca paket atılır."],
+  [23, 1, "Protokol", "0x01 = ICMP (6 TCP, 17 UDP)."],
+  [24, 2, "IP başlık checksum", "Burada 0 bırakılmış."],
+  [26, 4, "Kaynak IP", "Her oktet ayrı bayt."],
+  [30, 4, "Hedef IP", "Her oktet ayrı bayt."],
+  [34, 1, "ICMP tip", "0x08 echo request, 0x00 echo reply."],
+  [35, 1, "ICMP kod", "Echo'da standart değer 0. Bu derste ping_client 0x08 yazıyor, sunucu ve istemci paketi bununla tanıyor."],
+  [36, 2, "ICMP checksum", "Burada 0 bırakılmış."],
+  [38, 4, "Identifier + sequence", "Ping isteği ile cevabını eşleştirmek için (2 + 2 bayt)."],
+  [42, 8, "Zaman damgası (veri)", "Echo verisi; cevapta aynen geri gelir."]
+];
+
+// #include ve import satırları: hazır gösterilir, i ile açıklaması okunur
+const COMMON = {
+  '#include<stdlib.h>': "exit, atoi, EXIT_FAILURE.",
+  '#include<stdio.h>': "printf, fprintf, getchar.",
+  '#include<pcap.h>': "libpcap: arayüz açma, ham paket gönderme ve yakalama.",
+  '#include<arpa/inet.h>': "inet_addr, inet_ntoa, htons, ntohs.",
+  '#include<netinet/in.h>': "sockaddr_in, INADDR_ANY, IP sabitleri.",
+  '#include<netinet/if_ether.h>': "ether_header yapısı ve ETHERTYPE_IP.",
+  '#include<string.h>': "strcpy, strcat, strcmp, strncmp, strtok.",
+  '#include<strings.h>': "bzero.",
+  '#include<unistd.h>': "read, write, close.",
+  '#include<time.h>': "clock, CLOCKS_PER_SEC.",
+  '#include<signal.h>': "Sinyal işleme (bu kodda kullanılmıyor).",
+  '#include<netdb.h>': "Ad çözümleme (gethostbyname); bu kodda doğrudan kullanılmıyor.",
+  '#include<sys/socket.h>': "socket, bind, listen, accept, connect.",
+  '#include<sys/types.h>': "Sistem tipleri.",
+  'importjava.io.PrintWriter;': "Sokete metin yazmak için.",
+  'importjava.io.BufferedReader;': "Soketten / klavyeden satır okumak için.",
+  'importjava.io.InputStreamReader;': "Bayt akışını karaktere çevirmek için.",
+  'importjava.io.IOException;': "G/Ç hata sınıfı.",
+  'importjava.net.UnknownHostException;': "Sunucu adı çözülemezse.",
+  'importjava.net.Socket;': "TCP istemci soketi.",
+  'importjava.net.ServerSocket;': "TCP sunucu soketi.",
+  'importjava.net.DatagramPacket;': "UDP paketi.",
+  'importjava.net.DatagramSocket;': "UDP soketi.",
+  'importjava.net.InetAddress;': "IP adresi sınıfı.",
+  'importjava.net.InetSocketAddress;': "IP + port; bu kodda kullanılmıyor.",
+  'importjava.util.concurrent.ExecutorService;': "İş parçacığı havuzu.",
+  'importjava.util.concurrent.Executors;': "Havuz üretici.",
+  'importjava.util.logging.*;': "Logger, FileHandler, Level.",
+  'importjava.util.logging.FileHandler;': "Günlüğü dosyaya yazar.",
+  'importjava.util.logging.Level;': "Günlük seviyeleri.",
+  'importjava.util.logging.Logger;': "Günlükleyici.",
+  'importjava.net.*;': "Bütün java.net sınıfları (DatagramSocket, DatagramPacket, InetAddress).",
+  'importjava.io.*;': "Bütün java.io sınıfları."
+};
+
+// pcap ortak satırları (arp ve icmp'de aynı)
+const PCAP_NOTES = {
+  'char*dev=NULL;': "Arayüz adı burada tutulacak (ör. \"eth0\").",
+  'pcap_t*fp;': "Açılan arayüzün tanıtıcısı.",
+  'charerrbuffer[PCAP_ERRBUF_SIZE];': "pcap fonksiyonları hata metnini buraya yazar.",
+  'dev=pcap_lookupdev(errbuffer);': "Arayüz bulunur.",
+  'if(dev==NULL){': "Arayüz yoksa hata yazıp çık.",
+  'fp=pcap_open_live(dev,100,1,1000,errbuffer);': "100 bayt snaplen, 1 = promiscuous, 1000 ms zaman aşımı.",
+  'if(pcap_sendpacket(fp,packet,42)!=0)': "42 bayt = 14 Ethernet + 28 ARP. Boyut dizi boyutuyla aynı olmalı.",
+  'if(pcap_sendpacket(fp,packet,50)!=0)': "50 bayt = 14 Ethernet + 20 IP + 16 ICMP.",
+  'fprintf(stderr,"\\nErrorsendingthepacket:\\n",pcap_geterr(fp));': "Gönderme hatası. (Biçim metninde %s olmadığı için hata metni aslında yazdırılmıyor.)"
+};
+
+const TCP_NOTES = {
+  'sockfd=socket(AF_INET,SOCK_STREAM,0);': "IPv4 + TCP soketi. 0: protokolü tipten seç (TCP).",
+  'if(sockfd==-1){': "socket hata durumunda -1 döner.",
+  'bzero(&servaddr,sizeof(servaddr));': "Adres yapısı önce sıfırlanır; doldurulmayan alanlarda çöp kalmasın.",
+  'servaddr.sin_family=AF_INET;': "IPv4.",
+  'servaddr.sin_port=htons(PORT);': "Port ağ bayt sırasına çevrilerek yazılır.",
+  'bzero(buff,MAX);': "Tampon her turda temizlenir.",
+  'bzero(buff,sizeof(buff));': "Tampon her turda temizlenir.",
+  'n=0;': "Klavyeden okunan karakter sayacı.",
+  'while((buff[n++]=getchar())!=\'\\n\');': "Enter'a kadar klavyeden karakter karakter tampona okunur (\\n da tampona girer).",
+  'while((buff[n++]=getchar())!=\'\\n\')': "Enter'a kadar klavyeden karakter karakter tampona okunur; gövde alttaki tek ';'.",
+  'charbuff[MAX];': "80 baytlık mesaj tamponu."
+};
+
+const TASKS = [
+{id:"k1", page:"kod-1-arpgonder.html", group:"Katman 2–3 kodları (C, pcap)", title:"arpgonder.c · ARP isteği", src:"arpgonder.c",
+ text:`<p>Hocanın ARP örneği: 42 baytlık ham paketi bayt bayt doldurup <code>pcap_sendpacket</code> ile gönderir. Ethernet başlığı (14 bayt) + ARP isteği (28 bayt). Yayın adresine "10.9.27.100'ün MAC'i kimde?" diye sorar.</p>`,
+ raw:"arpgonder.c", fields:F_ARP,
+ notes:Object.assign({}, PCAP_NOTES, {
+  'u_charpacket[42];': "14 Ethernet + 28 ARP = 42 bayt.",
+  'intmain(intargc,char**argv)': "Komut satırı argümanları alınıyor ama kullanılmıyor."
+ })},
+{id:"k2", page:"kod-2-icmpgonder.html", group:"Katman 2–3 kodları (C, pcap)", title:"icmpgonder.c · ICMP echo request", src:"icmpgonder.c",
+ text:`<p>Hocanın ICMP örneği: 50 baytlık ping isteği. Ethernet (14) + IPv4 başlığı (20) + ICMP (8) + zaman damgası (8). Hedef MAC router'ın MAC'idir; hedef IP başka ağdadır (216.58.206.196).</p>`,
+ raw:"icmpgonder.c", fields:F_ICMP,
+ notes:Object.assign({}, PCAP_NOTES, {
+  'u_charpacket[50];': "14 Ethernet + 20 IP + 16 ICMP = 50 bayt."
+ })},
+{id:"k3", page:"kod-3-ping-server.html", group:"Katman 2–3 kodları (C, pcap)", title:"ping_server.c · echo reply", src:"ping_server.c",
+ text:`<p>Kendisine gelen ICMP echo request paketlerini yakalar (filtre: <code>icmp && dst &lt;kendi IP'si&gt;</code>). Paketi kopyalar, MAC ve IP adreslerinin yerini değiştirir, tipi 0 (echo reply) yapıp geri gönderir.</p>`,
+ raw:"ping_server.c", fields:F_ICMP,
+ vars:{ device:"Arayüz adı.", error_buffer:"pcap hata tamponu.", handle:"Açık arayüz tanıtıcısı.", snapshot_length:"Paketten alınacak en fazla bayt (kullanılmıyor, BUFSIZ verilmiş).", total_packet_count:"pcap_loop'a verilen adet: 0 = sonsuz döngü.", my_arguments:"Callback'e geçilen kullanıcı verisi (NULL).", filter:"Derlenmiş BPF filtresi.", filter_exp:"Filtre metni: \" icmp && dst \" + kendi IP'si.", subnet_mask:"Alt ağ maskesi.", ip:"Ağ adresi.", dest_ip:"Bu makinenin IP metni.", my_packet:"Gelen paketin kopyası; cevap bundan üretilir.", swap:"İki baytın yerini değiştirir.", my_packet_handler:"Her yakalanan pakette pcap_loop'un çağırdığı fonksiyon.", filter_ip_address:"Arayüzün IP'sini bulur, filtre metninin sonuna ekler.", eth_header:"Paketin başına Ethernet başlığı olarak bakan işaretçi.", alldevs:"Arayüz listesi.", d:"Listede gezinen arayüz.", a:"Arayüzün adres listesinde gezinen düğüm.", t:"Swap için geçici bayt.", t1:"İlk baytın adresi.", t2:"İkinci baytın adresi." },
+ notes:{
+  'voidswap(u_char*t1,u_char*t2);': "Fonksiyon prototipleri: main'den önce bildiriliyor, tanımları dosyanın sonunda.",
+  'strcpy(filter_exp,"icmp&&dst");': "Filtre: yalnız ICMP ve hedefi bu makine olan paketler.",
+  'filter_ip_address(device,dest_ip,filter_exp);': "Kendi IP'sini bulup filtrenin sonuna ekler: \" icmp && dst 192.168.1.5\".",
+  'if(pcap_lookupnet(device,&ip,&subnet_mask,error_buffer)==-1)': "Ağ/maske bulunamazsa 0 alınır; filtre yine derlenir.",
+  'handle=pcap_open_live(device,BUFSIZ,1,1000,error_buffer);': "Yakalama için arayüz açılır (promiscuous).",
+  'if(pcap_compile(handle,&filter,filter_exp,0,ip)==-1)': "Metin filtre BPF'e derlenir.",
+  'if(pcap_setfilter(handle,&filter)==-1)': "Filtre uygulanır.",
+  'pcap_loop(handle,total_packet_count,my_packet_handler,my_arguments);': "0 = sonsuz: her ICMP paketinde my_packet_handler çağrılır.",
+  'if(packet[34]==0x08&&packet[35]==0x08)': "Bayt 34 = ICMP tip (8 = echo request), bayt 35 = kod. Bu derste istemci kodu 0x08 yazıyor, sunucu kendi istemcisinin paketini böyle tanıyor.",
+  'for(inti=0;i<header->caplen;i++)': "Yakalanan bütün baytlar kopyalanır.",
+  'my_packet[i]=packet[i];': "Gelen paket const; değiştirmek için kopyası alınır.",
+  'for(inti=0;i<4;i++)': "4 tur: MAC'in ilk 4 baytı ve IP'nin 4 baytı birlikte takas edilir.",
+  'swap(&my_packet[i+0],&my_packet[i+6]);': "Hedef MAC (0–5) ↔ kaynak MAC (6–11), ilk 4 bayt.",
+  'swap(&my_packet[i+26],&my_packet[i+30]);': "Kaynak IP (26–29) ↔ hedef IP (30–33).",
+  'swap(&my_packet[4],&my_packet[10]);': "MAC'in 5. baytı.",
+  'swap(&my_packet[5],&my_packet[11]);': "MAC'in 6. baytı: takas tamam.",
+  'my_packet[34]=0x00;': "ICMP tip 0 = echo reply.",
+  'if(pcap_sendpacket(handle,my_packet,50)!=0)': "Cevap gönderilir.",
+  'eth_header=(structether_header*)packet;': "Paketin ilk 14 baytına Ethernet başlığı olarak bakılır.",
+  'if(ntohs(eth_header->ether_type)!=ETHERTYPE_IP)': "ether_type ağ sırasında; ntohs ile çevrilip 0x0800 ile karşılaştırılır.",
+  't=*t1;': "Klasik üç adımlı takas: geçiciye al,",
+  '*t1=*t2;': "ikinciyi birinciye yaz,",
+  '*t2=t;': "geçiciyi ikinciye yaz.",
+  'intstatus=pcap_findalldevs(&alldevs,error_buffer);': "Bütün arayüzler listelenir.",
+  'for(pcap_if_t*d=alldevs;d!=NULL;d=d->next)': "Bağlı listede gezinti.",
+  'if(strcmp(d->name,device)==0)': "Kullandığımız arayüz bulununca,",
+  'for(pcap_addr_t*a=d->addresses;a!=NULL;a=a->next)': "o arayüzün adreslerinde gezilir.",
+  'if(a->addr->sa_family==AF_INET)': "IPv4 adresi aranıyor (IPv6 ve MAC de listede olabilir).",
+  'strcat(dest_ip,inet_ntoa(((structsockaddr_in*)a->addr)->sin_addr));': "IP metne çevrilip dest_ip'e eklenir.",
+  'strcat(filter_exp,dest_ip);': "Filtre tamamlanır."
+ }},
+{id:"k4", page:"kod-4-ping-client.html", group:"Katman 2–3 kodları (C, pcap)", title:"ping_client.c · ping istemcisi", src:"ping_client.c",
+ text:`<p><code>./ping_client 192.168.1.10 -c 4</code> biçiminde çalışır. Hedef IP'yi argv'den, kendi IP'sini arayüzden alır, 50 baytlık echo request üretip c kez gönderir. Her seferinde echo reply'ı yakalayıp süreyi ve TTL'yi yazar.</p>`,
+ raw:"ping_client.c", fields:F_ICMP,
+ vars:{ dev:"Arayüz adı.", fp:"Açık arayüz tanıtıcısı.", errbuffer:"pcap hata tamponu.", packet:"Gönderilecek 50 baytlık paket (global).", filter_exp:"\"icmp && dst \" + kendi IP'si: yalnız bize gelen ICMP.", dest_ip_str:"Kendi IP'mizin metni (adı yanıltıcı: kaynak IP olarak kullanılır).", src_ip:"Kaynak IP'nin 4 okteti.", dest_ip:"Hedef IP'nin 4 okteti (argv[1]'den).", time_spent:"Gidiş-dönüş süresi.", begin:"Gönderme anı.", end:"Cevap anı.", packet_generator:"Paketin 50 baytını doldurur.", dest:"argv[1]'in strtok parçası.", src:"Kendi IP metninin strtok parçası.", tmp:"Okteti sayıya çevrilmiş hâli.", c_send:"Gönderilen paket sayısı.", c_recieve:"Alınan cevap sayısı.", s:"Döngü sayacı." },
+ notes:{
+  'if(argc!=4)': "Program adı + IP + \"-c\" + sayı = 4 argüman.",
+  'filter_ip_address(dev,dest_ip_str,filter_exp);': "Kendi IP'sini bulup filtreye ekler.",
+  'fp=pcap_open_live(dev,100,0,1000,errbuffer);': "Promiscuous kapalı (0): yalnız bize gelen paketler.",
+  'dest=strtok(argv[1],".");': "\"192.168.1.10\" noktalardan parçalanır.",
+  'inttmp=atoi(dest);': "Her parça sayıya çevrilir.",
+  'dest_ip[i]=tmp;': "Hedef IP'nin i. okteti.",
+  'dest=strtok(NULL,".");': "Sonraki parça (NULL = aynı metne devam).",
+  'src=strtok(dest_ip_str,".");': "Kendi IP'miz de aynı yolla oktetlere ayrılır.",
+  'src_ip[j]=tmp;': "Kaynak IP'nin j. okteti.",
+  'packet_generator(src_ip,dest_ip);': "Paket bir kez üretilir, döngüde aynısı gönderilir.",
+  'while(s<atoi(argv[3]))': "argv[3] = -c'den sonraki sayı: kaç ping atılacağı.",
+  'if(pcap_sendpacket(fp,packet,50)!=0)': "Echo request gönderilir.",
+  'begin=clock();': "Süre ölçümü başlar.",
+  'pcap_loop(fp,1,my_packet_handler,my_arguments);': "Tek paket yakalanana kadar beklenir (cevap).",
+  'if(packet[34]==0x00&&packet[35]==0x08)': "Tip 0 = echo reply ve bizim işaretimiz (kod 8): bizim ping'imizin cevabı.",
+  'end=clock();': "Cevap anı.",
+  'time_spent+=(double)(end-begin)/CLOCKS_PER_SEC;': "Tik farkı saniyeye çevrilir.",
+  'pcap_close(fp);': "Arayüz kapatılır.",
+  'packet[26]=src_ip[0];': "IP oktetleri doğrudan bayt olarak yazılır (192 = 0xC0).",
+  'packet[30]=dest_ip[0];': "Hedef IP argv'den geldiği için sabit değil, değişkenden yazılıyor.",
+  'packet[35]=0x08;': "Kod alanı: standartta 0, bu derste sunucu–istemci işareti olarak 8."
+ }},
+{id:"k5", page:"kod-5-tcp-sunucu.html", group:"TCP soket (C)", title:"tcp_server.c · TCP sunucu", src:"TCP Server-Client C Kodu",
+ text:`<p>Ders PDF'indeki TCP sunucu: <code>socket → bind → listen → accept</code>, sonra <code>func</code> ile istemciyle sırayla mesajlaşır. "exit" yazılınca biter.</p>`,
+ raw:"tcp_server.c",
+ vars:{ sockfd:"Dinleme soketi: bind/listen/accept bunun üzerinde.", connfd:"accept'in döndürdüğü bağlantı soketi: veri bunun üzerinden akar.", len:"cli yapısının boyutu; accept bunu günceller.", servaddr:"Sunucunun adresi (IP + port).", cli:"Bağlanan istemcinin adresi accept ile buraya yazılır.", buff:"Mesaj tamponu.", n:"Klavyeden okunan karakter sayacı." },
+ notes:Object.assign({}, TCP_NOTES, {
+  'read(connfd,buff,sizeof(buff));': "Önce istemciden okunur: sohbeti istemci başlatır.",
+  'printf("Fromclient:%s\\tToclient:",buff);': "Gelen mesaj yazılır, cevap için imleç bekler.",
+  'write(connfd,buff,sizeof(buff));': "Klavyeden yazılan cevap istemciye gider.",
+  'if(strncmp("exit",buff,4)==0){': "Sunucu \"exit\" yazarsa sohbet biter.",
+  'servaddr.sin_addr.s_addr=htonl(INADDR_ANY);': "Bütün arayüzlerden kabul. Tek IP'den dinlemek için inet_addr(\"…\").",
+  'if((bind(sockfd,(SA*)&servaddr,sizeof(servaddr)))!=0){': "Soket IP + 8080'e bağlanır. Port kullanımdaysa başarısız olur.",
+  'if((listen(sockfd,5))!=0){': "Dinlemeye geç; en fazla 5 bağlantı kuyrukta bekleyebilir.",
+  'len=sizeof(cli);': "accept'e verilecek adres boyutu.",
+  'connfd=accept(sockfd,(SA*)&cli,&len);': "Bağlantı gelene kadar bekler; istemciye özel yeni soket döner.",
+  'if(connfd<0){': "accept hata durumunda negatif döner.",
+  'func(connfd);': "Sohbet bağlantı soketi üzerinden.",
+  'close(sockfd);': "Dinleme soketi kapatılır."
+ })},
+{id:"k6", page:"kod-6-tcp-istemci.html", group:"TCP soket (C)", title:"tcp_client.c · TCP istemci", src:"TCP Server-Client C Kodu",
+ text:`<p>Ders PDF'indeki TCP istemci: <code>socket → connect</code>, sonra sırayla yaz–oku. İstemcide bind, listen ve accept yoktur; kendi portunu işletim sistemi verir.</p>`,
+ raw:"tcp_client.c",
+ vars:{ sockfd:"İstemci soketi: hem bağlanır hem veri taşır.", connfd:"Tanımlanmış ama kullanılmıyor (sunucudan kalma).", servaddr:"Bağlanılacak sunucunun adresi.", cli:"Tanımlanmış ama kullanılmıyor.", buff:"Mesaj tamponu.", n:"Klavyeden okunan karakter sayacı." },
+ notes:Object.assign({}, TCP_NOTES, {
+  'printf("Enterthestring:");': "Sohbeti istemci başlatır.",
+  'write(sockfd,buff,sizeof(buff));': "Mesaj sunucuya gönderilir.",
+  'read(sockfd,buff,sizeof(buff));': "Sunucunun cevabı beklenir.",
+  'if((strncmp(buff,"exit",4))==0){': "Sunucudan \"exit\" gelirse istemci de çıkar.",
+  'servaddr.sin_addr.s_addr=inet_addr("127.0.0.1");': "Sunucu aynı bilgisayarda (loopback). Başka makinedeyse onun IP'si yazılır.",
+  'if(connect(sockfd,(SA*)&servaddr,sizeof(servaddr))': "TCP üçlü el sıkışması burada olur; satır alttaki \"!= 0) {\" ile devam ediyor.",
+  '!=0){': "connect başarıda 0 döner.",
+  'func(sockfd);': "İstemcide ayrı bağlantı soketi yok: aynı soketle konuşulur.",
+  'close(sockfd);': "Soket kapatılır."
+ })},
+{id:"j1", page:"java-1-tcp-sunucu.html", group:"TCP & UDP soket (Java)", title:"TCPSunucu.java · çok iş parçacıklı TCP sunucu", src:"TCPSunucu.java",
+ text:`<p>Gelen her bağlantı için bir <code>Handler</code> iş parçacığı çalıştırır. Havuz <code>newFixedThreadPool(2)</code> ile en fazla 2 istemciyle sınırlı. İstemciden gelen satırı büyük harfe çevirip geri yollar, olayları dosyaya günlükler.</p>`,
+ raw:"TCPSunucu.java",
+ vars:{ PORT:"Sunucu portu: 8080.", eNbUYUKbAGLANTIsAYISI:"En büyük bağlantı sayısı (2): hem havuz boyutu hem backlog.", auditLogger:"\"requests\" günlükleyicisi: bağlantı ve veri kayıtları.", errorLogger:"\"errors\" günlükleyicisi: hata kayıtları.", handler:"test.log dosyasına yazan işleyici.", executor:"2 iş parçacıklı havuz.", serverSocket:"Dinleyen sunucu soketi.", clientSocket:"accept'in döndürdüğü, o istemciye ait soket.", Handler:"Her istemciye hizmet eden iş parçacığı sınıfı.", setClientSocket:"Setter.", setIn:"Setter.", setOut:"Setter.", inputLine:"İstemciden gelen satır.", outputLine:"Büyük harfe çevrilmiş cevap.", ex:"Yakalanan hata.", e:"Yakalanan hata." },
+ notes:{
+  'privatestaticfinalintPORT=8080;': "Sınıf sabiti.",
+  'privatefinalstaticLoggerauditLogger=Logger.getLogger("requests");': "İstekler için ayrı günlükleyici.",
+  'publicstaticvoidmain(String[]args)throwsIOException': "ServerSocket hatası yukarı fırlatılıyor.",
+  'FileHandlerhandler=newFileHandler("test.log");': "Günlükler test.log dosyasına.",
+  'Logger.getLogger("").addHandler(handler);': "Kök günlükleyiciye eklenir: hem audit hem error bu dosyaya yazar.",
+  'ExecutorServiceexecutor=Executors.newFixedThreadPool(eNbUYUKbAGLANTIsAYISI);': "En fazla 2 istemci aynı anda; fazlası kuyrukta bekler. Her bağlantıya sınırsız thread açmak DoS'a açık olurdu.",
+  'ServerSocketserverSocket=newServerSocket(PORT,eNbUYUKbAGLANTIsAYISI);': "C'deki socket + bind + listen(…, 2). Backlog parametresi platforma göre dikkate alınmayabilir.",
+  'SocketclientSocket=serverSocket.accept();': "Bağlantı gelene kadar bekler.",
+  'executor.execute(newHandler(clientSocket));': "Bağlantı havuza verilir; ana döngü hemen yeni bağlantı beklemeye döner.",
+  'errorLogger.log(Level.SEVERE,"accepterror",ex);': "accept hatası günlüklenir.",
+  'serverSocket.close();': "finally: her durumda kapatılır.",
+  'privatestaticclassHandlerextendsThread': "Thread'den kalıtım. Runnable gerçekleyerek de yapılabilirdi.",
+  'this.setOut(newPrintWriter(this.getClientSocket().getOutputStream(),true));': "Gönderme akışı; true = otomatik flush.",
+  'this.setIn(newBufferedReader(newInputStreamReader(this.getClientSocket().getInputStream())));': "Alma akışı: bayt → karakter → satır.",
+  'inputLine=this.getIn().readLine();': "İstemciden bir satır.",
+  'outputLine=inputLine.toUpperCase();': "Sunucunun işi: büyük harfe çevirmek.",
+  'this.getOut().println(outputLine);': "Cevap gönderilir.",
+  'if(inputLine.equals("son"))': "\"son\" gelince bu istemcinin döngüsü biter."
+ }},
+{id:"j2", page:"java-2-tcp-istemci.html", group:"TCP & UDP soket (Java)", title:"TCPIstemci.java · TCP istemci", src:"TCPIstemci.java",
+ text:`<p>localhost:8080'e bağlanır, klavyeden okuduğu her satırı sunucuya yollar ve gelen büyük harfli cevabı yazar. "son" yazılınca bağlantıyı kapatır.</p>`,
+ raw:"TCPIstemci.java",
+ vars:{ socket:"Sunucuya bağlı soket.", out:"Sokete yazıcı.", in:"Soketten okuyucu.", hOST:"Sunucu adresi.", pORT:"Sunucu portu.", stdIn:"Klavye okuyucusu.", userInput:"Klavyeden girilen satır.", e:"Yakalanan hata." },
+ notes:{
+  'socket=newSocket(hOST,pORT);': "Nesne oluşurken bağlantı da kurulur (C'deki socket + connect).",
+  'out=newPrintWriter(socket.getOutputStream(),true);': "true: println sonrası otomatik gönder.",
+  'in=newBufferedReader(newInputStreamReader(socket.getInputStream()));': "Soketten satır okumak için.",
+  'BufferedReaderstdIn=newBufferedReader(newInputStreamReader(System.in));': "Aynı yapı klavye için: System.in.",
+  'while(!(userInput=stdIn.readLine()).equals("son")){': "Oku, ata ve \"son\" mu diye bak: tek satırda.",
+  'out.println(userInput);': "Sunucuya gönder.",
+  'System.out.println("Sunucudangelen:"+in.readLine());': "Cevabı bekle ve yaz.",
+  'socket.close();': "Akışlar ve soket kapatılır."
+ }},
+{id:"j3", page:"java-3-udp-sunucu.html", group:"TCP & UDP soket (Java)", title:"UDPSunucu.java · UDP sunucu", src:"UDPSunucu.java",
+ text:`<p>8080 portundan UDP paketlerini dinler. Gelen mesajı yazdırır, büyük harfe çevirip paketi gönderen adrese ve porta geri yollar. Bağlantı, accept ya da akış yoktur: her şey <code>DatagramPacket</code> ile.</p>`,
+ raw:"UDPSunucu.java",
+ vars:{ pORT:"Dinlenen UDP portu.", audit:"İstek günlükleyicisi.", errors:"Hata günlükleyicisi.", socketServer:"Sunucunun UDP soketi.", outputLine:"Cevap metni.", in:"Gelen paket için 1024 baytlık tampon.", out:"Gönderilecek baytlar.", gelenPaket:"Alınan paket.", inputLine:"Gelen mesaj metni.", IPAddress:"Gönderenin IP'si.", port:"Gönderenin portu.", gonderilecekPaket:"Cevap paketi.", handler:"server.log işleyicisi.", ex:"Yakalanan hata." },
+ notes:{
+  'socketServer=newDatagramSocket(pORT);': "Sunucu sabit porta bağlanır (C'deki socket + bind; listen/accept yok).",
+  'byte[]in=newbyte[1024];': "Her turda yeni tampon: önceki mesajın artığı kalmasın.",
+  'DatagramPacketgelenPaket=newDatagramPacket(in,in.length);': "Alma paketi: yalnız tampon ve uzunluk.",
+  'socketServer.receive(gelenPaket);': "Paket gelene kadar bekler.",
+  'StringinputLine=newString(gelenPaket.getData());': "Tamponun tamamı metne çevrilir (1024 bayt; sonu boş karakterlerle dolu).",
+  'InetAddressIPAddress=gelenPaket.getAddress();': "Cevap nereye gidecek: gönderenin IP'si.",
+  'intport=gelenPaket.getPort();': "ve portu.",
+  'out=outputLine.getBytes();': "Metin baytlara çevrilir.",
+  'DatagramPacketgonderilecekPaket=newDatagramPacket(out,out.length,gelenPaket.getAddress(),gelenPaket.getPort());': "Gönderme paketi hedefini kendisi taşır: veri, uzunluk, IP, port.",
+  'socketServer.send(gonderilecekPaket);': "Cevap gönderilir.",
+  'if(outputLine.equals("cikis"))': "Büyük harfe çevrilmiş metin \"cikis\"e eşit olamaz, tampon da boşluklarla dolu: bu koşul pratikte hiç doğru olmaz."
+ }},
+{id:"j4", page:"java-4-udp-istemci.html", group:"TCP & UDP soket (Java)", title:"UDPIstemci.java · UDP istemci", src:"UDPIstemci.java",
+ text:`<p>Klavyeden okunan satırı localhost:8080'deki UDP sunucuya yollar, cevabı bekler (en fazla 10 sn) ve yazar. "cikis" yazılınca döngüden çıkar.</p>`,
+ raw:"UDPIstemci.java",
+ vars:{ hOST:"Sunucu adresi.", pORT:"Sunucu portu.", audit:"İstek günlükleyicisi.", errors:"Hata günlükleyicisi.", socketClient:"İstemcinin UDP soketi.", handler:"client.log işleyicisi.", IPAddress:"Sunucunun IP'si.", stdIn:"Klavye okuyucusu.", userInput:"Klavyeden girilen satır.", in:"Gelen cevap için tampon.", out:"Gönderilecek baytlar.", gonderilecekPaket:"Sunucuya giden paket.", gelenPaket:"Sunucudan gelen paket.", inputLine:"Gelen cevap metni.", IPAddressServer:"Cevabı gönderenin IP'si.", port:"Cevabı gönderenin portu.", ex:"Yakalanan hata." },
+ notes:{
+  'FileHandlerhandler=newFileHandler("client.log",100000,10000);': "client.log; ikinci parametre bayt sınırı, üçüncüsü dönen dosya sayısı.",
+  'socketClient=newDatagramSocket();': "Port verilmedi: işletim sistemi boş bir port atar (istemci).",
+  'socketClient.setSoTimeout(10000);': "UDP bağlantısız: cevap 10 sn içinde gelmezse paket kaybolmuş sayılır.",
+  'InetAddressIPAddress=InetAddress.getByName(hOST);': "\"localhost\" → 127.0.0.1.",
+  'userInput=newString(stdIn.readLine());': "Klavyeden satır.",
+  'if(userInput.equals("cikis"))': "\"cikis\" yazılınca döngü biter.",
+  'out=userInput.getBytes();': "Metin → bayt.",
+  'DatagramPacketgonderilecekPaket=newDatagramPacket(out,out.length,IPAddress,pORT);': "Hedef (IP, port) pakete yazılır.",
+  'socketClient.send(gonderilecekPaket);': "Gönder.",
+  'DatagramPacketgelenPaket=newDatagramPacket(in,in.length);': "Cevap için boş paket.",
+  'socketClient.receive(gelenPaket);': "Cevap beklenir (en fazla 10 sn).",
+  'socketClient.close();': "finally: soket kapatılır."
+ }}
+];
+
+const RAW = {"arpgonder.c": "#include <stdlib.h>\n#include <stdio.h>\n#include <pcap.h>\n\nint main(int argc, char **argv)\n{\n\n    char *dev = NULL;\n    pcap_t *fp;\n    char errbuffer[PCAP_ERRBUF_SIZE];\n    u_char packet[42];\n    int i;\n\n    dev = pcap_lookupdev(errbuffer);\n    if (dev == NULL) {\n        printf(\"Error finding device: %s\\n\", errbuffer);\n        exit(EXIT_FAILURE);\n    }\n\t\n\n    printf(\"Active ethernet device: %s\\n\", dev);\n    fp = pcap_open_live(dev, 100, 1, 1000, errbuffer);\n\n\n\n    // Ethernet Header\n\n    // Destination MAC - 6 octets: ff:ff:ff:ff:ff:ff\n    packet[0]=0xff;\n    packet[1]=0xff;\n    packet[2]=0xff;\n    packet[3]=0xff;\n    packet[4]=0xff;\n    packet[5]=0xff;\n   \n\t//00-1E-65-8B-4F-FE\n\n    // Source MAC - 6 octets: 54:42:49:02:31:8c\n    packet[6]=0x54;\n    packet[7]=0x42;\n    packet[8]=0x49;\n    packet[9]=0x02;\n    packet[10]=0x31;\n    packet[11]=0x8c;\n\n    // Ethernet Type - 2 octets: 0x0806 (ARP)\n    packet[12]=0x08;\n    packet[13]=0x06;\n\n\n    // ARP Packet\n\n    // Hardware type - 2 octets: Ethernet : 0x0001=Request\n    packet[14]=0x00;\n    packet[15]=0x01;\n\n    // Protocol type - 2 octets: IP: 0x0800\n    packet[16]=0x08;\n    packet[17]=0x00;\n    \n    // Hardware size: 1 octet: 6\n    packet[18]=0x06;\n\n    // Protocol size: 1 octet: 4\n    packet[19]=0x04;\n\n    // Opcode: 2 octets: request - 0x0001\n    packet[20]=0x00;\n    packet[21]=0x01;\n\n    // Sender MAC address: 6 octets\n    packet[22]=0x54;\n    packet[23]=0x42;\n    packet[24]=0x49;\n    packet[25]=0x02;\n    packet[26]=0x31;\n    packet[27]=0x8c;\n\n    // Sender IP address: 4 octets: 10.9.27.225 - 0a.09.1b.e1\n    packet[28]=0x0a;\n    packet[29]=0x09;\n    packet[30]=0x1b;\n    packet[31]=0xe1;\n\n    // Target MAC address: 6 octets: 00:00:00:00:00:00\n    packet[32]=0x00;\n    packet[33]=0x00;\n    packet[34]=0x00;\n    packet[35]=0x00;\n    packet[36]=0x00;\n    packet[37]=0x00;\n\n    // Target IP address: 4 octets: 10.9.27.100 - 0a.09.1b.64\n    packet[38]=0x0a;\n    packet[39]=0x09;\n    packet[40]=0x1b;\n    packet[41]=0x64;\n\n\n    /* Send down the packet */\n    if (pcap_sendpacket(fp, packet, 42 /* size */) != 0)\n    {\n        fprintf(stderr,\"\\nError sending the packet: \\n\", pcap_geterr(fp));\n        return;\n    }\n\n    return;\n}\n", "icmpgonder.c": "#include <stdlib.h>\n#include <stdio.h>\n#include <pcap.h>\n\nint main(int argc, char **argv)\n{\n    char *dev = NULL;\n    pcap_t *fp;\n    char errbuffer[PCAP_ERRBUF_SIZE];\n    u_char packet[50];\n    int i;\n\n    dev = pcap_lookupdev(errbuffer);\n    if (dev == NULL) {\n        printf(\"Error finding device: %s\\n\", errbuffer);\n        exit(EXIT_FAILURE);\n    }\n\n    printf(\"Active ethernet device: %s\\n\", dev);\n    fp = pcap_open_live(dev, 100, 1, 1000, errbuffer);\n\n    // Ethernet Header\n    //Destination Mac-00:50:56:FC:18:27\n    packet[0]=0x00;\n    packet[1]=0x50;\n    packet[2]=0x56;\n    packet[3]=0xfc;\n    packet[4]=0x18;\n    packet[5]=0x27;\n \n    //Source Mac-00:0C:29:cd:27:50\n    packet[6]=0x00;\n    packet[7]=0x0c;\n    packet[8]=0x29;\n    packet[9]=0xcd;\n    packet[10]=0x27;\n    packet[11]=0x50;\n\n    //Tip\n    packet[12]=0x08;\n    packet[13]=0x00;\n\n    //IP BAŞLIK YAPISI\n    //versiyon+header lenght\n    packet[14]=0x45;\n\n    //servis alanı\n    packet[15]=0x00;\n\n    // total length\n    packet[16]=0x00;\n    packet[17]=0x24;\n\n    //identification\n    packet[18]=0x10;\n    packet[19]=0xfd;\n\n    //Flags+Fragmantaston offset\n    packet[20]=0x00;\n    packet[21]=0x00;\n\n    //ttl değeri\n    packet[22]=0x40;\n    \n    //protocol bilgisi\n    packet[23]=0x01;\n\n    //header cheksum\n    packet[24]=0x00;\n    packet[25]=0x00;\n\n    //kaynak IP-192.168.11.128\n    packet[26]=0xc0;\n    packet[27]=0xa8;\n    packet[28]=0x0b;\n    packet[29]=0x80;\n\n    //hedef IP-216.58.206.196\n    packet[30]=0xd8;\n    packet[31]=0x3a;\n    packet[32]=0xce;\n    packet[33]=0xc4;\n\n    //ICMP REQUEST\n    //tip alanı\n    packet[34]=0x08;\n    \n    //kod\n    packet[35]=0x00;\n\n    //checksum\n    packet[36]=0x00;\n    packet[37]=0x00;\n\n    //rest of header\n    packet[38]=0x11;\n    packet[39]=0x8d;\n    packet[40]=0x00;\n    packet[41]=0x1b;\n\n    //zaman damgası\n    packet[42]=0xa6;\n    packet[43]=0x5d;\n    packet[44]=0x4d;\n    packet[45]=0x5e;\n    packet[46]=0x00;\n    packet[47]=0x00;\n    packet[48]=0x00;\n    packet[49]=0x00;\n\n    /* Send down the packet */\n    if (pcap_sendpacket(fp, packet, 50 /* size */) != 0)\n    {\n        fprintf(stderr,\"\\nError sending the packet: \\n\", pcap_geterr(fp));\n        return;\n    }\n    return;\n}\n", "ping_server.c": "\n#include <stdio.h>\n#include <pcap.h>\n#include <netinet/in.h>\n#include <netinet/if_ether.h>\n#include <arpa/inet.h>\n#include <string.h>\n\n//Function Prototypes\nvoid swap(u_char *t1, u_char *t2);\nvoid my_packet_handler(u_char *args, const struct pcap_pkthdr *header, const u_char *packet);\nvoid filter_ip_address(char *device, char *dest_ip, char *filter_exp);\n//Global variables\nchar *device;\nchar error_buffer[PCAP_ERRBUF_SIZE];\npcap_t *handle;\n/* Snapshot length is how many bytes to capture from each packet. This includes*/\nint snapshot_length = 1024;\n\n/* End the loop after this many packets are captured */\nint total_packet_count = 0;\n\nu_char *my_arguments = NULL;\n\nstruct bpf_program filter;\nchar filter_exp[30] = \"\";\nbpf_u_int32 subnet_mask, ip;\nstruct in_addr address;\n\nchar dest_ip[25];\n\nint main(int argc, char **argv)\n{\n\n    //printf(\"hello\");\n\n    device = pcap_lookupdev(error_buffer);\n    if (device == NULL)\n    {\n        printf(\"%s\\n\", error_buffer);\n        return 1;\n    }\n\n    strcpy(filter_exp, \" icmp && dst \");\n    filter_ip_address(device, dest_ip, filter_exp);\n\n    if (pcap_lookupnet(device, &ip, &subnet_mask, error_buffer) == -1)\n    {\n        printf(\"Could not get information for device: %s\\n\", device);\n        ip = 0;\n        subnet_mask = 0;\n    }\n\n    handle = pcap_open_live(device, BUFSIZ, 1, 1000, error_buffer);\n\n    if (handle == NULL)\n    {\n        fprintf(stderr, \"Couldn't open device %s: %s\\n\", device, error_buffer);\n        return (2);\n    }\n\n    if (handle == NULL)\n    {\n        printf(\"Could not open %s - %s\\n\", device, error_buffer);\n        return 2;\n    }\n    if (pcap_compile(handle, &filter, filter_exp, 0, ip) == -1)\n    {\n        printf(\"Bad filter - %s\\n\", pcap_geterr(handle));\n        return 2;\n    }\n    if (pcap_setfilter(handle, &filter) == -1)\n    {\n        printf(\"Error setting filter - %s\\n\", pcap_geterr(handle));\n        return 2;\n    }\n\n    pcap_loop(handle, total_packet_count, my_packet_handler, my_arguments);\n    return 0;\n}\n\nvoid my_packet_handler(\n    u_char *args,\n    const struct pcap_pkthdr *header,\n    const u_char *packet)\n{\n\n    char error_buffer[PCAP_ERRBUF_SIZE];\n\n    handle = pcap_open_live(device, BUFSIZ, 1, 1000, error_buffer);\n    unsigned char my_packet[50];\n  \n\n    if (packet[34] == 0x08 && packet[35] == 0x08) //ICMP echo request\n    {\n        //printf(\"yakaladım!!\");\n        for (int i = 0; i < header->caplen; i++)\n        {\n            /* code */\n            my_packet[i] = packet[i];\n        }\n\n        //mac adresses swap\n\n        //ip & mac adresses swap\n\n        for (int i = 0; i < 4; i++)\n        {\n            swap(&my_packet[i + 0], &my_packet[i + 6]);   //mac adress swap \"first 4 byte\"\n            swap(&my_packet[i + 26], &my_packet[i + 30]); //ip adresss swap\n        }\n        swap(&my_packet[4], &my_packet[10]);\n        swap(&my_packet[5], &my_packet[11]); //mac adress swap \"last 2 byte\"\n\n        //tip echo reply\n        my_packet[34] = 0x00;\n\n        if (pcap_sendpacket(handle, my_packet, 50) != 0)\n        {\n            fprintf(stderr, \"\\nError sending the packet: \\n\", pcap_geterr(handle));\n            return;\n        }\n        pcap_close(handle);\n\n        /* First, lets make sure we have an IP packet */\n        struct ether_header *eth_header;\n        eth_header = (struct ether_header *)packet;\n        if (ntohs(eth_header->ether_type) != ETHERTYPE_IP)\n        {\n            printf(\"Not an IP packet. Skipping...\\n\");\n            return;\n        }\n        printf(\"it was captured a ICMP packet from %u.%u.%u.%u  !!\\n\", packet[26], packet[27], packet[28], packet[29]);\n        printf(\"Total packet available: %d bytes\\n\\n\", header->caplen);\n        //printf(\"Expected packet size: %d bytes\\n\\n\", header->len);\n    }\n}\n\nvoid swap(u_char *t1, u_char *t2)\n{\n    u_char t;\n\n    t = *t1;\n    *t1 = *t2;\n    *t2 = t;\n}\n\nvoid filter_ip_address(char *device, char *dest_ip, char *filter_exp)\n{\n\n    pcap_if_t *alldevs;\n    int status = pcap_findalldevs(&alldevs, error_buffer);\n    if (status != 0)\n    {\n        printf(\"%s\\n\", error_buffer);\n        return;\n    }\n\n    for (pcap_if_t *d = alldevs; d != NULL; d = d->next)\n    {\n        if (strcmp(d->name, device) == 0)\n        {\n            //  printf(\"%s:\", d->name);\n            for (pcap_addr_t *a = d->addresses; a != NULL; a = a->next)\n            {\n                if (a->addr->sa_family == AF_INET)\n                    //printf(\" %s\", inet_ntoa(((struct sockaddr_in*)a->addr)->sin_addr));\n                    strcat(dest_ip, inet_ntoa(((struct sockaddr_in *)a->addr)->sin_addr));\n            }\n        }\n    }\n\n    strcat(filter_exp, dest_ip);\n    pcap_freealldevs(alldevs);\n    printf(\"ip address : %s\\n\\n\", dest_ip);\n}\n", "ping_client.c": "#include <stdlib.h>\n#include <stdio.h>\n#include <pcap.h>\n#include <arpa/inet.h>\n#include <netinet/in.h>\n#include <netinet/if_ether.h>\n#include <arpa/inet.h>\n#include <string.h>\n#include <unistd.h>\n#include <time.h>\n#include <signal.h>\n\nchar *dev = NULL;\npcap_t *fp;\nchar errbuffer[PCAP_ERRBUF_SIZE];\nu_char packet[50];\nint snapshot_length = 1024;\n\n/* End the loop after this many packets are captured */\nint total_packet_count = 10;\n\nu_char *my_arguments = NULL;\n\nstruct bpf_program filter;\nbpf_u_int32 subnet_mask, ip;\nchar filter_exp[26] = \"icmp && dst \";\nchar dest_ip_str[30];\nint src_ip[4];\nint dest_ip[4];\ndouble time_spent = 0.0;\nclock_t begin = 0.0;\nclock_t end = 0.0;\n\nvoid packet_generator(int src_ip[4], int dest_ip[4]);\nvoid filter_ip_address(char *device, char *dest_ip_str, char *filter_exp);\nvoid my_packet_handler(u_char *args, const struct pcap_pkthdr *header, const u_char *packet);\n\nint main(int argc, char **argv)\n{\n\n    if (argc != 4)\n    {\n        printf(\"\\nFormat: %s <address> -c <count>\\n\", argv[0]);\n        return 0;\n    }\n\n    dev = pcap_lookupdev(errbuffer);\n\n    if (dev == NULL)\n    {\n        printf(\"Error finding device: %s\\n\", errbuffer);\n        exit(EXIT_FAILURE);\n    }\n\n    filter_ip_address(dev, dest_ip_str, filter_exp);\n\n    // printf(\"filters:%s\\n\", filter_exp);\n\n    if (pcap_lookupnet(dev, &ip, &subnet_mask, errbuffer) == -1)\n    {\n        printf(\"Could not get information for device: %s\\n\", dev);\n        ip = 0;\n        subnet_mask = 0;\n    }\n\n    //printf(\"Active ethernet device: %s\\n\", dev);\n\n    fp = pcap_open_live(dev, 100, 0, 1000, errbuffer);\n    if (fp == NULL)\n    {\n        fprintf(stderr, \"Couldn't open device %s: %s\\n\", dev, errbuffer);\n        return (2);\n    }\n\n    if (fp == NULL)\n    {\n        printf(\"Could not open %s - %s\\n\", dev, errbuffer);\n        return 2;\n    }\n    if (pcap_compile(fp, &filter, filter_exp, 0, ip) == -1)\n    {\n        printf(\"Bad filter - %s\\n\", pcap_geterr(fp));\n        return 2;\n    }\n    if (pcap_setfilter(fp, &filter) == -1)\n    {\n        printf(\"Error setting filter - %s\\n\", pcap_geterr(fp));\n        return 2;\n    }\n\n    //destination ip parse\n    {\n        char *dest;\n        dest = strtok(argv[1], \".\");\n\n        int i = 0;\n\n        while (dest != NULL)\n        {\n            int tmp = atoi(dest);\n            dest_ip[i] = tmp;\n            //printf(\"destip:%d \\n\", dest_ip[i]);\n            dest = strtok(NULL, \".\");\n            i++;\n        }\n\n        // source ip parse\n\n        char *src;\n        src = strtok(dest_ip_str, \".\");\n\n        int j = 0;\n\n        while (src != NULL)\n        {\n            int tmp = atoi(src);\n            src_ip[j] = tmp;\n            // printf(\"srcip:%d \\n\", src_ip[j]);\n            src = strtok(NULL, \".\");\n            j++;\n        }\n    }\n  \n    packet_generator(src_ip, dest_ip);\n    int c = 1;\n    int c_send = 0;\n    int c_recieve = 0;\n    int s = 0;\n    printf(\"\\n\");\n    while (s < atoi(argv[3]))\n    {\n        /* Send down the packet */\n\n        time_spent = 0.0;\n        if (pcap_sendpacket(fp, packet, 50 /* size */) != 0)\n        {\n            fprintf(stderr, \"\\nError sending the packet: \\n\", pcap_geterr(fp));\n            return 0;\n        }\n\n        c_send++;\n        begin = clock();\n       \n        pcap_loop(fp, 1, my_packet_handler, my_arguments);   \n            c_recieve++; \n       \n    \n        s++;\n    }\n\n    printf(\"\\n<===PING RESULTS===>\");\n    printf(\"\\n\\n%d packet transmitted %d packet recieved ,%.2f%%packet loss\", c_send, c_recieve, (double)((c_send - c_recieve) / c_send) * 100);\n    pcap_close(fp);\n    return 0;\n}\nvoid my_packet_handler(\n    u_char *args,\n    const struct pcap_pkthdr *header,\n    const u_char *packet)\n{\n\n\n\n    if (packet[34] == 0x00 && packet[35] == 0x08) // capture only echo reply\n    {\n\n        end = clock();\n        //printf(\"packet is received succesfully\\n\\n\");\n\n        /* First, lets make sure we have an IP packet */\n        struct ether_header *eth_header;\n        eth_header = (struct ether_header *)packet;\n        if (ntohs(eth_header->ether_type) != ETHERTYPE_IP)\n        {\n            printf(\"Not an IP packet. Skipping...\\n\\n\");\n            return;\n        }\n\n        time_spent += (double)(end - begin) / CLOCKS_PER_SEC;\n\n        printf(\"%d bytes from %u.%u.%u.%u \", header->caplen, packet[30], packet[31], packet[32], packet[33]);\n        printf(\"ttl=%u time=%f milliseconds \\n\", packet[22], time_spent);\n    }\n}\n\nvoid filter_ip_address(char *device, char *dest_ip_str, char *filter_exp)\n{\n\n    pcap_if_t *alldevs;\n    int status = pcap_findalldevs(&alldevs, errbuffer);\n    if (status != 0)\n    {\n        printf(\"%s\\n\", errbuffer);\n        return;\n    }\n\n    for (pcap_if_t *d = alldevs; d != NULL; d = d->next)\n    {\n        if (strcmp(d->name, device) == 0)\n        {\n            //  printf(\"%s:\", d->name);\n            for (pcap_addr_t *a = d->addresses; a != NULL; a = a->next)\n            {\n                if (a->addr->sa_family == AF_INET)\n                    //printf(\" %s\", inet_ntoa(((struct sockaddr_in*)a->addr)->sin_addr));\n                    strcat(dest_ip_str, inet_ntoa(((struct sockaddr_in *)a->addr)->sin_addr));\n            }\n        }\n    }\n    strcat(filter_exp, dest_ip_str);\n    //printf(\":%s:\\n\\n\",dest_ip_str);\n}\n\nvoid packet_generator(int src_ip[4], int dest_ip[4])\n{\n\n    //ICMP packet generate\n\n    //Destination Mac-00:50:56:FC:18:27\n    packet[0] = 0x00;\n    packet[1] = 0x50;\n    packet[2] = 0x56;\n    packet[3] = 0xfc;\n    packet[4] = 0x18;\n    packet[5] = 0x27;\n\n    //Source Mac-00:0C:29:cd:27:50\n    packet[6] = 0x00;\n    packet[7] = 0x0c;\n    packet[8] = 0x29;\n    packet[9] = 0xcd;\n    packet[10] = 0x27;\n    packet[11] = 0x50;\n\n    //Tip\n\n    packet[12] = 0x08;\n    packet[13] = 0x00;\n\n    //IP BAŞLIK YAPISI\n\n    //versiyon+header lenght\n    packet[14] = 0x45;\n\n    //servis alanı\n\n    packet[15] = 0x00;\n\n    // total length\n\n    packet[16] = 0x00;\n    packet[17] = 0x24;\n\n    //identification\n\n    packet[18] = 0x10;\n    packet[19] = 0xfd;\n\n    //Fragmantaston\n\n    packet[20] = 0x00;\n    packet[21] = 0x00;\n\n    //ttl değeri\n\n    packet[22] = 0x40;\n\n    //protocol bilgisi\n\n    packet[23] = 0x01; //ICMPs\n\n    //header cheksum\n\n    packet[24] = 0x00;\n    packet[25] = 0x00;\n\n    //kaynak IP-192.168.1.37\n    packet[26] = src_ip[0];\n    packet[27] = src_ip[1];\n    packet[28] = src_ip[2];\n    packet[29] = src_ip[3];\n\n    //hedef IP-192.168.1.34\n    packet[30] = dest_ip[0];\n    packet[31] = dest_ip[1];\n    packet[32] = dest_ip[2];\n    packet[33] = dest_ip[3];\n\n    //ICMP REQUEST\n\n    //tip alanı\n    packet[34] = 0x08;\n\n    //kod\n    packet[35] = 0x08;\n\n    //checksum\n\n    packet[36] = 0x00;\n    packet[37] = 0x00;\n\n    //rest of header\n\n    packet[38] = 0x11;\n    packet[39] = 0x8d;\n    packet[40] = 0x00;\n    packet[41] = 0x1b;\n\n    //zaman damgası\n    packet[42] = 0xa6;\n    packet[43] = 0x5d;\n    packet[44] = 0x4d;\n    packet[45] = 0x5e;\n    packet[46] = 0x00;\n    packet[47] = 0x00;\n    packet[48] = 0x00;\n    packet[49] = 0x00;\n}\n", "tcp_server.c": "#include <stdio.h>\n#include <netdb.h>\n#include <netinet/in.h>\n#include <stdlib.h>\n#include <string.h>\n#include <sys/socket.h>\n#include <sys/types.h>\n#include <unistd.h> // read(), write(), close()\n#define MAX 80\n#define PORT 8080\n#define SA struct sockaddr\n\n// İstemci ve sunucu arasındaki sohbet için tasarlanmış fonksiyon.\nvoid func(int connfd)\n{\n    char buff[MAX];\n    int n;\n    // infinite loop for chat\n    for (;;) {\n        bzero(buff, MAX);\n\n        // istemciden gelen mesajı oku ve tampona kopyala\n        read(connfd, buff, sizeof(buff));\n        // istemci içeriklerini içeren yazdırma tamponu\n        printf(\"From client: %s\\t To client : \", buff);\n\n        bzero(buff, MAX);\n        n = 0;\n\n        // sunucu mesajını tampon belleğe kopyala\n        while ((buff[n++] = getchar()) != '\\n');\n\n        // ve bu tamponu istemciye gönder\n        write(connfd, buff, sizeof(buff));\n\n        // eğer mesaj \"exit\" içeriyorsa sunucudan çıkılır ve sohbet sonlandırılır.\n        if (strncmp(\"exit\", buff, 4) == 0) {\n            printf(\"Server Exit...\\n\");\n            break;\n        }\n    }\n}\n\nint main()\n{\n    int sockfd, connfd, len;\n    struct sockaddr_in servaddr, cli;\n\n    // Soket oluşturma ve doğrulama\n    sockfd = socket(AF_INET, SOCK_STREAM, 0);\n\n    if (sockfd == -1) {\n        printf(\"socket creation failed...\\n\");\n        exit(0);\n    }\n    else\n        printf(\"Socket successfully created..\\n\");\n\n    bzero(&servaddr, sizeof(servaddr));\n\n    // IP, PORT adresi atama\n    servaddr.sin_family = AF_INET;\n    servaddr.sin_addr.s_addr = htonl(INADDR_ANY);\n    servaddr.sin_port = htons(PORT);\n\n    // Yeni oluşturulan soketin verilen IP'ye bağlanması ve doğrulanması\n    if ((bind(sockfd, (SA*)&servaddr, sizeof(servaddr))) != 0) {\n        printf(\"socket bind failed...\\n\");\n        exit(0);\n    }\n    else\n        printf(\"Socket successfully binded..\\n\");\n\n    // Artık sunucu dinlemeye ve doğrulamaya hazır\n    if ((listen(sockfd, 5)) != 0) {\n        printf(\"Listen failed...\\n\");\n        exit(0);\n    }\n    else\n        printf(\"Server listening..\\n\");\n    len = sizeof(cli);\n\n    // İstemciden gelen veri paketini kabul etme ve doğrulama\n    connfd = accept(sockfd, (SA*)&cli, &len);\n    if (connfd < 0) {\n        printf(\"server accept failed...\\n\");\n        exit(0);\n    }\n    else\n        printf(\"server accept the client...\\n\");\n\n    // İstemci ve sunucu arasında sohbet etme fonksiyonu\n    func(connfd);\n\n    // Soketi Kapatma\n    close(sockfd);\n}\n", "tcp_client.c": "#include <arpa/inet.h> // inet_addr()\n#include <netdb.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <strings.h> // bzero()\n#include <sys/socket.h>\n#include <unistd.h> // read(), write(), close()\n#define MAX 80\n#define PORT 8080\n#define SA struct sockaddr\nvoid func(int sockfd)\n{\n    char buff[MAX];\n    int n;\n    for (;;) {\n        bzero(buff, sizeof(buff));\n        printf(\"Enter the string : \");\n        n = 0;\n        while ((buff[n++] = getchar()) != '\\n')\n            ;\n        write(sockfd, buff, sizeof(buff));\n        bzero(buff, sizeof(buff));\n        read(sockfd, buff, sizeof(buff));\n        printf(\"From Server : %s\", buff);\n        if ((strncmp(buff, \"exit\", 4)) == 0) {\n            printf(\"Client Exit...\\n\");\n            break;\n        }\n    }\n}\nint main()\n{\n    int sockfd, connfd;\n    struct sockaddr_in servaddr, cli;\n    // soket oluşturma ve doğrulama\n    sockfd = socket(AF_INET, SOCK_STREAM, 0);\n    if (sockfd == -1) {\n        printf(\"socket creation failed...\\n\");\n        exit(0);\n    }\n    else\n        printf(\"Socket successfully created..\\n\");\n    bzero(&servaddr, sizeof(servaddr));\n    // IP, PORT adresi atama\n    servaddr.sin_family = AF_INET;\n    servaddr.sin_addr.s_addr = inet_addr(\"127.0.0.1\");\n    servaddr.sin_port = htons(PORT);\n    // İstemci soketini sunucu soketine bağla\n    if (connect(sockfd, (SA*)&servaddr, sizeof(servaddr))\n        != 0) {\n        printf(\"connection with the server failed...\\n\");\n        exit(0);\n    }\n    else\n        printf(\"connected to the server..\\n\");\n    // Chat fonksiyonu\n    func(sockfd);\n    // Soketi kapatma\n    close(sockfd);\n}\n", "TCPSunucu.java": "\n/**\n *  Her istek için sunucu tarafında bu isteği ele alan iş parçacığı (thread) oluşturuluyor.\n * \tThread oluşturulurken Thread sınıfından kalıtım yoluyla elde ediliyor. Runnable gerçeklenerek de thread oluşturulabilirdi\n *  DOS saldırılarına karşı, oluşturulacak iş parçacığı miktarını sınırlamak için ExecutorService kullanılır\n *  Loglama işlemi de gerçekleştirilir\n *\n */\n\nimport java.io.BufferedReader;\nimport java.io.IOException;\nimport java.io.InputStreamReader;\nimport java.io.PrintWriter;\nimport java.net.ServerSocket;\nimport java.net.Socket;\n\nimport java.util.concurrent.ExecutorService;\nimport java.util.concurrent.Executors;\n\nimport java.util.logging.*;\n\n\npublic class TCPSunucu\n{\n\tprivate static final int PORT = 8080;\n\tprivate static final int eNbUYUKbAGLANTIsAYISI=2;\n\tprivate final static Logger auditLogger = Logger.getLogger(\"requests\");\n\tprivate final static Logger errorLogger = Logger.getLogger(\"errors\");\n\t\n\n\t/**\n\t * @param args\n\t * @throws IOException \n\t */\n\tpublic static void main(String[] args) throws IOException \n\t{\t\n\t\t// Log dosyası belirleniyor\n\t\t\n\t\tFileHandler handler = new FileHandler(\"test.log\");\n\t\tLogger.getLogger(\"\").addHandler(handler);\n\t\t\n\t\t//Oluşturulacak thread miktarını sınırlamak için ExecutorService kullanılır\n\t\tExecutorService executor = Executors.newFixedThreadPool(eNbUYUKbAGLANTIsAYISI);\n\t\t\n\t\tServerSocket serverSocket = new ServerSocket(PORT,eNbUYUKbAGLANTIsAYISI); // ikinci parametre ile bağlantı sayısı sınırlanıyor. \n\t\t// Platforma bağlı olarak bu parametre farklı şekilde değerlendirilebiliyor (dikkate alınmayabiliyor). \n\t\t\n\t\tSystem.out.println(\"Sunucu başlatıldı, istek bekleniyor...\");\n\t\ttry {\n\t\t\twhile (true) \n\t\t\t{\n\t\t\t\tSocket clientSocket = serverSocket.accept();\n\t\t\t\tSystem.out.println(clientSocket.getRemoteSocketAddress() + \" baglandi.\");\n\t\t\t\t\n\t\t\t\t// Her bağlantıı için yeni bir thread oluşturuluyor...\n\t\t\t\texecutor.execute(new Handler(clientSocket));\n\t\t\t\t//Thread task = new Handler(clientSocket);\n\t\t\t\t//task.start();\n\t\t\t}\n\t\t\t\n\t\t}catch (IOException ex) {\n\t\t\terrorLogger.log(Level.SEVERE, \"accept error\", ex);\n\t\t}\n\t\t\n\t\tfinally{\n\t\t\tserverSocket.close();\n\t\t}\n\n\t}\n\n\tprivate static class Handler extends Thread \n\t{\n\n\t\tprivate Socket clientSocket;\n\t\tprivate BufferedReader in;\n\t\tprivate PrintWriter out;\n\n\t\t/**\n\t\t * Constructor yapıları oluşturuluyor.\n\t\t * Tüm olaylar run methodu içerisinde gerçekleştiriliyor.\n\t\t */\n\t\tpublic Handler(Socket socket) {\n\t\t\tthis.setClientSocket( socket);\n\t\t}\n\n\t\tpublic Socket getClientSocket()\n\t\t{\n\t\t\treturn clientSocket;\n\t\t}\n\n\n\t\tpublic void setClientSocket(Socket clientSocket)\n\t\t{\n\t\t\tthis.clientSocket = clientSocket;\n\t\t}\n\n\n\t\tpublic BufferedReader getIn()\n\t\t{\n\t\t\treturn in;\n\t\t}\n\n\n\t\tpublic void setIn(BufferedReader in)\n\t\t{\n\t\t\tthis.in = in;\n\t\t}\n\n\n\t\tpublic PrintWriter getOut()\n\t\t{\n\t\t\treturn out;\n\t\t}\n\n\n\t\tpublic void setOut(PrintWriter out)\n\t\t{\n\t\t\tthis.out = out;\n\t\t}\n\n\n\t\tpublic void run() \n\t\t{\n\t\t\ttry {\n\t\t\t\tthis.setOut( new PrintWriter(this.getClientSocket().getOutputStream(), true));\n\t\t\t\tthis.setIn( new BufferedReader(new InputStreamReader(this.getClientSocket().getInputStream())));\n\t\t\t\tauditLogger.info(\"Baglantinin adresi \" + this.getClientSocket().getRemoteSocketAddress());\n\t\t\t\tString inputLine, outputLine;\n\t\t\t\tSystem.out.println(\"istemciden girdi bekleniyor...\");\n\t\t\t\twhile (true) \n\t\t\t\t{ // istemciden gelen string okunuyor...\n\t\t\t\t\tinputLine = this.getIn().readLine();\n\t\t\t\t\tauditLogger.info(\"İstemcinin verisi: \" + inputLine); \n\t\t\t\t\tSystem.out.println(this.getClientSocket().getRemoteSocketAddress()+\"istemcisinden gelen :\" + inputLine);\n\t\t\t\t\toutputLine = inputLine.toUpperCase(); // \n\n\t\t\t\t\tthis.getOut().println(outputLine); // \n\t\t\t\t\tif (inputLine.equals(\"son\")) // \n\t\t\t\t\t\tbreak;\n\t\t\t\t}\n\t\t\t\tSystem.out.println(this.getClientSocket().getLocalSocketAddress() + \" baglantisi kesildi.\");\n\t\t\t\t// stream ve socketleri kapat.\n\t\t\t\tthis.getOut().close();\n\t\t\t\tthis.getIn().close();\n\t\t\t\tthis.getClientSocket().close();\n\t\t\t}\n\t\t\tcatch (IOException e) {\n\t\t\t\tSystem.out.println(e);\n\t\t\t}\n\t\t}\n\n\t}\n}\n", "TCPIstemci.java": "import java.io.PrintWriter; //Sokete yazma\nimport java.io.BufferedReader; //Soketten okuma\nimport java.io.InputStreamReader; //Gelen Byteları metinsele dönüştürme\nimport java.io.IOException;\nimport java.net.UnknownHostException;\nimport java.net.Socket;\n\n\npublic class TCPIstemci {\n\n\tpublic static void main(String[] args) throws IOException {\n\n\t\tSocket socket = null;\n\t\tPrintWriter out = null;\n\t\tBufferedReader in = null;\n\t\tfinal String hOST = \"localhost\";\n\t\tfinal int pORT=8080;\n\t\ttry {\n\t\t\tsocket = new Socket(hOST, pORT); // \"localhost\" ya da hedef sunucu IP adresi\n\t\t\t// input stream ve output stream olusuyor\n\t\t\tout = new PrintWriter(socket.getOutputStream(), true);\n\t\t\tin = new BufferedReader(new InputStreamReader(socket.getInputStream()));\n\t\t} catch (UnknownHostException e) {\n\t\t\tSystem.err.println(\"Sunucu bulunamadi\");\n\t\t\tSystem.exit(1);\n\t\t} catch (IOException e) {\n\t\t\tSystem.err.println(\"I/O exception:\" + e.getMessage());\n\t\t\tSystem.exit(1);\n\t\t}\n\t\tSystem.out.println(\"Sunucuya baglanildi.\");\n\t\t// klavyeden girdi: stdIn\n\t\tBufferedReader stdIn = new BufferedReader(new InputStreamReader(System.in));\n\t\tString userInput;\n\t\tSystem.out.println(\"Buyuk harflere cevrilmesi icin girdi bekleniyor (baglantiyi kesmek icin: son) ...\");\n\t\twhile (!(userInput = stdIn.readLine()).equals(\"son\")) {\n\t\t\tout.println(userInput);\n\t\t\tSystem.out.println(\"Sunucudan gelen: \" + in.readLine());\n\t\t}\n\t\tSystem.out.println(\"Baglanti kesiliyor...\");\n\n\t\tout.close();\n\t\tin.close();\n\t\tstdIn.close();\n\t\tsocket.close();\n\t}\n\n}\n", "UDPSunucu.java": "/**\n *  UDP sunucu\n *  İstemciden gelen mesajı ekrana yazdırdıktan sonra büyük harflere dönüştürüp geriye\n *  döndürüyor. \n */\n\n\n\nimport java.net.*;\nimport java.util.logging.*;\nimport java.io.*;\n\npublic class UDPSunucu {\n\n\tprivate final static int pORT = 8080;\n\tprivate final static Logger audit = Logger.getLogger(\"requests\");\n\tprivate final static Logger errors = Logger.getLogger(\"errors\");\n\n\tpublic static void main(String[] args) \n\t{\n\t\tDatagramSocket socketServer=null;\n\t\ttry\n\t\t{\n\t\t\t//Log dosyası belirleniyor...\n\t\t\t\n\t\t\tFileHandler handler = new FileHandler(\"server.log\");\n\t\t\tLogger.getLogger(\"\").addHandler(handler);\n\t\t\t\n\t\t\tsocketServer = new DatagramSocket(pORT);\n\t\t\t\n\t\t\t\n\t\t\tString outputLine;\n\n\t\t\twhile (true) {\n\t\t\t\ttry {\n\t\t\t\t\t\n\t\t\t\t\t// Giriş ve çıkışlar için oluşturulacak DatagramPacket içerisinde kullanılmak üzere tampon bellek oluşturuluyor. \n\t\t\t\t\t// TCP deki stream yerine DatagramPacket kullanılıyor.\n\t\t\t\t\t\n\t\t\t\t\tbyte[] in = new byte[1024]; \n\t\t\t\t\tbyte[] out;//  = new byte[1024];\n\t\t\t\t\t\n\t\t\t\t\tDatagramPacket gelenPaket = new DatagramPacket(in, in.length);\n\n\t\t\t\t\tsocketServer.receive(gelenPaket);\n\n\t\t\t\t\tString inputLine = new String(gelenPaket.getData());\n\t\t\t\t\tInetAddress IPAddress = gelenPaket.getAddress(); \n\n\t\t\t\t\tint port = gelenPaket.getPort(); \n\n\t\t\t\t\tSystem.out.println (\"Kimden: \" + IPAddress + \":\" + port);\n\t\t\t\t\tSystem.out.println (\"Mesaj: \" + inputLine);\n\n\t\t\t\t\toutputLine = inputLine.toUpperCase(); \n\t\t\t\t\tout= outputLine.getBytes();\n\t\t\t\t\t\n\t\t\t\t\tDatagramPacket gonderilecekPaket = new DatagramPacket(out, out.length, gelenPaket.getAddress(), gelenPaket.getPort());\n\t\t\t\t\tsocketServer.send(gonderilecekPaket);\n\t\t\t\t\taudit.info(\"Adres:\"+IPAddress);\t\t\t\n\n\t\t\t\t\tif (outputLine.equals(\"cikis\")) // \n\t\t\t\t\t\tbreak;\n\n\n\n\t\t\t\t} catch (IOException | RuntimeException ex) {\n\t\t\t\t\terrors.log(Level.SEVERE, ex.getMessage(), ex);\n\t\t\t\t}\n\t\t\t}\n\t\t} catch (IOException ex) \n\t\t{\n\t\t\terrors.log(Level.SEVERE, ex.getMessage(), ex);\n\t\t}finally\n\t\t{\n\t\t\tsocketServer.close();\n\t\t}\n\t} \n}\n", "UDPIstemci.java": "/**\n *  UDP istemci\n *  Klavyeden girilen mesaj UDP Sunucuya gönderiliyor. Sunucu ise bu mesajı büyük harflere dönüştürüp geriye\n *  döndürüyor. İstemci sunucudan gelen mesajı ekrana yazdırıyor.\n */\n\nimport java.io.BufferedReader;\nimport java.io.IOException;\nimport java.io.InputStreamReader;\nimport java.net.DatagramPacket;\nimport java.net.DatagramSocket;\nimport java.net.InetAddress;\nimport java.net.InetSocketAddress;\nimport java.util.logging.FileHandler;\nimport java.util.logging.Level;\nimport java.util.logging.Logger;\n\n\npublic class UDPIstemci\n{\n\n\t/**\n\t * @param args\n\t */\n\tprivate final static String hOST = \"localhost\"; //Sunucu Adresi\n\tprivate final static int pORT = 8080;\n\tprivate final static Logger audit = Logger.getLogger(\"requests\");\n\tprivate final static Logger errors = Logger.getLogger(\"errors\");\n\t\n\n\n\tpublic static void main(String[] args) \n\t{\n\t\t\n\t\tDatagramSocket socketClient=null;\n\t\n\t\ttry\n\t\t{\t//Log dosyası belirleniyor...\n\t\t\t\n\t\t\tFileHandler handler = new FileHandler(\"client.log\", 100000, 10000);\n\t\t\tLogger.getLogger(\"\").addHandler(handler);\n\t\t\t\n\t\t\t// Soket oluşturuluyor\n\t\t\t\n\t\t\n\t\t\tsocketClient= new DatagramSocket();\n\n\n\t\t\t\n\t\t\t// veri gönderildikten sonra yanıtın gelmesini bekleme süresi ayarlanıyor. UDP, TCP gibi \n\t\t\t//bağlantı yönelimli olmadığı için bu kadar süre sonra yanıt gelmez ise verinin gitmediği düşünülebilir...\n\t\t\t\n\t\t\tsocketClient.setSoTimeout(10000);\n\t\t\t\n\t\t\t \n\t\t\t\n\t\t\t// hOST IP adresi bulunuyor\n\t\t\tInetAddress IPAddress = InetAddress.getByName(hOST);\n\t\t\t\n\t\t\t// klavyeden girdi: stdIn\n\t\t\tBufferedReader stdIn = new BufferedReader(new InputStreamReader(System.in));\n\t\t\tString userInput=null;\n\t\t\t\n\t\t\t// Giriş ve çıkışlar için oluşturulacak DatagramPacket içerisinde kullanılmak üzere tampon bellek oluşturuluyor. \n\t\t\t\t\t// TCP deki stream yerine DatagramPacket kullanılıyor.\n\t\t\t\t\t\n\t\t\tbyte[] in = new byte[1024]; \n\t\t\tbyte[] out  = new byte[1024];\n\t\t\t\n\t\t\twhile (true) {\n\t\t\t\ttry {\n\t\t\t\t\t\n\t\t\t\t\tuserInput = new String(stdIn.readLine()); //Klavyeden girilen satiri al\n\t\t\t\t\t\n\t\t\t\t\tif (userInput.equals(\"cikis\")) // Klavyeden \"cikis\" ifadesi girildiğinde bağlantı sonlandırılacak\n\t\t\t\t\t\tbreak;\n\t\t\t\t\t\n\t\t\t\t\t\n\t\t\t\t\tout=userInput.getBytes(); // kullanıcının girdiği string byte dizisine dönüştürülüyor.\n\t\t\t\t\t\n\t\t\t\t\t// Sunucuya veri göndermek üzere DatagramPacket oluşturuluyor, içerisine kullanıcının klavyeden girdiği \n\t\t\t\t\t// mesaj yazılıyor.\n\t\t\t\t\tDatagramPacket gonderilecekPaket = new DatagramPacket(out, out.length, IPAddress, pORT);\n\t\t\t\t\t\n\t\t\t\t\t// DatagramPacket gönderiliyor\n\t\t\t\t\tsocketClient.send(gonderilecekPaket);\n\t\t\t\t\t\n\t\t\t\t\t\n\t\t\t\t\taudit.info(\"Adres:\"+IPAddress);\t\t\t\n\n\t\t\t\t\t\n\t\t\t\t\tDatagramPacket gelenPaket = new DatagramPacket(in, in.length);\n\n\t\t\t\t\tsocketClient.receive(gelenPaket);\n\n\t\t\t\t\tString inputLine = new String(gelenPaket.getData());\n\t\t\t\t\tInetAddress IPAddressServer = gelenPaket.getAddress(); \n\n\t\t\t\t\tint port = gelenPaket.getPort(); \n\n\t\t\t\t\tSystem.out.println (\"Gönderen: \" + IPAddressServer + \":\" + port);\n\t\t\t\t\tSystem.out.println (\"Mesaj: \" + inputLine);\n\n\t\t\t\t\t\n\t\t\t\t} catch (IOException | RuntimeException ex) {\n\t\t\t\t\terrors.log(Level.SEVERE, ex.getMessage(), ex);\n\t\t\t\t}\n\t\t\t}\n\t\t} catch (IOException ex) \n\t\t{\n\t\t\terrors.log(Level.SEVERE, ex.getMessage(), ex);\n\t\t}finally\n\t\t{\n\t\t\tsocketClient.close();\n\t\t}\n\t} \n}\n\n"};
+
+const PAGE = "j3";
+
+const KEY = "ag-satir-v1";
+const TOL = 3;   // bu kadar karakter yanlış yazılınca satır kırmızı olur
+let store = { inp: {}, peek: {}, sum: {} };
+try { store = Object.assign(store, JSON.parse(localStorage.getItem(KEY) || "{}") || {}); } catch (e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+
+function esc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+const norm = s => String(s).replace(/\s+/g, "");
+
+// Dosyadan gelen görevlerde satırlar RAW metninden kurulur; /* */ blokları yorum satırı sayılır.
+function linesFromRaw(t){
+  const out = [];
+  let inBlock = false;
+  for (let line of RAW[t.raw].replace(/\r/g, "").replace(/^\s*\n/, "").replace(/\t/g, "    ").replace(/\s+$/, "").split("\n")) {
+    line = line.replace(/\s+$/, "");
+    if (!line && out.length && !out[out.length - 1][0]) continue;   // art arda boş satırları teke indir
+    if (inBlock || /^\s*\/\*/.test(line)) {
+      out.push([line, null, null, true]);
+      inBlock = !line.includes("*/");
+      continue;
+    }
+    out.push([line]);
+  }
+  return out;
+}
+
+function rowsOf(t){
+  return (t.L || linesFromRaw(t)).map(([raw, note, alts, isCmt]) => {
+    const lead = raw.length - raw.trimStart().length;
+    if (isCmt) return { code: "", cmt: raw.trim(), fixed: true, ind: lead, targets: [] };
+    let inl = "";   // satır içi /* … */ yorumları yazılmaz, ipucu olur
+    raw = raw.replace(/\s*\/\*.*?\*\//g, m => { inl += " " + m.trim(); return ""; });
+    const k = raw.indexOf("//");
+    const code = (k < 0 ? raw : raw.slice(0, k)).replace(/\s+$/, "");
+    const cmt = ((k < 0 ? "" : raw.slice(k)) + inl).trim();
+    const key = norm(code);
+    const fixed = !code.trim() || /^[\s{};]*$/.test(code) || /^\s*#include/.test(code) || /^\s*import\s/.test(code);
+    note = note || (key && ((t.notes && Object.hasOwn(t.notes, key) && t.notes[key]) || (Object.hasOwn(COMMON, key) && COMMON[key]))) || undefined;
+    alts = alts || (t.alts && t.alts[key]) || [];
+    return { code, cmt, note, fixed, ind: lead, targets: [key, ...alts.map(norm)] };
+  });
+}
+
+// "" boş · "y" doğru gidiyor · "r" TOL+ karakter yanlış · "g" tamam
+function state(row, val){
+  const v = norm(val);
+  if (!v) return "";
+  let wrong = Infinity;
+  for (const t of row.targets) {
+    if (v === t) return "g";
+    let p = 0;
+    while (p < v.length && p < t.length && v[p] === t[p]) p++;
+    wrong = Math.min(wrong, v.length - p);
+  }
+  return wrong < TOL ? "y" : "r";
+}
+
+function numInfo(s){
+  const v = /^0b/i.test(s) ? parseInt(s.slice(2), 2) : parseInt(s.slice(2), 16);
+  if (v <= 0xFF) {
+    const b = v.toString(2).padStart(8, "0");
+    const bits = [0,1,2,3,4,5,6,7].filter(k => (v >> k) & 1);
+    return `onluk ${v} · ikilik ${b.slice(0, 4)} ${b.slice(4)} · 1 olan bitler: ${bits.length ? bits.join(", ") : "yok"}`;
+  }
+  for (const p in PORTS) {
+    const off = v - parseInt(PORTS[p], 16);
+    if (off >= 0 && off <= 0x3FC && off % 4 === 0) {
+      const m = off >> 2, pins = [0,1,2,3,4,5,6,7].filter(k => (m >> k) & 1).map(k => "P" + p + k);
+      return off === 0
+        ? `GPIO_PORT${p}_BASE. Ofset 0: maske 0, hiçbir pine erişmez.`
+        : `GPIO_PORT${p}_BASE + 0x${off.toString(16).toUpperCase()} · maske = 0x${off.toString(16).toUpperCase()} &gt;&gt; 2 = 0x${m.toString(16).toUpperCase().padStart(2, "0")} → erişilen pinler: ${pins.join(", ")}`;
+    }
+  }
+  return `onluk ${v.toLocaleString("tr-TR")}`;
+}
+
+function infoHtml(t, row){
+  const out = [];
+  if (row.note) out.push(`<p>${row.note}</p>`);
+  const pm = t.fields && row.code.match(/packet\[(\d+)\]\s*=[^=]/);
+  if (pm) {
+    const b = +pm[1], f = t.fields.find(f => b >= f[0] && b < f[0] + f[1]);
+    if (f) out.push(`<p><b>Bayt ${b}</b> · ${f[2]} (bayt ${f[0]}${f[1] > 1 ? "–" + (f[0] + f[1] - 1) : ""}): ${f[3]}</p>`);
+  }
+  const seen = new Set();
+  for (const id of row.code.replace(/0[xb][0-9a-f]+/gi, " ").match(/[A-Za-z_]\w*/g) || []) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const d = (t.vars && Object.hasOwn(t.vars, id) && t.vars[id]) || (Object.hasOwn(GL, id) && GL[id]);
+    if (d) out.push(`<div class="gl"><code>${esc(id)}</code><span>${d}</span></div>`);
+  }
+  for (const n of new Set(row.code.match(/\b0[xb][0-9a-f]+\b/gi) || [])) {
+    out.push(`<div class="gl"><code>${esc(n)}</code><span>${numInfo(n)}</span></div>`);
+  }
+  return out.join("") || "<p>Bu satırda açıklanacak ek bir şey yok.</p>";
+}
+
+const card = document.getElementById("task");
+
+function taskProgress(t){
+  const rows = rowsOf(t), vals = store.inp[t.id] || {};
+  const typ = rows.map((r, i) => i).filter(i => !rows[i].fixed);
+  return { total: typ.length, done: typ.filter(i => state(rows[i], vals[i] || "") === "g").length };
+}
+
+function drawTask(){
+  const idx = Math.max(0, TASKS.findIndex(x => x.id === PAGE));
+  const t = TASKS[idx], prev = TASKS[idx - 1], next = TASKS[idx + 1];
+  const rows = rowsOf(t);
+  const vals = store.inp[t.id] = store.inp[t.id] || {};
+  const peek = store.peek[t.id] = store.peek[t.id] || {};
+
+  const linesHtml = rows.map((r, i) => {
+    const pad = `style="--ind:${r.ind}"`;
+    const info = r.note || !r.fixed
+      ? `<button type="button" class="info" data-act="info" aria-expanded="false" aria-label="Satır ${i + 1} bilgisi">i</button>` : "<span></span>";
+    const box = r.note || !r.fixed ? `<div class="ibox" data-ibox="${i}" hidden>${infoHtml(t, r)}</div>` : "";
+    if (r.fixed) {
+      return `<div class="row fixed" data-i="${i}"><span></span><span class="no">${i + 1}</span>
+        <div class="cell" ${pad}><div class="line">${r.code.trim() ? `<span class="fx">${esc(r.code.trim())}</span>` : ""}${r.cmt ? `<span class="cmt">${esc(r.cmt)}</span>` : ""}</div></div>
+        ${info}</div>${box}`;
+    }
+    return `<div class="row" data-i="${i}"><button type="button" class="peek" data-act="peek" aria-pressed="false">göster</button><span class="no">${i + 1}</span>
+      <div class="cell" ${pad}><div class="line"><input class="in" data-i="${i}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Satır ${i + 1}">${r.cmt ? `<span class="cmt">${esc(r.cmt)}</span>` : ""}</div>
+      <div class="rev" hidden>${esc(r.code.trim())}</div></div>
+      ${info}</div>${box}`;
+  }).join("");
+
+  const link = (x, cls, label) => x ? `<a class="btn ${cls}" href="${x.page}"><small>${label}</small>${esc(x.title)}</a>` : "<span></span>";
+  card.innerHTML = `
+    <div class="thead"><span class="src">${esc(t.src)}</span><h2>${esc(t.title)}</h2></div>
+    <div class="qtext">${t.text}</div>
+    ${t.circuit ? `<div class="circuit">${t.circuit}</div>` : ""}
+    ${t.given ? `<details><summary>Sınav kâğıdında verilen fonksiyonlar ve sabitler</summary><pre>${esc(t.given)}</pre></details>` : ""}
+    <div class="bar">
+      <button type="button" class="btn primary" data-a="all">Tümünü göster</button>
+      <button type="button" class="btn" data-a="redo">Bakılanları tekrar yaz</button>
+      <button type="button" class="btn" data-a="reset">Sıfırla</button>
+      <span class="prog" id="prog"></span>
+    </div>
+    <div class="lines" id="lines">${linesHtml}</div>
+    <div class="finish" id="finish" hidden></div>
+    ${t.note ? `<div class="note">${t.note}</div>` : ""}
+    <nav class="pager" aria-label="Sayfalar">${link(prev, "prev", "← Önceki")}${link(next, "next", "Sonraki →")}</nav>`;
+
+  const inputs = [...card.querySelectorAll("input.in")];
+  const allBtn = card.querySelector('[data-a="all"]');
+  const rowEl = i => card.querySelector(`.row[data-i="${i}"]`);
+
+  function paint(inp){
+    const i = +inp.dataset.i, st = state(rows[i], inp.value);
+    inp.classList.remove("y", "r", "g");
+    if (st) inp.classList.add(st);
+    inp.readOnly = st === "g";
+    rowEl(i).classList.toggle("pk", st === "g" && !!peek[i]);
+    return st;
+  }
+  function setPeek(i, on){
+    const el = rowEl(i);
+    el.querySelector(".rev").hidden = !on;
+    const b = el.querySelector(".peek");
+    b.setAttribute("aria-pressed", String(on));
+    b.textContent = on ? "gizle" : "göster";
+  }
+  function progText(){
+    const p = taskProgress(t);
+    card.querySelector("#prog").textContent = `${p.done} / ${p.total} satır`;
+    (store.sum = store.sum || {})[t.id] = p;
+    save();
+    return p;
+  }
+  function refresh(){
+    const p = progText();
+    const anyHidden = inputs.some(inp => rowEl(inp.dataset.i).querySelector(".rev").hidden);
+    allBtn.textContent = anyHidden ? "Tümünü göster" : "Tümünü gizle";
+    const peeked = inputs.filter(inp => peek[inp.dataset.i]).length;
+    card.querySelector('[data-a="redo"]').disabled = peeked === 0;
+    const fin = card.querySelector("#finish");
+    fin.hidden = p.done !== p.total;
+    if (!fin.hidden) {
+      fin.innerHTML = peeked
+        ? `<span><b>Tamam.</b> ${p.total} satırın ${peeked} tanesine bakarak yazdın. Bunları bir de gizli hâlde dene.</span><button type="button" class="btn" data-a="redo">Bakılanları tekrar yaz</button>`
+        : `<span><b>Tamam.</b> ${p.total} satırın hepsini bakmadan yazdın.</span>${next ? `<a class="btn primary" href="${next.page}">Sonraki sayfa →</a>` : ""}`;
+    }
+  }
+  function focusFrom(i, dir){
+    const pos = inputs.findIndex(x => +x.dataset.i === i);
+    for (let k = pos + dir; k >= 0 && k < inputs.length; k += dir) {
+      if (dir > 0 && inputs[k].classList.contains("g")) continue;
+      inputs[k].focus();
+      return;
+    }
+  }
+
+  inputs.forEach(inp => {
+    const i = +inp.dataset.i;
+    if (vals[i]) inp.value = vals[i];
+    paint(inp);
+    inp.addEventListener("input", () => {
+      vals[i] = inp.value;
+      if (paint(inp) === "g") { refresh(); focusFrom(i, 1); }
+      else progText();
+    });
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === "ArrowDown") { e.preventDefault(); focusFrom(i, 1); }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        const pos = inputs.indexOf(inp);
+        if (pos > 0) inputs[pos - 1].focus();
+      }
+    });
+  });
+
+  card.querySelector("#lines").addEventListener("click", e => {
+    const b = e.target.closest("button[data-act]");
+    if (!b) return;
+    const i = +b.closest(".row").dataset.i;
+    if (b.dataset.act === "peek") {
+      const on = b.getAttribute("aria-pressed") !== "true";
+      setPeek(i, on);
+      const inp = rowEl(i).querySelector("input");
+      if (on && !inp.classList.contains("g")) { peek[i] = 1; save(); }
+      refresh();
+    }
+    if (b.dataset.act === "info") {
+      const box = card.querySelector(`[data-ibox="${i}"]`);
+      box.hidden = !box.hidden;
+      b.setAttribute("aria-expanded", String(!box.hidden));
+    }
+  });
+
+  card.onclick = e => {
+    const a = e.target.closest("button[data-a]")?.dataset.a;
+    if (!a) return;
+    if (a === "all") {
+      const show = allBtn.textContent === "Tümünü göster";
+      inputs.forEach(inp => {
+        const i = +inp.dataset.i;
+        setPeek(i, show);
+        if (show && !inp.classList.contains("g")) peek[i] = 1;
+      });
+      save(); refresh();
+    }
+    if (a === "redo") {
+      inputs.forEach(inp => {
+        const i = +inp.dataset.i;
+        if (!peek[i]) return;
+        delete peek[i]; delete vals[i];
+        inp.value = ""; paint(inp); setPeek(i, false);
+      });
+      save(); refresh();
+      const first = inputs.find(x => !x.classList.contains("g"));
+      if (first) first.focus();
+    }
+    if (a === "reset") {
+      if (!confirm("Bu sayfadaki bütün satırlar silinsin mi?")) return;
+      store.inp[t.id] = {}; store.peek[t.id] = {}; save(); drawTask();
+    }
+  };
+
+  refresh();
+}
+
+drawTask();
+</script>
+
+</body>
+</html>

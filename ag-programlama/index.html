@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}.gh{font:600 13px/1.3 var(--f-mono);color:var(--muted);margin:10px 0 2px;text-transform:uppercase;letter-spacing:.06em}
+.cnt.ok{color:var(--klasik)}
+li a:not([data-local]) .cnt::after{content:""}
+</style>
 </head>
 <body>
-<title>Ağ Programlama Vize Çalışma</title>
+<title>Ağ Programlama Çalışma</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -68,7 +71,7 @@ li .off{opacity:.55}
   <header style="display:flex;flex-direction:column;gap:12px">
     <a href="../index.html" style="font:500 13px/1 var(--f-mono);color:var(--accent);text-decoration:none">← Tüm dersler</a>
     <span class="eyebrow">BSM 451 · Ağ Programlama · Dr. Öğr. Üyesi Musa BALTA</span>
-    <h1>Ağ Programlama Vize Çalışma</h1>
+    <h1>Ağ Programlama Çalışma</h1>
     <div class="meta">
       <span>Sınav: <b>9 Kasım 2026 Pazartesi</b></span>
       <span>Test <b>60 puan</b> · Klasik <b>40 puan</b></span>
@@ -77,7 +80,7 @@ li .off{opacity:.55}
   </header>
 
   <section class="t" aria-labelledby="hT">
-    <div class="sh"><h2 id="hT">Testler</h2><span class="pts">60 puan · 354 soru</span></div>
+    <div class="sh"><h2 id="hT">Testler</h2><span class="pts">60 puan · 435 soru</span></div>
     <p class="note">Sistemdeki tüm sunular sınavda, pcap sunusu hariç. Her soru, cevabın geçtiği slaytı ve ifadeyi gösteriyor.</p>
     <ul>
       <li><a href="https://claude.ai/artifact/WQAXyhVxFoPGhZW6uFv5FL" data-local="osi-test.html" target="_blank" rel="noopener"><span class="no">H1</span><span class="ti"><b>OSI Referans Modeli ve Katmansal Yapı</b><span>osi-test.html</span></span><span class="cnt">31 soru</span></a></li>
@@ -86,19 +89,31 @@ li .off{opacity:.55}
       <li><a href="https://claude.ai/artifact/V47nUTi57jLBrQ4YkMa492" data-local="katman4-test.html" target="_blank" rel="noopener"><span class="no">H4</span><span class="ti"><b>Katman 4 Protokolleri</b><span>katman4-test.html</span></span><span class="cnt">67 soru</span></a></li>
       <li><a href="https://claude.ai/artifact/BS9DVwsGYENwT6vM7HGd6u" data-local="soket-test.html" target="_blank" rel="noopener"><span class="no">H5</span><span class="ti"><b>Soket Programlama</b><span>soket-test.html</span></span><span class="cnt">82 soru</span></a></li>
       <li><a href="https://claude.ai/artifact/CF5x7mqFJdkhQBfECf7Q4X" data-local="katman7-test.html" target="_blank" rel="noopener"><span class="no">H6</span><span class="ti"><b>Katman 7 Protokolleri</b><span>katman7-test.html</span></span><span class="cnt">97 soru</span></a></li>
+      <li><a href="webservis-test.html"><span class="no">H8</span><span class="ti"><b>Web Servis, API ve Mikroservis</b><span>webservis-test.html</span></span><span class="cnt">81 soru</span></a></li>
     </ul>
   </section>
 
   <section class="k" aria-labelledby="hK">
-    <div class="sh"><h2 id="hK">Klasik boşluk doldurma</h2><span class="pts">40 puan</span></div>
-    <p class="note">Katman 2-3 kodları ve TCP istemci-sunucu C kodu. Satır numaralı orijinal kod; her açılışta yeni bir topoloji ve farklı eksik satırlar geliyor. Eksik satırı tamamen sen yazıyorsun.</p>
+    <div class="sh"><h2 id="hK">Kodlar · satır satır yazma</h2><span class="pts">10 kod</span></div>
+    <p class="note">İleri Mikro'daki sistem: her satır gizli, tıkla ve yaz. Doğru giderken sarı, 3 karakter yanlışta kırmızı, satır bitince yeşil olur. Takılınca satırı göster; <b>i</b> ile satırdaki fonksiyonların, değişkenlerin ve paket baytlarının açıklamasını oku.</p>
+    <h3 class="gh">Katman 2–3 kodları (C, pcap)</h3>
     <ul>
-      <li><a href="https://claude.ai/artifact/UTvpfGRhVJEF3sNWM52RA4" data-local="bosluk-1-arp.html" target="_blank" rel="noopener"><span class="no">1</span><span class="ti"><b>arpgonder.c</b><span>ARP isteği ve cevabı · bosluk-1-arp.html</span></span><span class="cnt">Katman 2</span></a></li>
-      <li><a href="https://claude.ai/artifact/5eEf9nkEKa54fHesFpVped" data-local="bosluk-2-icmp.html" target="_blank" rel="noopener"><span class="no">2</span><span class="ti"><b>icmpgonder.c</b><span>Aynı ağ ve router üzerinden ping · bosluk-2-icmp.html</span></span><span class="cnt">Katman 3</span></a></li>
-      <li><a href="https://claude.ai/artifact/ReXDLJXaDWG37BzWTbCJKZ" data-local="bosluk-3-ping-server.html" target="_blank" rel="noopener"><span class="no">3</span><span class="ti"><b>ping_server.c</b><span>Koşul, swap ve echo reply · bosluk-3-ping-server.html</span></span><span class="cnt">Katman 3</span></a></li>
-      <li><a href="https://claude.ai/artifact/1vTG3iHFUn8ZY8KT6n8CyA" data-local="bosluk-4-ping-client.html" target="_blank" rel="noopener"><span class="no">4</span><span class="ti"><b>ping_client.c</b><span>argv ayrıştırma, paket üretimi, cevap yakalama · bosluk-4-ping-client.html</span></span><span class="cnt">Katman 3</span></a></li>
-      <li><a href="https://claude.ai/artifact/HbGurTELapy7ufc82v6XJZ" data-local="bosluk-5-tcp-sunucu.html" target="_blank" rel="noopener"><span class="no">5</span><span class="ti"><b>TCP sunucu</b><span>socket, bind, listen, accept · bosluk-5-tcp-sunucu.html</span></span><span class="cnt">Soket</span></a></li>
-      <li><a href="https://claude.ai/artifact/HF62aphkAhiMRzs4CF7Vuv" data-local="bosluk-6-tcp-istemci.html" target="_blank" rel="noopener"><span class="no">6</span><span class="ti"><b>TCP istemci</b><span>socket, connect, sohbet döngüsü · bosluk-6-tcp-istemci.html</span></span><span class="cnt">Soket</span></a></li>
+      <li><a href="kod-1-arpgonder.html"><span class="no">1</span><span class="ti"><b>arpgonder.c · ARP isteği</b><span>kod-1-arpgonder.html</span></span><span class="cnt" data-id="k1" data-total="58">58 satır</span></a></li>
+      <li><a href="kod-2-icmpgonder.html"><span class="no">2</span><span class="ti"><b>icmpgonder.c · ICMP echo request</b><span>kod-2-icmpgonder.html</span></span><span class="cnt" data-id="k2" data-total="66">66 satır</span></a></li>
+      <li><a href="kod-3-ping-server.html"><span class="no">3</span><span class="ti"><b>ping_server.c · echo reply</b><span>kod-3-ping-server.html</span></span><span class="cnt" data-id="k3" data-total="86">86 satır</span></a></li>
+      <li><a href="kod-4-ping-client.html"><span class="no">4</span><span class="ti"><b>ping_client.c · ping istemcisi</b><span>kod-4-ping-client.html</span></span><span class="cnt" data-id="k4" data-total="158">158 satır</span></a></li>
+    </ul>
+    <h3 class="gh">TCP soket (C)</h3>
+    <ul>
+      <li><a href="kod-5-tcp-sunucu.html"><span class="no">1</span><span class="ti"><b>tcp_server.c · TCP sunucu</b><span>kod-5-tcp-sunucu.html</span></span><span class="cnt" data-id="k5" data-total="49">49 satır</span></a></li>
+      <li><a href="kod-6-tcp-istemci.html"><span class="no">2</span><span class="ti"><b>tcp_client.c · TCP istemci</b><span>kod-6-tcp-istemci.html</span></span><span class="cnt" data-id="k6" data-total="39">39 satır</span></a></li>
+    </ul>
+    <h3 class="gh">TCP & UDP soket (Java)</h3>
+    <ul>
+      <li><a href="java-1-tcp-sunucu.html"><span class="no">1</span><span class="ti"><b>TCPSunucu.java · çok iş parçacıklı TCP sunucu</b><span>java-1-tcp-sunucu.html</span></span><span class="cnt" data-id="j1" data-total="59">59 satır</span></a></li>
+      <li><a href="java-2-tcp-istemci.html"><span class="no">2</span><span class="ti"><b>TCPIstemci.java · TCP istemci</b><span>java-2-tcp-istemci.html</span></span><span class="cnt" data-id="j2" data-total="29">29 satır</span></a></li>
+      <li><a href="java-3-udp-sunucu.html"><span class="no">3</span><span class="ti"><b>UDPSunucu.java · UDP sunucu</b><span>java-3-udp-sunucu.html</span></span><span class="cnt" data-id="j3" data-total="35">35 satır</span></a></li>
+      <li><a href="java-4-udp-istemci.html"><span class="no">4</span><span class="ti"><b>UDPIstemci.java · UDP istemci</b><span>java-4-udp-istemci.html</span></span><span class="cnt" data-id="j4" data-total="39">39 satır</span></a></li>
     </ul>
   </section>
 </div>
@@ -112,6 +127,15 @@ li .off{opacity:.55}
     a.href = a.getAttribute('data-local'); a.removeAttribute('target');
   });
   var w = document.getElementById('where');
+  // satır satır sayfalarının ilerlemesi (ag-satir-v1 içindeki sum)
+  var sum = {};
+  try { sum = (JSON.parse(localStorage.getItem("ag-satir-v1") || "{}") || {}).sum || {}; } catch (e) {}
+  document.querySelectorAll(".cnt[data-id]").forEach(function(el){
+    var p = sum[el.dataset.id];
+    if (!p || !p.done) return;
+    el.textContent = p.done === p.total ? "✓ " + p.total + " satır" : p.done + " / " + p.total;
+    if (p.done === p.total) el.classList.add("ok");
+  });
   if (w) w.innerHTML = gh ? '' : local ? 'Linkler: <b>yerel dosyalar</b>' : 'Linkler: <b>claude.ai</b>';
 })();
 </script>

@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>DA Jeneratör Testi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: tek sütun soru kartları; üstte yapışkan ilerleme + filtre çubuğu. Alıntılar fosforlu kalem gibi işaretlenir. */
+:root {
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --ink: #142033;
+  --muted: #5b6779;
+  --line: #d6dde8;
+  --accent: #1d4fc4;
+  --accent-soft: #e3eafb;
+  --mark: #fff0a8;
+  --mark-ink: #3b3000;
+  --ok: #157a46;
+  --ok-soft: #e1f4e9;
+  --bad: #b42318;
+  --bad-soft: #fde7e5;
+  --s1: #1f66d1;
+  --s2: #c2410c;
+  --s3: #0f766e;
+  --s4: #7a3ee0;
+  --s5: #b4235a;
+  --s6: #8a6d00;
+  --genel: #5b6779;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1520; --surface: #172030; --ink: #e6ecf5; --muted: #9aa7ba; --line: #2a3546;
+    --accent: #7ea2ff; --accent-soft: #1d2a47; --mark: #4a3f10; --mark-ink: #fff3c4;
+    --ok: #5fd394; --ok-soft: #143325; --bad: #ff8a80; --bad-soft: #3a1a1a;
+    --s1: #6aa4ff; --s2: #ff9a62; --s3: #4fd1c2; --s4: #b896ff; --s5: #ff7fae; --s6: #e2c14a; --genel: #9aa7ba;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1520; --surface: #172030; --ink: #e6ecf5; --muted: #9aa7ba; --line: #2a3546;
+  --accent: #7ea2ff; --accent-soft: #1d2a47; --mark: #4a3f10; --mark-ink: #fff3c4;
+  --ok: #5fd394; --ok-soft: #143325; --bad: #ff8a80; --bad-soft: #3a1a1a;
+  --s1: #6aa4ff; --s2: #ff9a62; --s3: #4fd1c2; --s4: #b896ff; --s5: #ff7fae; --s6: #e2c14a; --genel: #9aa7ba;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--surface);
+}
+.wrap {
+  max-width: 820px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+header.intro { padding-block: 32px 20px; }
+.eyebrow {
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted);
+}
+h1 {
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(28px, 6vw, 40px);
+  line-height: 1.1; margin: 6px 0 12px; text-wrap: balance; letter-spacing: -0.01em;
+}
+.intro p { margin: 0 0 10px; max-width: 65ch; color: var(--muted); }
+.intro p strong { color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font-size: 14px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend mark { background: var(--mark); color: var(--mark-ink); padding: 0 4px; border-radius: 2px; }
+
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.bar .wrap { padding-block: 10px; display: grid; gap: 10px; }
+.score { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 14px; }
+.score b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; }
+.score .ok b { color: var(--ok); }
+.score .bad b { color: var(--bad); }
+.progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; display: flex; }
+.progress i { display: block; height: 100%; }
+.progress .p-ok { background: var(--ok); }
+.progress .p-bad { background: var(--bad); }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip {
+  font: 500 13px/1 var(--font-body); padding: 7px 11px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.chip:focus-visible, .opt:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+.btn {
+  font: 600 13px/1 var(--font-body); padding: 7px 11px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--line); background: transparent; color: var(--muted);
+}
+.btn:hover { color: var(--ink); border-color: var(--muted); }
+
+main { padding-block: 20px 60px; }
+.section-head {
+  display: flex; align-items: baseline; gap: 10px; margin: 28px 0 12px;
+  font-family: var(--font-display); font-weight: 800; font-size: 22px;
+}
+.section-head small { font: 400 13px var(--font-mono); color: var(--muted); }
+.list { display: grid; gap: 14px; }
+
+.q {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 18px 18px 16px; min-width: 0;
+  border-left: 4px solid var(--sec);
+}
+.q-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
+.num { font: 600 13px var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.tag {
+  font: 600 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
+  color: var(--sec); border: 1px solid currentColor; padding: 4px 6px; border-radius: 4px;
+}
+.src {
+  margin-left: auto; font: 500 12px/1 var(--font-mono); color: var(--accent);
+  background: var(--accent-soft); padding: 5px 8px; border-radius: 4px; white-space: nowrap;
+}
+.q h3 { font: 600 17px/1.45 var(--font-body); margin: 0 0 12px; text-wrap: pretty; }
+.opts { display: grid; gap: 8px; }
+.opt {
+  display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; text-align: left;
+  width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
+  background: transparent; color: var(--ink); font: 400 15px/1.45 var(--font-body); cursor: pointer;
+}
+.opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.opt:disabled { cursor: default; }
+.opt .l {
+  font: 600 13px/22px var(--font-mono); text-align: center; border-radius: 50%;
+  width: 24px; height: 24px; border: 1px solid var(--line); color: var(--muted);
+}
+.opt.is-right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.is-right .l { background: var(--ok); color: var(--surface); border-color: var(--ok); }
+.opt.is-wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.is-wrong .l { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.opt.dim { opacity: .55; }
+
+.fb { margin-top: 14px; display: grid; gap: 10px; }
+.verdict { font: 600 14px var(--font-body); }
+.verdict.ok { color: var(--ok); }
+.verdict.bad { color: var(--bad); }
+.quote {
+  margin: 0; padding: 10px 12px; border-radius: 6px; background: var(--bg);
+  border: 1px dashed var(--line); font-size: 15px;
+}
+.quote .where { display: block; font: 600 12px var(--font-mono); color: var(--accent); margin-bottom: 4px; }
+.quote mark { background: var(--mark); color: var(--mark-ink); padding: 1px 3px; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.exp { margin: 0; font-size: 15px; color: var(--ink); }
+.exp b { font-weight: 600; }
+.exp code, .q h3 code, .opt code { font-family: var(--font-mono); font-size: .92em; }
+.exp p { margin: 0 0 6px; }
+.exp ol, .exp ul { margin: 4px 0 6px; padding-left: 22px; display: grid; gap: 3px; }
+.exp .f { font-family: var(--font-mono); font-size: .9em; background: var(--bg); padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+.exp .res { font-weight: 600; color: var(--ok); }
+.q h3 .f, .opt .f { font-family: var(--font-mono); font-size: .92em; }
+.empty { text-align: center; color: var(--muted); padding: 40px 0; }
+@media (max-width: 520px) {
+  .src { margin-left: 0; }
+  .q { padding: 14px 14px 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fb { animation: fade .18s ease-out; }
+  @keyframes fade { from { opacity: .3; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
+}
+</style>
+
+<header class="wrap intro">
+  <a href="index.html" style="font:500 13px/1 var(--font-mono);color:var(--accent);text-decoration:none">← Elektrik Makineleri Lab.</a>
+  <div class="eyebrow" style="margin-top:14px">Elektrik Makineleri Lab. · Deney föyü bölüm 3</div>
+  <h1>D.A. Jeneratör Deneyleri</h1>
+  <p>Serbest uyartımlı jeneratörün boşta çalışma (mıknatıslanma) karakteristiği, şönt jeneratörün kendi kendini uyarması ve dış karakteristiği. FH2 MkIV seti, FH50 makineleri, 1500 d/dak.</p>
+  <p>Sayısal sorular adım adım çözülür: hangi ölçüm alındı, hangi formüle girdi, sonuç ne çıktı. Yanlış şıklar çoğunlukla sık yapılan hatalardan gelir; açıklama hangi hatanın hangi sonucu verdiğini gösterir.</p>
+  <div class="legend">
+    <span><b style="font-family:var(--font-mono);color:var(--accent)">Föy s.X · bölüm</b> = sorunun dayandığı yer</span>
+    <span><mark>sarı vurgu</mark> = föydeki ifade ya da formül</span>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="score">
+      <span>Cevaplanan <b id="s-done">0</b>/<b id="s-total">0</b></span>
+      <span class="ok">Doğru <b id="s-ok">0</b></span>
+      <span class="bad">Yanlış <b id="s-bad">0</b></span>
+      <span>Başarı <b id="s-pct">%0</b></span>
+    </div>
+    <div class="progress" aria-hidden="true"><i class="p-ok" id="p-ok"></i><i class="p-bad" id="p-bad"></i></div>
+    <div class="filters" role="toolbar" aria-label="Filtreler">
+      <button class="chip" id="f-all" data-sec="all" aria-pressed="true">Tümü</button>
+      <button class="chip" data-sec="BOS" aria-pressed="false">Boşta karakteristik</button>
+      <button class="chip" data-sec="KKU" aria-pressed="false">Kendi kendini uyarma</button>
+      <button class="chip" data-sec="DIS" aria-pressed="false">Dış karakteristik</button>
+      <span class="sep"></span>
+      <button class="chip" id="f-wrong" data-only="wrong" aria-pressed="false">Yanlışlarım</button>
+      <button class="chip" id="f-blank" data-only="blank" aria-pressed="false">Boşlar</button>
+      <span class="sep"></span>
+      <button class="btn" id="b-reveal">Tüm cevapları göster</button>
+      <button class="btn" id="b-reset">Sıfırla</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="main"></main>
+
+<script>
+// o[0] her zaman doğru cevaptır; şıklar soru id'sine göre sabit karıştırılır.
+// o[0] her zaman doğru cevaptır.
+const Q = [
+// ───────────── SERBEST UYARTIMLI – BOŞTA ─────────────
+{sec:"BOS",p:24,s:"3.1.1",q:"Serbest uyartımlı jeneratörün boşta çalışma deneyinin amacı nedir?",
+ o:["Sabit devirde uyarma akımı ile endüvide indüklenen e.m.k. arasındaki ilişkiyi bulmak","Yük akımı ile uç gerilimi arasındaki ilişkiyi bulmak","Moment ile hız arasındaki ilişkiyi bulmak","Verimin yükle değişimini bulmak","Kritik hızı bulmak"],
+ quote:"sabit devir sayısı ile tahrik edilen D.A. Serbest uyartımlı Jeneratörün, uyarma akımı ile endüvisinde indüklenen e.m.k. arasındaki ilişkiyi araştırmaktır.",
+ exp:"Çıkan eğri <span class=\"f\">E = f(If)</span>, n = sabit. Dış karakteristik (3.3) ise <span class=\"f\">V = f(IL)</span>."},
+{sec:"BOS",p:24,s:"3.1.1",q:"Boşta çalışma karakteristiğine başka hangi ad verilir?",
+ o:["Boştaki mıknatıslanma ya da histerezis karakteristiği","Dış karakteristik","Ayar karakteristiği","V eğrisi","Moment karakteristiği"],
+ quote:"Bu karakteristiğe boştaki mıknatıslanma ya da histerezis karakteristiği de denilir.",
+ exp:"E ∝ Φ (n sabitken). Bu yüzden E–I<sub>f</sub> eğrisi kutupların B–H (mıknatıslanma) eğrisinin şeklini taşır: doyum ve histerezis dahil."},
+{sec:"BOS",p:24,s:"3.1.1",q:"Boşta çalışmada endüvi reaksiyonu ve endüvi gerilim düşümü neden sıfırdır?",
+ o:["Endüviden akım akmadığı için","Devir sayısı sabit olduğu için","Uyarma akımı sıfır olduğu için","Fırçalar kaldırıldığı için","Kutuplar doyumda olduğu için"],
+ quote:"Boşta çalışmada endüviden akım akmadığı için endüvi reaksiyonu ve endüvi gerilim düşümleri sıfırdır. Bu nedenle makine sadece kutuplarda üretilen uyarma alanının etkisinde kalır.",
+ exp:"Bu yüzden boşta ölçülen uç gerilimi doğrudan indüklenen emk'dır: <span class=\"f\">V = E − Ia·Ra</span>, Ia = 0 → V = E."},
+{sec:"BOS",p:24,s:"3.1.1",q:"Remanans gerilimi nedir?",
+ o:["Mıknatıslanma (uyarma) akımı sıfırken endüvi uçlarında okunan gerilim","Nominal uyarmada okunan gerilim","Kısa devrede okunan gerilim","Fırça gerilim düşümü","Uyarma sargısının uç gerilimi"],
+ quote:"Mıknatıslanma akımı sıfırken endüvi uçları arasından okunan gerilim remenans gerilimi olarak tanımlanır.",
+ exp:"Kutuplarda kalan artık mıknatısiyet küçük bir akı (Φ<sub>r</sub>) bırakır. Dönen endüvide <span class=\"f\">Er = ke·Φr·n</span> indüklenir. Tablo 3.1a'nın ilk satırı (I<sub>f</sub> = 0) bu değerdir."},
+{sec:"BOS",p:25,s:"3.1.2",q:"Serbest uyartımlı jeneratör deney setinde nasıl elde edilir?",
+ o:["FH50 kompund makinenin şönt uyarma sargısı ayrı bir kaynağa bağlanır, seri uyarma sargısı uçları açık bırakılır","Seri sargı endüviye paralel bağlanır","Şönt sargı endüviye paralel bağlanır, seri sargı kısa devre edilir","Makine sürekli mıknatıslı rotorla değiştirilir","Uyarma sargısı hiç bağlanmaz"],
+ quote:"serbest uyartımlı jeneratörün elde edilmesi için uyarma sargısı olarak sadece şönt uyarma sargısı farklı bir kaynağa bağlanarak (serbest uyartım için) kullanılacak, seri uyarma sargısı uçları açık bırakılacaktır",
+ exp:"Set: FH2 MkIV. Sol bölmede tahrik makinesi, sağda test makinesi, ortada dinamometre ve takometre var. İki makine de FH50 kompund."},
+{sec:"BOS",p:25,s:"3.1.2",q:"Jeneratör ilk kez kullanılacaksa kutuplarda artık mıknatısiyet oluşturmak için ne yapılır?",
+ o:["Şönt uyarma uçları C-D'ye birkaç saniye 110 V doğru gerilim uygulanır","Endüviye 220 V alternatif gerilim uygulanır","Makine ters yönde döndürülür","Seri sargı kısa devre edilir","Uyarma reostası sıfıra getirilir"],
+ quote:"kutuplarda artık mıknatıslanma oluşması için, jeneratörün şönt uyarma uçları olan C-D terminallerine birkaç saniye 110V doğru gerilim uygulayınız",
+ exp:"Kendi kendini uyarma, artık mıknatısiyetle başlar (3.2). Remanans yoksa şönt jeneratör gerilim üretemez."},
+{sec:"BOS",p:25,s:"3.1.2",q:"Deneye başlamadan önceki reosta konumları hangisidir?",
+ o:["Rfg ∞ (jeneratör uyarması sıfır), Rfm minimum, Ryv ∞","Rfg 0, Rfm ∞, Ryv 0","Rfg ∞, Rfm ∞, Ryv ∞","Rfg 0, Rfm minimum, Ryv 0","Hepsi orta konumda"],
+ quote:"Jeneratörün uyarmasının sıfır olmasını temin etmek için Rfg potansiyometresinin ∝ konumuna, tahrik motoru uyarma reostasının Rfm'nin minimum değerde ve ... motor endüvi devresi reostasının Ryv'nin ∝ konumunda olmasını sağlayınız.",
+ exp:"<ul><li><b>Rfg ∞</b>: I<sub>f</sub> = 0'dan başlanır.</li><li><b>Rfm min</b>: motor uyarması en büyük. Akı büyük olunca motor düşük devirde ve büyük momentle yol alır; aşırı hızlanmaz (<span class=\"f\">n ∝ 1/Φ</span>).</li><li><b>Ryv ∞</b>: kalkışta E = 0 olduğu için endüvi akımını sınırlar.</li></ul>"},
+{sec:"BOS",p:26,s:"3.1.2",q:"Deney süresince tahrik devri kaç d/dak'da tutulur? Devir düşerse ne yapılır?",
+ o:["1500 d/dak; önce Ryv sıfıra getirilir, gerekirse motor uyarma reostası Rfm büyütülür","1800 d/dak; Ryv büyütülür","3000 d/dak; Rfg küçültülür","1500 d/dak; Rfm küçültülür","Devir önemsizdir, kaydedilmez"],
+ quote:"Gerektiğinde düşmüş olabilecek devir sayısını arttırmak için motor uyarma reostasının değerini büyütebilirsiniz (Bu yöntemde devir artışını öncelikle motor endüvi reostasının değerini sıfıra getirdikten sonra uygulayınız. Aksi halde devrede bulunan yolverme reostası üzerinde jul kaybı oluşmaya devam eder).",
+ exp:"Rfm büyüyünce motorun uyarma akımı ve akısı azalır, devir artar (alan zayıflatma). Ryv'yi devrede bırakmak gereksiz I²R kaybıdır."},
+{sec:"BOS",p:26,s:"3.1.2",q:"Rfg neden hep aynı yönde (önce sadece azaltılarak, sonra sadece artırılarak) ayarlanır?",
+ o:["Geri dönüş yapılırsa histerezis yüzünden ölçüm farklı bir iç çevrime kayar ve eğri hassas elde edilemez","Reosta ters yönde dönemediği için","Devir sayısını sabit tutmak için","Wattmetre ters sapmasın diye","Remanansı sıfırlamak için"],
+ quote:"Rfg'nin adım azaltılışının hep aynı yönde (uyarma akımını arttırma yönü) olmasını ve devir sayısını 1500 d/dak'da olmasını sağlayınız. Aksi halde çizilecek karakteristik eğriler (histerezis fonksiyonu gereği) hassas olarak elde edilemez.",
+ exp:"Rapor sorusu 1 de bunu soruyor. Çıkış ve iniş yörüngeleri histerezis yüzünden farklıdır: inişte aynı I<sub>f</sub> için E biraz daha yüksektir. Yön değiştirmek ara bir yörüngeye atlatır."},
+{sec:"BOS",p:26,s:"3.1.2",q:"Çıkış eğrisinde uyarma akımı ne zamana kadar artırılır, iniş eğrisi nasıl alınır?",
+ o:["Uç gerilimi 110 V olana dek artırılır; sonra Rfg adım adım maksimuma götürülerek iniş alınır","Uç gerilimi 220 V olana dek artırılır; iniş alınmaz","Uyarma akımı 1,5 A olana dek; iniş için makine durdurulur","Remanans gerilimi kaybolana dek","Devir 3000 d/dak olana dek"],
+ quote:"Jeneratör uç gerilimi VT (terminal gerilimi) az önce 110V olana dek uyarma akımı arttırılmış ve ölçümler kaydedilmişti. Şimdi, Bu nominal uyarma akımından başlayıp, Rfg potansiyometresini adım adım maksimuma doğru götürünüz.",
+ exp:"Tablo 3.1a: I<sub>f</sub> 0 → 160 mA (çıkış), Tablo 3.1b: 160 → 0 mA (iniş). İkisi aynı grafiğe çizilir: <span class=\"f\">Ef = f(If)</span>."},
+{sec:"BOS",p:27,s:"3.2",q:"Bir ölçümde devir 1450 d/dak'ya düşmüş ve E = 104 V okunmuş. Aynı I<sub>f</sub> için 1500 d/dak'ya düzeltilmiş e.m.k. kaçtır?",
+ o:["≈ 107,6 V","≈ 100,5 V","104 V","≈ 110 V","≈ 54 V"],
+ quote:"E r = k e ⋅ φ r ⋅ n",
+ exp:"<ol><li>Aynı I<sub>f</sub> → aynı Φ. O zaman <span class=\"f\">E = ke·Φ·n ∝ n</span></li><li><span class=\"f\">E1500 = 104·1500/1450</span> ≈ <span class=\"res\">107,6 V</span></li></ol><p>Föy deviri sabit tutmanı bu yüzden istiyor: devir %3 düşerse eğri %3 aşağı kayar. 100,5 V, oranı ters kurmaktan çıkar.</p>"},
+{sec:"BOS",p:32,s:"3.4 S2",q:"Seri uyartımlı jeneratörün boşta çalışma karakteristiği (kendi bağlantısıyla) neden çıkarılamaz?",
+ o:["Boşta yük akımı sıfırdır; uyarma sargısı endüviye seri olduğundan uyarma akımı da sıfırdır, yalnız remanans gerilimi görülür","Seri sargının direnci çok büyük olduğu için","Seri jeneratör yalnız ters yönde döndüğü için","Endüvi reaksiyonu boşta çok büyük olduğu için","Seri jeneratör alternatif gerilim ürettiği için"],
+ quote:"Seri uyartımlı jeneratörün boşta çalışma karakteristiği çıkarılabilirimi? Neden? Açıklayınız.",
+ exp:"Seride <span class=\"f\">If = Ia = IL</span>. Boşta I<sub>L</sub> = 0 → I<sub>f</sub> = 0. Uyarmayı değiştirmenin yolu yoktur. Eğri ancak seri sargı ayrı bir kaynaktan beslenerek (serbest uyartım gibi) çıkarılabilir."},
+
+// ───────────── ŞÖNT – KENDİ KENDİNİ UYARMA ─────────────
+{sec:"KKU",p:27,s:"3.2",q:"Uyarma kaldırıldığında kutup sargısında aynı yönde kalan magnetik domen oranı föyde ne kadar verilir?",
+ o:["%5–10","%50","%0,5","%90–95","%25–30"],
+ quote:"Böyle bir kutup sargısında uyarma kaldırıldığında dahi, aynı doğrultuda (N-S) yönlenmiş toplamın % 5-10'u kadar magnetik domen aynı yönde kalır.",
+ exp:"Bu kalıcı mıknatısiyetin akısı <b>remanans akısı Φ<sub>r</sub></b>'dir. Şönt jeneratörün kendi kendini uyarması bununla başlar."},
+{sec:"KKU",p:27,s:"3.2",q:"Şönt jeneratörün kendi kendini uyarması hangi zincirle gerçekleşir?",
+ o:["Φr ile Er indüklenir → Er uyarma sargısından akım dolaştırır → akı Φr'nin üstüne çıkar → E artar → If artar … doyumda durur","Önce yük akımı akar, o da akıyı oluşturur","Endüvi reaksiyonu akıyı artırır","Dış kaynaktan sürekli uyarma verilir","Fırçalar kaydırılarak akı oluşturulur"],
+ quote:"Belirli bir uyarma akım değeri aşıldığında kutuplarda üretilen akı; φ > φ r olacak ve bu durum zincirleme bir şekilde şönt jeneratörün kendi kendini uyarmasını sağlayacaktır (φ artar, E'yi arttırır. E artar φ'yi arttırır. Bu makine magnetik devresi lineer olmadığı için belirli bir noktada kalır).",
+ exp:"Durma noktası, mıknatıslanma eğrisi ile uyarma devresi direnç doğrusunun (<span class=\"f\">V = Rf·If</span>) kesiştiği yerdir. Doyum olmasaydı gerilim sınırsız büyürdü."},
+{sec:"KKU",p:28,s:"3.2",q:"Uyarma devresine seri bir reosta bağlıysa kendi kendini uyarma hangi koşulda başlar?",
+ o:["Toplam uyarma devresi direnci belirli bir kritik dirençten küçükse","Reosta sonsuzdayken","Devir sayısı sıfırken","Yük akımı nominaldeyken","Reosta değerinden bağımsız olarak her zaman"],
+ quote:"Şayet uyarma devresine seri bir reosta varsa, kendi kendini uyarma süreci ancak ve ancak belirli bir kritik reosta direncinden daha küçük direnç değerlerinde başlar.",
+ exp:"Kritik direnç, mıknatıslanma eğrisinin doğrusal (başlangıç) kısmının eğimidir. Direnç doğrusu bundan dikse eğriyi remanans civarında keser, gerilim yükselmez."},
+{sec:"KKU",p:32,s:"3.4 S5",q:"Mıknatıslanma eğrisinin doğrusal kısmında I<sub>f</sub> = 40 mA'de E = 60 V okunuyor. Şönt sargı direnci R<sub>f</sub> = 600 Ω. Kendi kendini uyarma için uyarma devresine en fazla kaç ohm seri reosta konabilir?",
+ o:["900 Ω","1500 Ω","2400 Ω","600 Ω","0,67 Ω"],
+ quote:"Uyarma devresinde bir Rkr reosta değerinin bağlı olduğunu varsayarak, deneyde kullanılan şönt jeneratörün kendi kendini uyarabilmesi için bu Rkr değerinin hangi değerden küçük olması gerektiğini belirleyiniz.",
+ exp:"<ol><li>Kritik toplam direnç = doğrusal kısmın eğimi: <span class=\"f\">Rkr,toplam = 60 V / 0,04 A = 1500 Ω</span></li><li>Bunun 600 Ω'u zaten sargının kendisi: <span class=\"f\">Rreosta,max = 1500 − 600</span> = <span class=\"res\">900 Ω</span></li></ol><p>Raporda bu eğimi kendi Tablo 3.1a verinden (eğrinin başlangıç teğetinden) okursun.</p>"},
+{sec:"KKU",p:28,s:"3.2",q:"Hangi durumda şönt jeneratör kendi kendini uyaramaz ve kalan mıknatısiyeti de kaybeder?",
+ o:["Bağlantı aynı kalıp tahrik yönü değiştirilirse ya da devir yönü aynı kalıp C-D uçları ters bağlanırsa","Devir sayısı 1500'den 1450'ye düşerse","Yük reostası sonsuzdayken","Uyarma reostası sıfırdayken","Endüvi iç direnci ölçülürse"],
+ quote:"bu durum ile iki şekilde karşılaşılabilir: biri; bağlantılar aynı kalmak üzere jeneratörün tahrik yönü değiştirilirse, diğeri ise devir yönü aynı kalmak üzere uyarma akımının yönü değiştirilirse (şönt uyarmaya ilişkin C D uçlarının bağlantıları aksedilirse).",
+ exp:"Koşul: I<sub>f</sub>'nin ürettiği alan Φ<sub>r</sub>'yi <b>desteklemeli</b>. Ters yönde Φ<sub>r</sub>'yi siler. Deneyde bu gösterilip C-D'ye 110 V verilerek kutuplar yeniden mıknatıslanır."},
+{sec:"KKU",p:28,s:"3.2",q:"Kendi kendini uyaramayan jeneratörü yeniden gerilim üretir hâle getirme adımları hangi sıradadır?",
+ o:["Durdur → şönt uçları endüviden ayırıp 110 V kaynağa bağla → Start'a birkaç saniye bas (polariteye dikkat) → durdur → uçları yeniden endüviye paralel bağla → yolver","Yolver → Rfg'yi sıfıra getir → devri iki katına çıkar","Endüvi uçlarını ters çevir → yolver","Seri sargıyı kısa devre et → yolver","Yük reostasını sıfıra getir → yolver"],
+ quote:"Şönt sargı uçlarını endüvi paralelinden ayırarak 110 V'luk kaynağa bağlayınız. Start butonuna birkaç saniye kadar basarak kutupların mıknatıslanmasını sağlayınız. Bu işlemi yaparken C D uçlarındaki gerilimin, kendi kendini uyardığı durumdaki polarite ile aynı yönde olmasına dikkat ediniz.",
+ exp:"Hâlâ üretmiyorsa C-D uçları yer değiştirilip son 4 adım tekrarlanır."},
+{sec:"KKU",p:31,s:"3.4 S3",q:"Kendinden uyartımlı DA jeneratörleri hangileridir?",
+ o:["Şönt, seri ve kompund jeneratörler","Yalnızca serbest uyartımlı jeneratör","Sürekli mıknatıslı jeneratör ve serbest uyartımlı jeneratör","Senkron ve asenkron jeneratörler","Yalnızca seri jeneratör"],
+ quote:"Kendinden uyartımlı jeneratörler hangileridir? Bir jeneratörün kendi kendini uyarması açıklayınız…",
+ exp:"Uyarmasını kendi endüvisinden alanlar kendinden uyartımlıdır: şönt (paralel), seri ve kompund (ikisi birden). Serbest uyartımlı jeneratör uyarmasını ayrı kaynaktan alır."},
+
+// ───────────── ŞÖNT – DIŞ KARAKTERİSTİK ─────────────
+{sec:"DIS",p:29,s:"3.3.1",q:"Şönt jeneratörün dış karakteristiği hangi ilişkiyi verir?",
+ o:["Sabit devirde uç gerilimi ile yük akımı arasındaki ilişkiyi","Uyarma akımı ile emk arasındaki ilişkiyi","Moment ile hız arasındaki ilişkiyi","Verim ile güç arasındaki ilişkiyi","Uyarma akımı ile yük akımı arasındaki ilişkiyi (ayar)"],
+ quote:"sabit devir sayısında tahrik edilen bir jeneratörün dış büyüklükleri olan uç gerimi ile yük akımı arasındaki ilişkiyi araştırmaktır.",
+ exp:"<span class=\"f\">V = f(IL)</span>, n = 1500 d/dak sabit, uyarma sargısında reosta yok."},
+{sec:"DIS",p:29,s:"3.3.1",q:"Föye göre aşağıdakilerden hangisi uç gerilimini değiştiren etkenlerden biri DEĞİLDİR?",
+ o:["Şebeke frekansı","Endüvi akımı","Endüvi iç direnci","Endüvi reaksiyonu","Doyma"],
+ quote:"uç gerilimi; Endüvi akımı, uyarma akımı, endüvi iç direnci, endüvi reaksiyonu ve doyma gibi etkiler ile değişmektedir.",
+ exp:"DA jeneratörünün şebeke frekansı yoktur. Listede olanlar: endüvi akımı, uyarma akımı, endüvi iç direnci, endüvi reaksiyonu, doyma."},
+{sec:"DIS",p:29,s:"3.3.2",q:"Dış karakteristik deneyinde yük reostası R<sub>adj</sub> nasıl değiştirilir?",
+ o:["∞ konumundan başlanıp sıfıra doğru kademe kademe azaltılır","Sıfırdan başlanıp ∞'a doğru artırılır","Sabit tutulur, uyarma değiştirilir","Rastgele değerlere getirilir","Yalnızca iki noktada okunur"],
+ quote:"Deney başlangıcında yük akımının sıfır olması için yük reostası Radj'yi ∞ konumuna getiriniz. Deney süresince Radj'yi ∞ konumundan sıfır konumuna değiştirerek jeneratörün yüklenmesi sağlanarak dış karakteristik eğrisini çıkartınız.",
+ exp:"R<sub>adj</sub> = ∞: boşta (I<sub>L</sub> = 0). R<sub>adj</sub> azaldıkça I<sub>L</sub> artar. Değişiklikler hep aynı yönde yapılmalı."},
+{sec:"DIS",p:30,s:"3.3.2",q:"Yük akımını hassas okumak için hangi ampermetre kullanılır, deney nerede bitirilir?",
+ o:["500 mA'lik A2; gerilim devrilme noktasına gelene dek (IL ≈ 420 mA)","1,5 A'lik A1; IL = 1,5 A olana dek","10 A'lik ampermetre; kısa devreye kadar","500 mA'lik A2; IL = 160 mA olana dek","Ampermetre kullanılmaz; wattmetreden hesaplanır"],
+ quote:"Yük akımını IL'yi hassas okuyabilmek için 500 mA'lik A2 ampermetresi kullanılmalıdır. ... Deneyi jeneratör gerilimi devrilme noktasına gelene dek sürdürünüz ( I L ≅ 420mA ).",
+ exp:"Tablo 3.2'de beklenen değerler: boşta <b>~114 V / 160 mA uyarma</b>, devrilmede <b>~420 mA yükte ~56 V / ~75 mA uyarma</b>."},
+{sec:"DIS",p:30,s:"3.3.2",q:"Şönt jeneratörde I<sub>L</sub> = 300 mA, I<sub>f</sub> = 120 mA, endüvi iç direnci R<sub>a</sub> = 20 Ω. Endüvi direncindeki gerilim düşümü kaçtır?",
+ o:["8,4 V","6 V","2,4 V","3,6 V","0,42 V"],
+ quote:"şönt jeneratör endüvi uçlarını açarak bir ohmmetre yardımı ile endüvi iç direncini ölçünüz. Bu ölçüm dış karakteristikteki gerilim düşümüne endüvi iç direncinin katkısını değerlendirmek için kullanılacaktır.",
+ exp:"<ol><li>Şöntte endüvi hem yükü hem uyarmayı besler: <span class=\"f\">Ia = IL + If = 300 + 120 = 420 mA</span></li><li><span class=\"f\">ΔV = Ia·Ra = 0,42·20</span> = <span class=\"res\">8,4 V</span></li></ol><p>6 V: uyarma akımını eklemeyi unutmuşsun. Uyarma akımı da endüviden çıkar.</p>"},
+{sec:"DIS",p:30,s:"3.3",q:"Aynı noktada uç gerilimi V = 90 V okunuyorsa endüvide indüklenen e.m.k. kaçtır? (I<sub>a</sub> = 0,42 A, R<sub>a</sub> = 20 Ω)",
+ o:["98,4 V","81,6 V","90 V","96 V","8,4 V"],
+ quote:"Endüvi iç direnci ve diğer etkenlerin neden olduğu gerilim düşümünü grafikte belirtiniz.",
+ exp:"Jeneratörde emk, uç geriliminden büyüktür: <span class=\"f\">E = V + Ia·Ra = 90 + 8,4</span> = <span class=\"res\">98,4 V</span>. Motorda tersi geçerli: <span class=\"f\">V = E + Ia·Ra</span>. Boştaki 114 V'a göre kalan düşüm (114 − 98,4) endüvi reaksiyonu ve azalan uyarmadan gelir."},
+{sec:"DIS",p:32,s:"3.4 S6",q:"Şönt jeneratörün uç gerilimini düşüren nedenlerden hangisi serbest uyartımlı jeneratörde YOKTUR?",
+ o:["Uç gerilimi düştükçe uyarma akımının da azalması","Endüvi direncindeki IaRa düşümü","Endüvi reaksiyonu","Fırça gerilim düşümü","Doyma"],
+ quote:"Dış karakteristik eğrisinde, yük akımının belirli bir değerinden sonra gerilimin çökmesinin sebepleri nelerdir?",
+ exp:"Şöntte uyarma sargısı uç gerilimine paraleldir: <span class=\"f\">If = V/Rf</span>. V düşünce I<sub>f</sub> düşer, akı ve E düşer, V daha da düşer. Bu kendini besleyen düşüş eğriyi <b>devrilme noktası</b>na getirir: 160 mA'den 75 mA'e. Serbest uyartımlıda I<sub>f</sub> sabittir."},
+{sec:"DIS",p:32,s:"3.4 S7–S8",q:"Devrilme noktasından sonra R<sub>adj</sub> sıfıra kadar azaltılırsa ne olur ve akan kısa devre akımının kaynağı nedir?",
+ o:["Gerilim ve yük akımı birlikte düşer; uç kısa devreyken uyarma sıfırdır ve akım yalnız remanans e.m.k.'sı (Er/Ra) ile akar","Akım sonsuza gider ve sigorta atar","Gerilim artmaya başlar","Uyarma akımı en büyük değerine çıkar","Jeneratör motor olarak çalışmaya başlar"],
+ quote:"Dış karakteristik eğrisinde gerilim çöktükten sonra meydana gelen durumu açıklayınız. Şönt jeneratörde gerilimim çöktükten sonra akan kısa devre akımının sebebi nedir?",
+ exp:"Kısa devrede V ≈ 0 olduğu için <span class=\"f\">If = V/Rf ≈ 0</span>. Akı yalnız Φ<sub>r</sub>'dir. Örnek: <span class=\"f\">Er = 6 V</span>, <span class=\"f\">Ra = 20 Ω</span> → <span class=\"f\">Ik ≈ 0,3 A</span>. Bu yüzden şönt jeneratör kısa devrede kendini korur: akım nominalin altına iner."},
+{sec:"DIS",p:32,s:"3.4 S9",q:"Endüvi reaksiyonunun etkilerini azaltmak için hangisi kullanılır?",
+ o:["Yardımcı kutup (komütasyon kutbu), kompanzasyon sargısı, fırçaların kaydırılması","Uyarma reostasının sonsuza alınması","Devrin iki katına çıkarılması","Endüvinin kısa devre edilmesi","Seri sargının açık bırakılması"],
+ quote:"Endüvi reaksiyonu nedir? Etkilerini azalmak için ne gibi önlemler alınır? Açıklayınız…",
+ exp:"Endüvi reaksiyonu: endüvi akımının alanı ana kutup alanını çarpıtır ve zayıflatır. Nötr ekseni kayar, kıvılcım ve gerilim düşümü olur. Kompanzasyon sargısı kutup yüzünde endüvi alanına zıt alan üretir, yardımcı kutuplar komütasyon bölgesini düzeltir."}
+];
+
+const SEC_COLOR = {BOS:"var(--s1)",KKU:"var(--s2)",DIS:"var(--s3)"};
+const SEC_NAME = {BOS:"Serbest uyartımlı · boşta çalışma · 3.1",KKU:"Şönt · kendi kendini uyarma · 3.2",DIS:"Şönt · dış karakteristik · 3.3"};
+const LETTERS = "ABCDE";
+const KEY = "elmak-d3-v1";
+
+// Sabit karıştırma: her soru her açılışta aynı şık sırasıyla gelir.
+function seeded(n){ let x = (n + 1) * 2654435761 % 4294967296; return () => { x = (x * 1664525 + 1013904223) % 4294967296; return x / 4294967296; }; }
+Q.forEach((q, i) => {
+  q.id = i;
+  const r = seeded(i * 7 + 3);
+  const idx = q.o.map((_, k) => k);
+  for (let k = idx.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [idx[k], idx[j]] = [idx[j], idx[k]]; }
+  q.order = idx; // order[görünen konum] = orijinal indeks
+});
+
+let answers = {};
+try { answers = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { answers = {}; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch (e) {} }
+
+let fSec = "all", fOnly = null, revealAll = false;
+const main = document.getElementById("main");
+
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function render(){
+  main.innerHTML = "";
+  let lastSec = null, list = null, shown = 0;
+  Q.forEach(q => {
+    if (fSec !== "all" && q.sec !== fSec) return;
+    const a = answers[q.id];
+    if (fOnly === "wrong" && !(a !== undefined && a !== 0)) return;
+    if (fOnly === "blank" && a !== undefined) return;
+    if (q.sec !== lastSec) {
+      lastSec = q.sec;
+      const h = document.createElement("h2");
+      h.className = "section-head";
+      h.style.color = SEC_COLOR[q.sec];
+      const cnt = Q.filter(x => x.sec === q.sec).length;
+      h.innerHTML = `<span>${SEC_NAME[q.sec]}</span><small>${cnt} soru</small>`;
+      main.appendChild(h);
+      list = document.createElement("div"); list.className = "list"; main.appendChild(list);
+    }
+    list.appendChild(card(q)); shown++;
+  });
+  if (!shown) main.innerHTML = `<p class="empty">Bu filtrede gösterilecek soru yok.</p>`;
+  stats();
+}
+
+function card(q){
+  const el = document.createElement("article");
+  el.className = "q"; el.style.setProperty("--sec", SEC_COLOR[q.sec]); el.id = "q" + q.id;
+  const a = answers[q.id];
+  const answered = a !== undefined;
+  const open = answered || revealAll;
+  el.innerHTML = `
+    <div class="q-top">
+      <span class="num">Soru ${q.id + 1}</span>
+      <span class="tag">${q.sec}</span>
+      <span class="src">Föy s.${q.p} · ${q.s}</span>
+    </div>
+    <h3>${q.q}</h3>
+    <div class="opts"></div>`;
+  const opts = el.querySelector(".opts");
+  q.order.forEach((orig, pos) => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.type = "button"; b.id = `q${q.id}o${pos}`;
+    b.innerHTML = `<span class="l">${LETTERS[pos]}</span><span></span>`;
+    b.lastChild.textContent = q.o[orig];
+    if (open) {
+      b.disabled = true;
+      if (orig === 0) b.classList.add("is-right");
+      else if (answered && orig === a) b.classList.add("is-wrong");
+      else b.classList.add("dim");
+    } else {
+      b.addEventListener("click", () => { answers[q.id] = orig; save(); el.replaceWith(card(q)); stats(); });
+    }
+    opts.appendChild(b);
+  });
+  if (open) {
+    const rightPos = q.order.indexOf(0);
+    const fb = document.createElement("div"); fb.className = "fb";
+    let verdict = "";
+    if (answered) verdict = a === 0
+      ? `<div class="verdict ok">Doğru. Cevap ${LETTERS[rightPos]}.</div>`
+      : `<div class="verdict bad">Yanlış. Doğru cevap ${LETTERS[rightPos]}.</div>`;
+    fb.innerHTML = `${verdict}
+      <blockquote class="quote"><span class="where">Föy sayfa ${q.p}, bölüm ${q.s}:</span><mark>${esc(q.quote)}</mark></blockquote>
+      <div class="exp">${q.exp}</div>`;
+    el.appendChild(fb);
+  }
+  return el;
+}
+
+function stats(){
+  const total = Q.length;
+  const done = Object.keys(answers).length;
+  const ok = Object.values(answers).filter(v => v === 0).length;
+  const bad = done - ok;
+  document.getElementById("s-total").textContent = total;
+  document.getElementById("s-done").textContent = done;
+  document.getElementById("s-ok").textContent = ok;
+  document.getElementById("s-bad").textContent = bad;
+  document.getElementById("s-pct").textContent = "%" + (done ? Math.round(ok / done * 100) : 0);
+  document.getElementById("p-ok").style.width = (ok / total * 100) + "%";
+  document.getElementById("p-bad").style.width = (bad / total * 100) + "%";
+}
+
+document.querySelectorAll("[data-sec]").forEach(b => b.addEventListener("click", () => {
+  fSec = b.dataset.sec;
+  document.querySelectorAll("[data-sec]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+}));
+document.querySelectorAll("[data-only]").forEach(b => b.addEventListener("click", () => {
+  fOnly = fOnly === b.dataset.only ? null : b.dataset.only;
+  document.querySelectorAll("[data-only]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.only === fOnly)));
+  render();
+}));
+const reveal = document.getElementById("b-reveal");
+reveal.addEventListener("click", () => {
+  revealAll = !revealAll;
+  reveal.textContent = revealAll ? "Cevapları gizle" : "Tüm cevapları göster";
+  render();
+});
+const reset = document.getElementById("b-reset");
+let armed = false;
+reset.addEventListener("click", () => {
+  if (!armed) { armed = true; reset.textContent = "Emin misin? Tekrar bas"; setTimeout(() => { armed = false; reset.textContent = "Sıfırla"; }, 3000); return; }
+  armed = false; reset.textContent = "Sıfırla";
+  answers = {}; save(); revealAll = false; reveal.textContent = "Tüm cevapları göster"; render();
+});
+
+render();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Üç Fazlı Transformatör Testi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: tek sütun soru kartları; üstte yapışkan ilerleme + filtre çubuğu. Alıntılar fosforlu kalem gibi işaretlenir. */
+:root {
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --ink: #142033;
+  --muted: #5b6779;
+  --line: #d6dde8;
+  --accent: #1d4fc4;
+  --accent-soft: #e3eafb;
+  --mark: #fff0a8;
+  --mark-ink: #3b3000;
+  --ok: #157a46;
+  --ok-soft: #e1f4e9;
+  --bad: #b42318;
+  --bad-soft: #fde7e5;
+  --s1: #1f66d1;
+  --s2: #c2410c;
+  --s3: #0f766e;
+  --s4: #7a3ee0;
+  --s5: #b4235a;
+  --s6: #8a6d00;
+  --genel: #5b6779;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1520; --surface: #172030; --ink: #e6ecf5; --muted: #9aa7ba; --line: #2a3546;
+    --accent: #7ea2ff; --accent-soft: #1d2a47; --mark: #4a3f10; --mark-ink: #fff3c4;
+    --ok: #5fd394; --ok-soft: #143325; --bad: #ff8a80; --bad-soft: #3a1a1a;
+    --s1: #6aa4ff; --s2: #ff9a62; --s3: #4fd1c2; --s4: #b896ff; --s5: #ff7fae; --s6: #e2c14a; --genel: #9aa7ba;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1520; --surface: #172030; --ink: #e6ecf5; --muted: #9aa7ba; --line: #2a3546;
+  --accent: #7ea2ff; --accent-soft: #1d2a47; --mark: #4a3f10; --mark-ink: #fff3c4;
+  --ok: #5fd394; --ok-soft: #143325; --bad: #ff8a80; --bad-soft: #3a1a1a;
+  --s1: #6aa4ff; --s2: #ff9a62; --s3: #4fd1c2; --s4: #b896ff; --s5: #ff7fae; --s6: #e2c14a; --genel: #9aa7ba;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--surface);
+}
+.wrap {
+  max-width: 820px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+header.intro { padding-block: 32px 20px; }
+.eyebrow {
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted);
+}
+h1 {
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(28px, 6vw, 40px);
+  line-height: 1.1; margin: 6px 0 12px; text-wrap: balance; letter-spacing: -0.01em;
+}
+.intro p { margin: 0 0 10px; max-width: 65ch; color: var(--muted); }
+.intro p strong { color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font-size: 14px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend mark { background: var(--mark); color: var(--mark-ink); padding: 0 4px; border-radius: 2px; }
+
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.bar .wrap { padding-block: 10px; display: grid; gap: 10px; }
+.score { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 14px; }
+.score b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; }
+.score .ok b { color: var(--ok); }
+.score .bad b { color: var(--bad); }
+.progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; display: flex; }
+.progress i { display: block; height: 100%; }
+.progress .p-ok { background: var(--ok); }
+.progress .p-bad { background: var(--bad); }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip {
+  font: 500 13px/1 var(--font-body); padding: 7px 11px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.chip:focus-visible, .opt:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+.btn {
+  font: 600 13px/1 var(--font-body); padding: 7px 11px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--line); background: transparent; color: var(--muted);
+}
+.btn:hover { color: var(--ink); border-color: var(--muted); }
+
+main { padding-block: 20px 60px; }
+.section-head {
+  display: flex; align-items: baseline; gap: 10px; margin: 28px 0 12px;
+  font-family: var(--font-display); font-weight: 800; font-size: 22px;
+}
+.section-head small { font: 400 13px var(--font-mono); color: var(--muted); }
+.list { display: grid; gap: 14px; }
+
+.q {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 18px 18px 16px; min-width: 0;
+  border-left: 4px solid var(--sec);
+}
+.q-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
+.num { font: 600 13px var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.tag {
+  font: 600 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
+  color: var(--sec); border: 1px solid currentColor; padding: 4px 6px; border-radius: 4px;
+}
+.src {
+  margin-left: auto; font: 500 12px/1 var(--font-mono); color: var(--accent);
+  background: var(--accent-soft); padding: 5px 8px; border-radius: 4px; white-space: nowrap;
+}
+.q h3 { font: 600 17px/1.45 var(--font-body); margin: 0 0 12px; text-wrap: pretty; }
+.opts { display: grid; gap: 8px; }
+.opt {
+  display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; text-align: left;
+  width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
+  background: transparent; color: var(--ink); font: 400 15px/1.45 var(--font-body); cursor: pointer;
+}
+.opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.opt:disabled { cursor: default; }
+.opt .l {
+  font: 600 13px/22px var(--font-mono); text-align: center; border-radius: 50%;
+  width: 24px; height: 24px; border: 1px solid var(--line); color: var(--muted);
+}
+.opt.is-right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.is-right .l { background: var(--ok); color: var(--surface); border-color: var(--ok); }
+.opt.is-wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.is-wrong .l { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.opt.dim { opacity: .55; }
+
+.fb { margin-top: 14px; display: grid; gap: 10px; }
+.verdict { font: 600 14px var(--font-body); }
+.verdict.ok { color: var(--ok); }
+.verdict.bad { color: var(--bad); }
+.quote {
+  margin: 0; padding: 10px 12px; border-radius: 6px; background: var(--bg);
+  border: 1px dashed var(--line); font-size: 15px;
+}
+.quote .where { display: block; font: 600 12px var(--font-mono); color: var(--accent); margin-bottom: 4px; }
+.quote mark { background: var(--mark); color: var(--mark-ink); padding: 1px 3px; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.exp { margin: 0; font-size: 15px; color: var(--ink); }
+.exp b { font-weight: 600; }
+.exp code, .q h3 code, .opt code { font-family: var(--font-mono); font-size: .92em; }
+.exp p { margin: 0 0 6px; }
+.exp ol, .exp ul { margin: 4px 0 6px; padding-left: 22px; display: grid; gap: 3px; }
+.exp .f { font-family: var(--font-mono); font-size: .9em; background: var(--bg); padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+.exp .res { font-weight: 600; color: var(--ok); }
+.q h3 .f, .opt .f { font-family: var(--font-mono); font-size: .92em; }
+.empty { text-align: center; color: var(--muted); padding: 40px 0; }
+@media (max-width: 520px) {
+  .src { margin-left: 0; }
+  .q { padding: 14px 14px 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fb { animation: fade .18s ease-out; }
+  @keyframes fade { from { opacity: .3; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
+}
+</style>
+
+<header class="wrap intro">
+  <a href="index.html" style="font:500 13px/1 var(--font-mono);color:var(--accent);text-decoration:none">← Elektrik Makineleri Lab.</a>
+  <div class="eyebrow" style="margin-top:14px">Elektrik Makineleri Lab. · Deney föyü bölüm 2</div>
+  <h1>Üç Fazlı Transformatör Deneyleri</h1>
+  <p>Yıldız, üçgen ve zig-zag bağlantılar, bağlama grupları (Yy0, Dd0, Dy11) ve üç fazlı boşta / kısa devre ölçümlerinden faz başına parametre hesabı.</p>
+  <p>Sayısal sorular adım adım çözülür: hangi ölçüm alındı, hangi formüle girdi, sonuç ne çıktı. Yanlış şıklar çoğunlukla sık yapılan hatalardan gelir; açıklama hangi hatanın hangi sonucu verdiğini gösterir.</p>
+  <div class="legend">
+    <span><b style="font-family:var(--font-mono);color:var(--accent)">Föy s.X · bölüm</b> = sorunun dayandığı yer</span>
+    <span><mark>sarı vurgu</mark> = föydeki ifade ya da formül</span>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="score">
+      <span>Cevaplanan <b id="s-done">0</b>/<b id="s-total">0</b></span>
+      <span class="ok">Doğru <b id="s-ok">0</b></span>
+      <span class="bad">Yanlış <b id="s-bad">0</b></span>
+      <span>Başarı <b id="s-pct">%0</b></span>
+    </div>
+    <div class="progress" aria-hidden="true"><i class="p-ok" id="p-ok"></i><i class="p-bad" id="p-bad"></i></div>
+    <div class="filters" role="toolbar" aria-label="Filtreler">
+      <button class="chip" id="f-all" data-sec="all" aria-pressed="true">Tümü</button>
+      <button class="chip" data-sec="GENEL" aria-pressed="false">Genel</button>
+      <button class="chip" data-sec="BAG" aria-pressed="false">Bağlantılar</button>
+      <button class="chip" data-sec="GRUP" aria-pressed="false">Bağlama grupları</button>
+      <button class="chip" data-sec="DENEY" aria-pressed="false">Hesaplar</button>
+      <button class="chip" data-sec="SORU" aria-pressed="false">Rapor soruları</button>
+      <span class="sep"></span>
+      <button class="chip" id="f-wrong" data-only="wrong" aria-pressed="false">Yanlışlarım</button>
+      <button class="chip" id="f-blank" data-only="blank" aria-pressed="false">Boşlar</button>
+      <span class="sep"></span>
+      <button class="btn" id="b-reveal">Tüm cevapları göster</button>
+      <button class="btn" id="b-reset">Sıfırla</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="main"></main>
+
+<script>
+// o[0] her zaman doğru cevaptır; şıklar soru id'sine göre sabit karıştırılır.
+// o[0] her zaman doğru cevaptır. Sayısal sorularda ölçü aletleri HAT değerlerini, wattmetreler TOPLAM üç faz gücünü okuyor kabul edilir.
+const Q = [
+// ───────────── GENEL ─────────────
+{sec:"GENEL",p:17,s:"2.1",q:"Üç fazlı transformatör deneyinin asıl amacı nedir?",
+ o:["Üç fazlı trafo sargılarının bağlama gruplarını incelemek","Demir açısını ölçmek","DA makinesinin mıknatıslanma eğrisini çıkarmak","Senkron reaktansı bulmak","Kayma–moment eğrisini çıkarmak"],
+ quote:"Bu deneyde amaç üç fazlı transformatör sargılarının bağlama gruplarını incelemektir.",
+ exp:"Boşta, kısa devre ve yüklü çalışma teorisi Deney 1 ile aynı; üç fazlıda yeni olan <b>bağlantı şekilleri</b> ve hat/faz dönüşümü."},
+{sec:"GENEL",p:17,s:"2.1",q:"Üç fazlı trafo deneyleri hangi set üzerinde yapılır?",
+ o:["NE9044","FH2 MkIV","TQ","FH100","EM2"],
+ quote:"Burada ayrıntılı olarak üç-fazlı sargıların bağlantı metotları üzerinde durulup NE9044 seti için geçerli olan (iç bağlantılar) trafo deneyleri gerçeklenecektir.",
+ exp:"FH2 MkIV DA makineleri ve asenkron dış karakteristik için, TQ asenkron eşdeğer devre için kullanılıyor."},
+{sec:"GENEL",p:17,s:"2.1",q:"Üç fazlı trafolar nasıl oluşturulur?",
+ o:["Üç tane bir fazlı trafo ile ya da ortak magnetik yapı üzerine üç fazlı sargılar konarak","Yalnızca tek bir bir fazlı trafonun sekonderi üçe bölünerek","Bir DA makinesinin endüvisine sargı eklenerek","Oto-trafonun üç kademesi kullanılarak","Yalnızca zig-zag sargıyla"],
+ quote:"Üç fazlı trafolar genellikle üç tane bir fazlı trafo veya ortak magnetik yapı üzerine üç fazlı sargılar konarak oluşturulurlar.",
+ exp:"Üç bir fazlı trafodan kurulan gruba <b>trafo bankası</b> denir. Ortak çekirdekli yapı daha az demir kullanır."},
+
+// ───────────── BAĞLANTILAR ─────────────
+{sec:"BAG",p:17,s:"2.1",q:"Hangi sargı bağlantısı yüksek gerilim tarafında uygulanmaz?",
+ o:["Zig-zag (Z)","Yıldız (Y)","Üçgen (Δ)","Hepsi YG tarafında kullanılabilir","Açık üçgen"],
+ quote:"olup, Z tipi sargı bağlantısı yüksek gerilim tarafında uygulanmaz.",
+ exp:"Oluşturulabilecek bağlantılar: Y-Y, Δ-Δ, Δ-Y, Y-Δ ve Y-Z. Z her zaman sekonder (AG) tarafındadır."},
+{sec:"BAG",p:18,s:"2.1 Şekil 2.1",q:"Yıldız bağlı sargıda hat gerilimi 380 V'tur. Faz gerilimi ve hat–faz akım ilişkisi nedir?",
+ o:["Ufaz = 380/√3 ≈ 219,4 V; Ihat = Ifaz","Ufaz = 380 V; Ihat = √3·Ifaz","Ufaz = 380·√3 ≈ 658 V; Ihat = Ifaz","Ufaz = 380/3 ≈ 126,7 V; Ihat = 3·Ifaz","Ufaz = 219,4 V; Ihat = √3·Ifaz"],
+ quote:"IR = IS = IT = I ; UR = US = UT   URS = √3 · UR = U ; S = 3 · UR · IR",
+ exp:"Yıldızda <b>akım aynı, gerilim √3</b>: <span class=\"f\">Uhat = √3·Ufaz</span> → <span class=\"f\">Ufaz = 380/1,732</span> = <span class=\"res\">219,4 V</span>. Hat akımı doğrudan faz sargısından geçer."},
+{sec:"BAG",p:18,s:"2.1 Şekil 2.2",q:"Üçgen bağlı sargıda hat akımı 6,93 A ölçüldü. Faz akımı ve faz gerilimi ilişkisi nedir?",
+ o:["Ifaz = 6,93/√3 = 4 A; Ufaz = Uhat","Ifaz = 6,93 A; Ufaz = Uhat/√3","Ifaz = 6,93·√3 = 12 A; Ufaz = Uhat","Ifaz = 6,93/3 = 2,31 A; Ufaz = Uhat","Ifaz = 4 A; Ufaz = Uhat/√3"],
+ quote:"URS = UST = UTR = U ; ITR = IRS = IST   IR = IS = IT = √3 · IRS = I",
+ exp:"Üçgende <b>gerilim aynı, akım √3</b>: <span class=\"f\">Ihat = √3·Ifaz</span> → <span class=\"f\">Ifaz = 6,93/1,732</span> = <span class=\"res\">4 A</span>. Her faz sargısı iki hat arasına bağlı olduğu için hat gerilimini görür."},
+{sec:"BAG",p:18,s:"2.1",q:"Hat gerilimi 380 V, hat akımı 3 A olan dengeli üç fazlı devrenin görünür gücü kaçtır? (Bağlantı Y ya da Δ olabilir.)",
+ o:["≈ 1975 VA","3420 VA","1140 VA","658 VA","≈ 3948 VA"],
+ quote:"S = √3 · URS · IR = √3 · U · I",
+ exp:"<span class=\"f\">S = √3·380·3 = 1,732·1140</span> ≈ <span class=\"res\">1975 VA</span>. Formül <b>hat</b> değerleriyle her iki bağlantıda da aynıdır. 3420 VA, √3 yerine 3 kullanmaktan çıkar. 3·U·I formülü yalnızca <b>faz</b> değerleriyle doğrudur."},
+{sec:"BAG",p:19,s:"2.1",q:"Y-Y bağlantı neden az kullanılır?",
+ o:["Mıknatıslama akımı ve indüklenen gerilimlerdeki harmonikler yüzünden","Yıldız noktası topraklanamadığı için","Gerilimi yükseltemediği için","Açık üçgen çalışmaya izin verdiği için","Zig-zag ile birlikte kullanılamadığı için"],
+ quote:"Y-Y Bağlantısı mıknatıslama akımı ve indüklenen gerilimler harmonikleri yüzünden az kullanılır.",
+ exp:"Üçüncü harmonik mıknatıslama akımı için yol (üçgen ya da nötr) yoksa faz gerilimleri bozulur. Tersiyer üçgen sargı bu yüzden eklenir."},
+{sec:"BAG",p:19,s:"2.1",q:"Δ-Δ bağlı trafo bankasında bir faz bakıma alınırsa (açık üçgen / V bağlantı) kalan kısım toplam gücün yüzde kaçını verebilir ve bu sayı nereden gelir?",
+ o:["%58; 1/√3 ≈ 0,577","%66,7; 2/3","%50; 1/2","%86,6; √3/2","%33; 1/3"],
+ quote:"Bir taraf bakıma alındığında, geriye kalan kısım toplam gücün %58'ini verebilir. Bu sistem açık DELTA veya V-bağlantısı olarak anılır.",
+ exp:"Açık üçgende hat akımı, kalan iki trafonun faz akımına eşittir. Akım artık √3 katına çıkamaz: <span class=\"f\">S_V = √3·U·Ifaz</span>. Tam üçgende <span class=\"f\">S = 3·U·Ifaz</span>. Oran: <span class=\"f\">√3/3 = 1/√3</span> = <span class=\"res\">0,577</span>. 2/3 cevabı sezgisel ama yanlış."},
+{sec:"BAG",p:19,s:"2.1",q:"Jeneratör çıkışında gerilimi yükseltmek için hangi bağlantı kullanılır?",
+ o:["Δ-Y","Y-Δ","Y-Y","Δ-Δ","Y-Z"],
+ quote:"∆-Y Bağlantısı gerilimi yükseltmek için kullanılır (jeneratör çıkışında).",
+ exp:"Sekonder yıldız olunca hat gerilimi faz geriliminin √3 katı olur. Bu yükseltmeye ek katkı yapar, YG tarafında da nötr çıkar."},
+{sec:"BAG",p:19,s:"2.1",q:"Y-Δ bağlantının kullanım amacı ve YG tarafıyla ilgili özelliği nedir?",
+ o:["Yüksek gerilimi alçak gerilime dönüştürür; YG sargılarının ortak noktası genelde topraklanır","Gerilimi yükseltir; AG sargısının nötrü topraklanır","Yedekli çalışma sağlar; toprak kullanılmaz","Harmonikleri artırır; YG tarafı zig-zag olur","Yalnızca ölçü trafosunda kullanılır"],
+ quote:"Y-∆ Bağlantısı yüksek gerilimi alçak gerilime dönüştürmek için kullanılır. Yüksek gerilim sargılarının ortak noktası genelde topraklanır.",
+ exp:"Ezber: <b>Δ-Y yükseltir</b> (santral çıkışı), <b>Y-Δ alçaltır</b> (iletim sonu), <b>Δ-Δ yedekler</b> (açık üçgen), <b>Y-Y az kullanılır</b> (harmonik)."},
+
+// ───────────── BAĞLAMA GRUPLARI ─────────────
+{sec:"GRUP",p:20,s:"2.2.3",q:"Dy11 bağlama grubunda sekonder ile primer arasındaki faz farkı nedir?",
+ o:["11·30° = 330°, yani sekonder primerden 30° ileridedir","11°","110°","30° geri","0°"],
+ quote:"2.2.3. Üçgen-Yıldız bağlantısı (Dy11)",
+ exp:"Bağlama grubundaki sayı saat kadranıdır: her saat <b>30°</b>. YG fazörü saat 12'de, AG fazörü saat 11'de: <span class=\"f\">11·30° = 330°</span> geri = <span class=\"res\">30° ileri</span>. Büyük harf (D) YG, küçük harf (y) AG bağlantısını gösterir."},
+{sec:"GRUP",p:19,s:"2.2.1–2.2.2",q:"Yy0 ve Dd0 gruplarında sondaki 0 neyi gösterir?",
+ o:["Primer ve sekonder gerilimleri arasında faz farkı olmadığını (0·30° = 0°)","Nötrün topraklanmadığını","Sekonderin boşta olduğunu","Dönüştürme oranının 1 olduğunu","Harmonik olmadığını"],
+ quote:"2.2.1. Yıldız-Yıldız bağlantısı (Yy0)  2.2.2. Üçgen-Üçgen bağlantısı (Dd0)",
+ exp:"Aynı tip bağlantıda (Y-Y ya da Δ-Δ) uçlar aynı sırayla bağlanırsa faz kayması oluşmaz. Karma bağlantıda (D-y) 30°'nin katları çıkar."},
+{sec:"GRUP",p:19,s:"2.2",q:"Bağlama grubu gösteriminde büyük ve küçük harf neyi anlatır?",
+ o:["Büyük harf YG sargısının, küçük harf AG sargısının bağlantısını","Büyük harf primerin akımını, küçük harf gerilimini","Büyük harf yıldızı, küçük harf üçgeni","Büyük harf topraklı, küçük harf topraksız sargıyı","Anlam farkı yoktur"],
+ quote:"2.2. Bağlama Grupları — Yy0, Dd0, Dy11",
+ exp:"Dy11: YG <b>D</b> (üçgen), AG <b>y</b> (yıldız), faz farkı 11. Yanına n eklenirse (Dyn11) AG yıldız noktası dışarı çıkarılmış demektir."},
+
+// ───────────── ÜÇ FAZLI DENEY (sayısal) ─────────────
+{sec:"DENEY",p:21,s:"2.3",q:"Üç fazlı trafo deneylerinde ölçü aletleri nereye konur?",
+ o:["Seçilen bağlantıda hem primere hem sekondere V, A ve W konur","Yalnızca primere wattmetre konur","Yalnızca sekondere ampermetre konur","Ölçü aleti kullanılmaz, set üzerindeki göstergeler okunur","Yalnızca nötr hattına ampermetre konur"],
+ quote:"seçilen bağlantıya hem primere hem de sekondere V, A ve W konarak üç fazlı boşta, kısa devre ve yüklü çalışma deneyleri yapılır.",
+ exp:"Bu yüzden tablolarda hem V<sub>1</sub>/I<sub>1</sub>/P<sub>1</sub> hem V<sub>2</sub>/I<sub>2</sub>/P<sub>2</sub> var. Ölçü aletleri <b>hat</b> değerlerini okur, hesap <b>faz</b> değerleriyle yapılır."},
+{sec:"DENEY",p:21,s:"2.3",q:"Y bağlı primerde boşta: V<sub>hat</sub> = 380 V, I<sub>hat</sub> = 0,6 A, P<sub>toplam</sub> = 90 W. cos φ<sub>0</sub> kaçtır?",
+ o:["≈ 0,228","≈ 0,395","≈ 0,132","≈ 0,684","≈ 0,973"],
+ quote:"Tablo 2.1 Trafonun boşta çalışma deneyi için oluşturulacak gözlem tablosu: V1 · P10 · I10 · V2 · Cos φ0",
+ exp:"<ol><li><span class=\"f\">S = √3·Uhat·Ihat = 1,732·380·0,6 = 394,9 VA</span></li><li><span class=\"f\">cos φ0 = 90/394,9</span> ≈ <span class=\"res\">0,228</span></li></ol><p>0,395: √3'ü unutmuşsun (bir fazlı formül). 0,132: √3 yerine 3 koymuşsun. Faz değerleriyle de aynı sonuç: <span class=\"f\">30/(219,4·0,6) = 0,228</span>.</p>"},
+{sec:"DENEY",p:13,s:"1.5 (6) · 2.3",q:"Aynı ölçümle (Y, V<sub>hat</sub> = 380 V, P<sub>toplam</sub> = 90 W) faz başına demir direnci R<sub>c</sub> kaçtır?",
+ o:["≈ 1604 Ω","≈ 4813 Ω","≈ 535 Ω","≈ 365,7 Ω","≈ 633 Ω"],
+ quote:"Rc1 = E1² / PFe1 ≅ V1² / P10   (6)",
+ exp:"<ol><li>Hattı faza çevir: <span class=\"f\">Ufaz = 380/√3 = 219,4 V</span></li><li>Gücü faza böl: <span class=\"f\">Pfaz = 90/3 = 30 W</span></li><li><span class=\"f\">Rc = Ufaz²/Pfaz = 48 133/30</span> ≈ <span class=\"res\">1604 Ω</span></li></ol><p>Not: Y'de <span class=\"f\">Uhat²/Ptoplam = 380²/90</span> da 1604 verir, çünkü √3'ün karesi 3'ü götürür. Ama karışık kullanırsan yanlış çıkar: <span class=\"f\">380²/30 = 4813</span> (hat gerilim + faz gücü), <span class=\"f\">219,4²/90 = 535</span> (faz gerilim + toplam güç).</p>"},
+{sec:"DENEY",p:14,s:"1.5 (10) · 2.3",q:"Y bağlı primerde kısa devre: V<sub>hat,k</sub> = 30 V, I<sub>hat</sub> = 4 A. Faz başına Z<sub>eq</sub> kaçtır?",
+ o:["≈ 4,33 Ω","7,5 Ω","≈ 2,5 Ω","≈ 13 Ω","≈ 12,99 Ω"],
+ quote:"Zeq1 = V1K / I1K   (10)",
+ exp:"<ol><li><span class=\"f\">Ufaz = 30/√3 = 17,32 V</span>, Y'de <span class=\"f\">Ifaz = Ihat = 4 A</span></li><li><span class=\"f\">Zeq = 17,32/4</span> ≈ <span class=\"res\">4,33 Ω</span></li></ol><p>7,5 Ω: hat gerilimini doğrudan faz akımına bölmüşsün. Empedans her zaman <b>faz gerilimi / faz akımı</b>dır.</p>"},
+{sec:"DENEY",p:14,s:"1.5 (9) · 2.3",q:"Aynı kısa devre deneyinde P<sub>toplam</sub> = 120 W okunduysa faz başına R<sub>eq</sub> kaçtır?",
+ o:["2,5 Ω","7,5 Ω","30 Ω","0,83 Ω","10 Ω"],
+ quote:"Req1 = Pcu1 / I1K²   (9)",
+ exp:"<ol><li><span class=\"f\">Pfaz = 120/3 = 40 W</span></li><li><span class=\"f\">Req = Pfaz/Ifaz² = 40/16</span> = <span class=\"res\">2,5 Ω</span></li></ol><p>7,5 Ω: toplam gücü bir fazın akımına bölmüşsün. Üç fazın kaybı tek bir dirence yüklenmez.</p>"},
+{sec:"DENEY",p:14,s:"1.5 (12) · 2.3",q:"Faz başına Z<sub>eq</sub> = 4,33 Ω ve R<sub>eq</sub> = 2,5 Ω ise X<sub>eq</sub> ve cos φ<sub>k</sub> kaçtır?",
+ o:["Xeq ≈ 3,54 Ω, cos φk ≈ 0,58","Xeq = 1,83 Ω, cos φk ≈ 0,58","Xeq ≈ 5 Ω, cos φk ≈ 0,87","Xeq ≈ 3,54 Ω, cos φk ≈ 0,82","Xeq = 6,83 Ω, cos φk = 1"],
+ quote:"Xeq1 = √(Zeq1² − Req1²)   (12)",
+ exp:"<ol><li><span class=\"f\">Xeq = √(4,33² − 2,5²) = √(18,75 − 6,25) = √12,5</span> ≈ <span class=\"res\">3,54 Ω</span></li><li><span class=\"f\">cos φk = Req/Zeq = 2,5/4,33 ≈ 0,58</span>. Güçten kontrol: <span class=\"f\">120/(√3·30·4) = 0,577</span></li></ol>"},
+{sec:"DENEY",p:18,s:"Şekil 2.2 · 2.3",q:"Primer ÜÇGEN bağlı olsaydı: kısa devrede V<sub>hat</sub> = 30 V, I<sub>hat</sub> = 4 A, P<sub>toplam</sub> = 120 W. Faz başına R<sub>eq</sub> kaçtır?",
+ o:["7,5 Ω","2,5 Ω","0,83 Ω","4,33 Ω","22,5 Ω"],
+ quote:"URS = UST = UTR = U ; IR = IS = IT = √3 · IRS = I",
+ exp:"<ol><li>Üçgende akım çevrilir: <span class=\"f\">Ifaz = 4/√3 = 2,31 A</span></li><li><span class=\"f\">Pfaz = 40 W</span></li><li><span class=\"f\">Req = 40/2,31² = 40/5,333</span> = <span class=\"res\">7,5 Ω</span></li></ol><p>Aynı ölçümler Y'de 2,5 Ω verir. Üçgendeki faz empedansı yıldız eşdeğerinin 3 katıdır (<span class=\"f\">ZΔ = 3·ZY</span>). Bu yüzden önce bağlantıyı bil, sonra çevir.</p>"},
+{sec:"DENEY",p:22,s:"2.4.1",q:"Üç fazlı trafo raporunda fazör diyagramı hangi tarafa indirgenerek çizilir?",
+ o:["Sekondere indirgenmiş tam fazör diyagramı","Primere indirgenmiş tam fazör diyagramı","İndirgeme yapılmadan","Yalnızca boşta fazör diyagramı","Gerilim üçgeni olarak"],
+ quote:"1- Transformatörün sekondere indirgenmiş tam fazör diyagramını çiziniz.",
+ exp:"Bir fazlı trafoda (1.7.1) <b>primere</b> indirgenmiş diyagram isteniyordu. Burada <b>sekondere</b> indirgenir; ikisini karıştırma."},
+
+// ───────────── RAPOR SORULARI ─────────────
+{sec:"SORU",p:22,s:"2.4.2 S1",q:"380 V / 60 Hz için hesaplanmış trafo 380 V / 50 Hz şebekeye bağlanırsa ne olur?",
+ o:["Akı ve indüksiyon %20 artar; mıknatıslanma akımı (doyum nedeniyle) ve demir kayıpları artar; indüklenen gerilim şebeke gerilimiyle aynı kalır","Akı %20 azalır, mıknatıslanma akımı düşer","Hiçbir şey değişmez","İndüklenen gerilim %20 düşer, akı sabit kalır","Trafo çıkış frekansını 60 Hz'de tutar"],
+ quote:"380 V ve 60 Hz için hesap edilmiş bir transformatör 380 V ve 50 Hz'lik bir şebekeye bağlanırsa, transformatör mıknatıslanma akımı, indüksiyonu, indüklenen gerilimleri ve kayıplarında ne gibi değişiklikler olur?",
+ exp:"<ol><li>(1)'den: <span class=\"f\">Φm = E/(4,44·f·N)</span>. E ≈ V sabit kalır.</li><li><span class=\"f\">Φ50/Φ60 = 60/50 = 1,2</span>: akı ve B %20 artar.</li><li>Çekirdek doyuma yaklaşır. B–H eğrisi büküldüğü için I<sub>m</sub> %20'den çok daha fazla artar.</li><li>Histerezis kaybı ≈ f·B<sup>n</sup> ile değişir, B'deki artış baskındır: demir kaybı ve ısınma artar.</li></ol>"},
+{sec:"SORU",p:22,s:"2.4.2 S2",q:"Trafo verimi yüksek olmazsa öncelikle hangi problem ortaya çıkar?",
+ o:["Kayıplar ısıya dönüşür: aşırı ısınma, yalıtım ömrünün kısalması ve enerji kaybı","Çıkış frekansı değişir","Bağlama grubu değişir","Dönüştürme oranı tersine döner","Sekonder gerilimi DA'ya dönüşür"],
+ quote:"Bulduğunuz teorik ve deneysel verim sonuçlarını karşılaştırınız. Trafoların verimlerinin yüksek olmaması durumunda ne gibi problemlerle karşı karşıya kalınır?",
+ exp:"Büyük güçlerde %1'lik verim farkı bile kW'lar mertebesinde sürekli ısı ve maliyet demektir. Soğutma sistemi büyür, yalıtım ömrü sıcaklıkla hızla kısalır."}
+];
+
+const SEC_COLOR = {GENEL:"var(--s6)",BAG:"var(--s1)",GRUP:"var(--s2)",DENEY:"var(--s3)",SORU:"var(--s4)"};
+const SEC_NAME = {GENEL:"Genel bilgi · 2.1",BAG:"Sargı bağlantıları · 2.1",GRUP:"Bağlama grupları · 2.2",DENEY:"Üç fazlı deney hesapları · 2.3",SORU:"Rapor soruları · 2.4"};
+const LETTERS = "ABCDE";
+const KEY = "elmak-d2-v1";
+
+// Sabit karıştırma: her soru her açılışta aynı şık sırasıyla gelir.
+function seeded(n){ let x = (n + 1) * 2654435761 % 4294967296; return () => { x = (x * 1664525 + 1013904223) % 4294967296; return x / 4294967296; }; }
+Q.forEach((q, i) => {
+  q.id = i;
+  const r = seeded(i * 7 + 3);
+  const idx = q.o.map((_, k) => k);
+  for (let k = idx.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [idx[k], idx[j]] = [idx[j], idx[k]]; }
+  q.order = idx; // order[görünen konum] = orijinal indeks
+});
+
+let answers = {};
+try { answers = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { answers = {}; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch (e) {} }
+
+let fSec = "all", fOnly = null, revealAll = false;
+const main = document.getElementById("main");
+
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function render(){
+  main.innerHTML = "";
+  let lastSec = null, list = null, shown = 0;
+  Q.forEach(q => {
+    if (fSec !== "all" && q.sec !== fSec) return;
+    const a = answers[q.id];
+    if (fOnly === "wrong" && !(a !== undefined && a !== 0)) return;
+    if (fOnly === "blank" && a !== undefined) return;
+    if (q.sec !== lastSec) {
+      lastSec = q.sec;
+      const h = document.createElement("h2");
+      h.className = "section-head";
+      h.style.color = SEC_COLOR[q.sec];
+      const cnt = Q.filter(x => x.sec === q.sec).length;
+      h.innerHTML = `<span>${SEC_NAME[q.sec]}</span><small>${cnt} soru</small>`;
+      main.appendChild(h);
+      list = document.createElement("div"); list.className = "list"; main.appendChild(list);
+    }
+    list.appendChild(card(q)); shown++;
+  });
+  if (!shown) main.innerHTML = `<p class="empty">Bu filtrede gösterilecek soru yok.</p>`;
+  stats();
+}
+
+function card(q){
+  const el = document.createElement("article");
+  el.className = "q"; el.style.setProperty("--sec", SEC_COLOR[q.sec]); el.id = "q" + q.id;
+  const a = answers[q.id];
+  const answered = a !== undefined;
+  const open = answered || revealAll;
+  el.innerHTML = `
+    <div class="q-top">
+      <span class="num">Soru ${q.id + 1}</span>
+      <span class="tag">${q.sec}</span>
+      <span class="src">Föy s.${q.p} · ${q.s}</span>
+    </div>
+    <h3>${q.q}</h3>
+    <div class="opts"></div>`;
+  const opts = el.querySelector(".opts");
+  q.order.forEach((orig, pos) => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.type = "button"; b.id = `q${q.id}o${pos}`;
+    b.innerHTML = `<span class="l">${LETTERS[pos]}</span><span></span>`;
+    b.lastChild.textContent = q.o[orig];
+    if (open) {
+      b.disabled = true;
+      if (orig === 0) b.classList.add("is-right");
+      else if (answered && orig === a) b.classList.add("is-wrong");
+      else b.classList.add("dim");
+    } else {
+      b.addEventListener("click", () => { answers[q.id] = orig; save(); el.replaceWith(card(q)); stats(); });
+    }
+    opts.appendChild(b);
+  });
+  if (open) {
+    const rightPos = q.order.indexOf(0);
+    const fb = document.createElement("div"); fb.className = "fb";
+    let verdict = "";
+    if (answered) verdict = a === 0
+      ? `<div class="verdict ok">Doğru. Cevap ${LETTERS[rightPos]}.</div>`
+      : `<div class="verdict bad">Yanlış. Doğru cevap ${LETTERS[rightPos]}.</div>`;
+    fb.innerHTML = `${verdict}
+      <blockquote class="quote"><span class="where">Föy sayfa ${q.p}, bölüm ${q.s}:</span><mark>${esc(q.quote)}</mark></blockquote>
+      <div class="exp">${q.exp}</div>`;
+    el.appendChild(fb);
+  }
+  return el;
+}
+
+function stats(){
+  const total = Q.length;
+  const done = Object.keys(answers).length;
+  const ok = Object.values(answers).filter(v => v === 0).length;
+  const bad = done - ok;
+  document.getElementById("s-total").textContent = total;
+  document.getElementById("s-done").textContent = done;
+  document.getElementById("s-ok").textContent = ok;
+  document.getElementById("s-bad").textContent = bad;
+  document.getElementById("s-pct").textContent = "%" + (done ? Math.round(ok / done * 100) : 0);
+  document.getElementById("p-ok").style.width = (ok / total * 100) + "%";
+  document.getElementById("p-bad").style.width = (bad / total * 100) + "%";
+}
+
+document.querySelectorAll("[data-sec]").forEach(b => b.addEventListener("click", () => {
+  fSec = b.dataset.sec;
+  document.querySelectorAll("[data-sec]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+}));
+document.querySelectorAll("[data-only]").forEach(b => b.addEventListener("click", () => {
+  fOnly = fOnly === b.dataset.only ? null : b.dataset.only;
+  document.querySelectorAll("[data-only]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.only === fOnly)));
+  render();
+}));
+const reveal = document.getElementById("b-reveal");
+reveal.addEventListener("click", () => {
+  revealAll = !revealAll;
+  reveal.textContent = revealAll ? "Cevapları gizle" : "Tüm cevapları göster";
+  render();
+});
+const reset = document.getElementById("b-reset");
+let armed = false;
+reset.addEventListener("click", () => {
+  if (!armed) { armed = true; reset.textContent = "Emin misin? Tekrar bas"; setTimeout(() => { armed = false; reset.textContent = "Sıfırla"; }, 3000); return; }
+  armed = false; reset.textContent = "Sıfırla";
+  answers = {}; save(); revealAll = false; reveal.textContent = "Tüm cevapları göster"; render();
+});
+
+render();
+</script>
+
+</body>
+</html>

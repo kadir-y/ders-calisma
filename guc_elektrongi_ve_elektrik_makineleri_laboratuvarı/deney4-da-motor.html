@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>DA Motor Testi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: tek sütun soru kartları; üstte yapışkan ilerleme + filtre çubuğu. Alıntılar fosforlu kalem gibi işaretlenir. */
+:root {
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --ink: #142033;
+  --muted: #5b6779;
+  --line: #d6dde8;
+  --accent: #1d4fc4;
+  --accent-soft: #e3eafb;
+  --mark: #fff0a8;
+  --mark-ink: #3b3000;
+  --ok: #157a46;
+  --ok-soft: #e1f4e9;
+  --bad: #b42318;
+  --bad-soft: #fde7e5;
+  --s1: #1f66d1;
+  --s2: #c2410c;
+  --s3: #0f766e;
+  --s4: #7a3ee0;
+  --s5: #b4235a;
+  --s6: #8a6d00;
+  --genel: #5b6779;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1520; --surface: #172030; --ink: #e6ecf5; --muted: #9aa7ba; --line: #2a3546;
+    --accent: #7ea2ff; --accent-soft: #1d2a47; --mark: #4a3f10; --mark-ink: #fff3c4;
+    --ok: #5fd394; --ok-soft: #143325; --bad: #ff8a80; --bad-soft: #3a1a1a;
+    --s1: #6aa4ff; --s2: #ff9a62; --s3: #4fd1c2; --s4: #b896ff; --s5: #ff7fae; --s6: #e2c14a; --genel: #9aa7ba;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1520; --surface: #172030; --ink: #e6ecf5; --muted: #9aa7ba; --line: #2a3546;
+  --accent: #7ea2ff; --accent-soft: #1d2a47; --mark: #4a3f10; --mark-ink: #fff3c4;
+  --ok: #5fd394; --ok-soft: #143325; --bad: #ff8a80; --bad-soft: #3a1a1a;
+  --s1: #6aa4ff; --s2: #ff9a62; --s3: #4fd1c2; --s4: #b896ff; --s5: #ff7fae; --s6: #e2c14a; --genel: #9aa7ba;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--surface);
+}
+.wrap {
+  max-width: 820px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+header.intro { padding-block: 32px 20px; }
+.eyebrow {
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted);
+}
+h1 {
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(28px, 6vw, 40px);
+  line-height: 1.1; margin: 6px 0 12px; text-wrap: balance; letter-spacing: -0.01em;
+}
+.intro p { margin: 0 0 10px; max-width: 65ch; color: var(--muted); }
+.intro p strong { color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font-size: 14px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend mark { background: var(--mark); color: var(--mark-ink); padding: 0 4px; border-radius: 2px; }
+
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.bar .wrap { padding-block: 10px; display: grid; gap: 10px; }
+.score { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 14px; }
+.score b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; }
+.score .ok b { color: var(--ok); }
+.score .bad b { color: var(--bad); }
+.progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; display: flex; }
+.progress i { display: block; height: 100%; }
+.progress .p-ok { background: var(--ok); }
+.progress .p-bad { background: var(--bad); }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip {
+  font: 500 13px/1 var(--font-body); padding: 7px 11px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.chip:focus-visible, .opt:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+.btn {
+  font: 600 13px/1 var(--font-body); padding: 7px 11px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--line); background: transparent; color: var(--muted);
+}
+.btn:hover { color: var(--ink); border-color: var(--muted); }
+
+main { padding-block: 20px 60px; }
+.section-head {
+  display: flex; align-items: baseline; gap: 10px; margin: 28px 0 12px;
+  font-family: var(--font-display); font-weight: 800; font-size: 22px;
+}
+.section-head small { font: 400 13px var(--font-mono); color: var(--muted); }
+.list { display: grid; gap: 14px; }
+
+.q {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 18px 18px 16px; min-width: 0;
+  border-left: 4px solid var(--sec);
+}
+.q-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
+.num { font: 600 13px var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.tag {
+  font: 600 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
+  color: var(--sec); border: 1px solid currentColor; padding: 4px 6px; border-radius: 4px;
+}
+.src {
+  margin-left: auto; font: 500 12px/1 var(--font-mono); color: var(--accent);
+  background: var(--accent-soft); padding: 5px 8px; border-radius: 4px; white-space: nowrap;
+}
+.q h3 { font: 600 17px/1.45 var(--font-body); margin: 0 0 12px; text-wrap: pretty; }
+.opts { display: grid; gap: 8px; }
+.opt {
+  display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; text-align: left;
+  width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
+  background: transparent; color: var(--ink); font: 400 15px/1.45 var(--font-body); cursor: pointer;
+}
+.opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.opt:disabled { cursor: default; }
+.opt .l {
+  font: 600 13px/22px var(--font-mono); text-align: center; border-radius: 50%;
+  width: 24px; height: 24px; border: 1px solid var(--line); color: var(--muted);
+}
+.opt.is-right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.is-right .l { background: var(--ok); color: var(--surface); border-color: var(--ok); }
+.opt.is-wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.is-wrong .l { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.opt.dim { opacity: .55; }
+
+.fb { margin-top: 14px; display: grid; gap: 10px; }
+.verdict { font: 600 14px var(--font-body); }
+.verdict.ok { color: var(--ok); }
+.verdict.bad { color: var(--bad); }
+.quote {
+  margin: 0; padding: 10px 12px; border-radius: 6px; background: var(--bg);
+  border: 1px dashed var(--line); font-size: 15px;
+}
+.quote .where { display: block; font: 600 12px var(--font-mono); color: var(--accent); margin-bottom: 4px; }
+.quote mark { background: var(--mark); color: var(--mark-ink); padding: 1px 3px; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.exp { margin: 0; font-size: 15px; color: var(--ink); }
+.exp b { font-weight: 600; }
+.exp code, .q h3 code, .opt code { font-family: var(--font-mono); font-size: .92em; }
+.exp p { margin: 0 0 6px; }
+.exp ol, .exp ul { margin: 4px 0 6px; padding-left: 22px; display: grid; gap: 3px; }
+.exp .f { font-family: var(--font-mono); font-size: .9em; background: var(--bg); padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+.exp .res { font-weight: 600; color: var(--ok); }
+.q h3 .f, .opt .f { font-family: var(--font-mono); font-size: .92em; }
+.empty { text-align: center; color: var(--muted); padding: 40px 0; }
+@media (max-width: 520px) {
+  .src { margin-left: 0; }
+  .q { padding: 14px 14px 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fb { animation: fade .18s ease-out; }
+  @keyframes fade { from { opacity: .3; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
+}
+</style>
+
+<header class="wrap intro">
+  <a href="index.html" style="font:500 13px/1 var(--font-mono);color:var(--accent);text-decoration:none">← Elektrik Makineleri Lab.</a>
+  <div class="eyebrow" style="margin-top:14px">Elektrik Makineleri Lab. · Deney föyü bölüm 4</div>
+  <h1>D.A. Motor Deneyleri</h1>
+  <p>Şönt motorun dış karakteristiği ve boşta çalışması (güç dengesi), seri motorun dış karakteristiği, yol verme. FH50 makinesi, 110 V.</p>
+  <p>Sayısal sorular adım adım çözülür: hangi ölçüm alındı, hangi formüle girdi, sonuç ne çıktı. Yanlış şıklar çoğunlukla sık yapılan hatalardan gelir; açıklama hangi hatanın hangi sonucu verdiğini gösterir.</p>
+  <div class="legend">
+    <span><b style="font-family:var(--font-mono);color:var(--accent)">Föy s.X · bölüm</b> = sorunun dayandığı yer</span>
+    <span><mark>sarı vurgu</mark> = föydeki ifade ya da formül</span>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="score">
+      <span>Cevaplanan <b id="s-done">0</b>/<b id="s-total">0</b></span>
+      <span class="ok">Doğru <b id="s-ok">0</b></span>
+      <span class="bad">Yanlış <b id="s-bad">0</b></span>
+      <span>Başarı <b id="s-pct">%0</b></span>
+    </div>
+    <div class="progress" aria-hidden="true"><i class="p-ok" id="p-ok"></i><i class="p-bad" id="p-bad"></i></div>
+    <div class="filters" role="toolbar" aria-label="Filtreler">
+      <button class="chip" id="f-all" data-sec="all" aria-pressed="true">Tümü</button>
+      <button class="chip" data-sec="SONT" aria-pressed="false">Şönt · yükte</button>
+      <button class="chip" data-sec="SBOS" aria-pressed="false">Şönt · boşta</button>
+      <button class="chip" data-sec="SERI" aria-pressed="false">Seri motor</button>
+      <button class="chip" data-sec="YOL" aria-pressed="false">Yol verme</button>
+      <span class="sep"></span>
+      <button class="chip" id="f-wrong" data-only="wrong" aria-pressed="false">Yanlışlarım</button>
+      <button class="chip" id="f-blank" data-only="blank" aria-pressed="false">Boşlar</button>
+      <span class="sep"></span>
+      <button class="btn" id="b-reveal">Tüm cevapları göster</button>
+      <button class="btn" id="b-reset">Sıfırla</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="main"></main>
+
+<script>
+// o[0] her zaman doğru cevaptır; şıklar soru id'sine göre sabit karıştırılır.
+// o[0] her zaman doğru cevaptır.
+// Şönt örnek: V=110 V, Ia=1,2 A, If=0,25 A, Ra=6 Ω, M=0,6 Nm, n=1650 d/dak. Boşta: Ia=300 mA, If=250 mA.
+const Q = [
+// ───────────── ŞÖNT – DIŞ KARAKTERİSTİK ─────────────
+{sec:"SONT",p:34,s:"4.1",q:"Şönt uyartımlı motorun yapısı ve kullanım yeri için hangisi doğrudur?",
+ o:["Uyarma sargısı endüviye paraleldir; devir yükle az değişir, kalkış momenti çok yüksek değildir; sabit devir istenen yerlerde kullanılır","Uyarma sargısı endüviye seridir; kalkış momenti çok yüksektir","Boşta devir sonsuza gider; yüksüz çalıştırılmaz","Uyarma ayrı kaynaktan beslenir; yalnız jeneratör olarak çalışır","Devir yükle çok değişir; vinçlerde kullanılır"],
+ quote:"Şönt uyartımlı motorlarda, yüksüz durumda devir kendiliğinden yükselmez. Devir sayıları yük altında çok az değişir. Fakat yol alma momentleri fazla yüksek değildir. Şönt motorlar bu özelliklerinden dolayı yüksek kalkış momenti istenmeyen ve devir sayısının sabit kalması istenen yerlerde kullanılır.",
+ exp:"Devir ayarı yol verme direnci ve alan ayar direnciyle yapılır. Kullanım örnekleri: takım tezgâhı, fan, konveyör. Seri motor tam tersi: yüksek kalkış momenti, değişken devir."},
+{sec:"SONT",p:35,s:"4.1.1.3",q:"Şönt motor dış karakteristik deneyinin başlangıç ayarlarından hangisi YANLIŞTIR?",
+ o:["Endüvi reostası sıfırda","Ortalama hız 1800 d/dak","Besleme gerilimi DG 110 V","Moment anahtarı INT konumunda","Fren moment kontrolü minimumda"],
+ quote:"Başlangıç ayarları: —Ortalama hız: 1800 d/dak, —Besleme gerilimi: D.G. 110V, ... —Endüvi reostası ∝'da, —Moment anahtarı INT konumunda, —Fren Moment Kontrolü minimumda olacak.",
+ exp:"Endüvi (yol verme) reostası başta <b>∞</b>'dadır. Kalkışta n = 0 → E = 0. Reosta olmazsa akım <span class=\"f\">V/Ra</span> kadar büyük olur."},
+{sec:"SONT",p:35,s:"4.1.1.3",q:"Şönt motor deneyinde ölçü aletleri hangi kademelerde kullanılır?",
+ o:["Voltmetre 150 V; ampermetreler 1,5 A (Ia) ve 500 mA (If)","Voltmetre 300 V; ampermetre 10 A","Voltmetre 150 V; tek ampermetre 5 A","Voltmetre 50 V; ampermetreler 1,5 A ve 1,5 A","Voltmetre 110 V; ampermetre 160 mA"],
+ quote:"Kullanılacak ölçü aletleri: Voltmetre: 150V kademesinde, Ampermetre: 1.5 A kademesinde, 500mA kademesinde.",
+ exp:"Endüvi akımı ampere yakın (sınır 1,5 A), uyarma akımı yüzlerce mA olduğu için 500 mA kademesi If'yi hassas okur. Gerilim 110 V olduğu için 150 V kademesi uygundur."},
+{sec:"SONT",p:35,s:"4.1.1.3",q:"Ölçümlerden önce motor nasıl ısıtılır? Deney boyunca hangi sınır aşılmamalıdır?",
+ o:["Moment 0,5 Nm'ye getirilip bir süre çalıştırılır; Ia 1,5 A'i aşmamalı","Boşta 3000 d/dak'da çalıştırılır; If 1,5 A'i aşmamalı","Rotor kilitlenir; V 220 V'u aşmamalı","Endüvi reostası ∞'da bırakılır; M 3 Nm'yi aşmamalı","Isıtma yapılmaz; n 1500'ü aşmamalı"],
+ quote:"moment kontrol potansiyometresinin ayarlanması ile moment 0.5 Nm'ye getirilerek motor bir süre ısıtılır. ... ( Ia endüvi akımı 1.5A'i aşmamalıdır)",
+ exp:"Sargı direnci sıcaklıkla değişir. Isınmış makinede ölçmek tablodaki değerleri tutarlı yapar."},
+{sec:"SONT",p:36,s:"4.1.1.4",q:"M = 0,6 Nm, n = 1650 d/dak'da motorun çıkış (mil) gücü P<sub>2</sub> kaçtır?",
+ o:["≈ 103,7 W","990 W","16,5 W","≈ 1,04 W","≈ 62,2 W"],
+ quote:"Çıkış gücü : P2 = M ⋅ 2 ⋅ π ⋅ n / 60",
+ exp:"<ol><li>d/dak → rad/s: <span class=\"f\">ω = 2π·n/60 = 2π·1650/60 = 172,8 rad/s</span></li><li><span class=\"f\">P2 = M·ω = 0,6·172,8</span> ≈ <span class=\"res\">103,7 W</span></li></ol><p>990 W: 2π/60 dönüşümünü unutmuşsun. 16,5 W: 2π'yi unutmuşsun (devir/saniye ile çarpmışsın).</p>"},
+{sec:"SONT",p:36,s:"4.1.1.4",q:"V = 110 V, I<sub>a</sub> = 1,2 A, I<sub>f</sub> = 0,25 A iken toplam giriş gücü P<sub>1</sub> kaçtır?",
+ o:["159,5 W","132 W","27,5 W","104,5 W","286 W"],
+ quote:"Toplam giriş gücü : P1 = V ⋅ ( I a + I f ) = Pa + Pcuf",
+ exp:"<ol><li><span class=\"f\">Pa = V·Ia = 110·1,2 = 132 W</span> (endüvi gücü)</li><li><span class=\"f\">Pcuf = V·If = 110·0,25 = 27,5 W</span> (uyarma gücü)</li><li><span class=\"f\">P1 = 132 + 27,5</span> = <span class=\"res\">159,5 W</span></li></ol><p>Şöntte kaynak akımı <span class=\"f\">Ia + If</span>'dir. Yalnız I<sub>a</sub> alırsan (132 W) uyarma gücü kaybolur, verim olduğundan yüksek çıkar.</p>"},
+{sec:"SONT",p:36,s:"4.1.1.4",q:"R<sub>a</sub> = 6 Ω, I<sub>a</sub> = 1,2 A için endüvi bakır kaybı ve endüviye geçen iç (mekanik) güç P<sub>i</sub> kaçtır? (P<sub>a</sub> = 132 W)",
+ o:["Pcua = 8,64 W, Pi = 123,36 W","Pcua = 7,2 W, Pi = 124,8 W","Pcua = 8,64 W, Pi = 140,64 W","Pcua = 43,2 W, Pi = 88,8 W","Pcua = 8,64 W, Pi = 150,86 W"],
+ quote:"Endüvi sargılarında oluşan jul kaybı : Pcua = I a² ⋅ R a   Endüvide endüklenen mekanik güç : Pi = Pa − Pcua",
+ exp:"<ol><li><span class=\"f\">Pcua = 1,2²·6 = 1,44·6 = 8,64 W</span></li><li><span class=\"f\">Pi = 132 − 8,64</span> = <span class=\"res\">123,36 W</span></li></ol><p>Kontrol: <span class=\"f\">E = V − Ia·Ra = 110 − 7,2 = 102,8 V</span>, <span class=\"f\">Pi = E·Ia = 102,8·1,2 = 123,36 W</span>. 7,2 W, karesini almayınca çıkar (o I·R gerilim düşümüdür).</p>"},
+{sec:"SONT",p:37,s:"4.1.1.4",q:"Aynı noktada (P<sub>1</sub> = 159,5 W, P<sub>2</sub> = 103,7 W) verim kaçtır?",
+ o:["≈ %65,0","≈ %78,6","≈ %84,1","≈ %153,8","≈ %35,0"],
+ quote:"Verim : η = P2 / P1",
+ exp:"<span class=\"f\">η = 103,7/159,5</span> ≈ <span class=\"res\">%65,0</span>. %78,6, P<sub>a</sub>'ya bölmekten çıkar (uyarma gücü unutulmuş). %84,1 ise P<sub>i</sub>'ye bölmekten (endüvi bakır kaybı da unutulmuş). Küçük laboratuvar makinesinde %60–75 normal."},
+{sec:"SONT",p:37,s:"4.1.1.4",q:"P<sub>i</sub> = 123,36 W ve P<sub>2</sub> = 103,7 W ise aradaki ≈ 19,7 W'lık fark neyi gösterir?",
+ o:["Demir, sürtünme ve vantilasyon kayıplarını (dönme kayıpları)","Uyarma sargısının bakır kaybını","Endüvi bakır kaybını","Fren makinesinin ürettiği gücü","Ölçüm hatasını, fiziksel anlamı yoktur"],
+ quote:"Endüvide endüklenen mekanik güç : Pi = Pa − Pcua",
+ exp:"Güç akışı: <span class=\"f\">P1 → (−Pcuf) → Pa → (−Pcua) → Pi → (−Pdemir − Pstv) → P2</span>. Bakır kayıpları elektriksel tarafta düşülmüştür. Pi ile P2 arasındaki fark dönme kayıplarıdır. Boşta deneyi (4.1.2) bu sabit kaybı doğrudan ölçer."},
+{sec:"SONT",p:37,s:"4.1.1.5",q:"Şönt motor dış karakteristiğinde hangi grafikler çizilir?",
+ o:["Endüvi akımı, verim ve hızın momente göre değişimi","Uyarma akımına göre emk","Yük akımına göre uç gerilimi","Uyarma akımına göre hat akımı (V eğrisi)","Kaymaya göre moment"],
+ quote:"Endüvi akımı, verim ve hızın, momente göre değişimlerini çiziniz.",
+ exp:"Şöntte hız momentle az düşer (n–M eğrisi hafif eğik), I<sub>a</sub> momentle neredeyse doğrusal artar (<span class=\"f\">M = k·Φ·Ia</span>, Φ sabit)."},
+
+// ───────────── ŞÖNT – BOŞTA ─────────────
+{sec:"SBOS",p:37,s:"4.1.2.1",q:"Şönt motorun boşta çalışma deneyinin amacı nedir?",
+ o:["Makinenin sabit kayıplarını bulmak","Kalkış momentini bulmak","Verimin yükle değişimini bulmak","Kritik direnci bulmak","Mıknatıslanma eğrisini çıkarmak"],
+ quote:"Bu deneyde amaç makinenin sabit kayıplarını bulmaktır.",
+ exp:"Boşta mil gücü sıfırdır. Kaynaktan çekilen güç tamamen kayıplara gider. Bu yüzden kayıpları ayırmak için ideal koşuldur."},
+{sec:"SBOS",p:37,s:"4.1.2.1",q:"Demir kayıpları hangi iki kısımdan oluşur?",
+ o:["Histerezis ve fuko (girdap akımı) kayıpları","Sürtünme ve vantilasyon kayıpları","Endüvi ve uyarma bakır kayıpları","Fırça ve yatak kayıpları","Reaktif ve aktif kayıplar"],
+ quote:"Demir kayıpları histerizis ve fuko kayıpları olarak ikiye ayrılır. Demir kayıpları sabit kayıplar olarak kabul edilse de yükle bir miktar değişme gösterirler.",
+ exp:"Sürtünme ve vantilasyon kaybı: fırça, yatak, endüvinin havayla sürtünmesi ve soğutma fanı. Föyde bunlar da sabit kayıp olarak sayılıyor."},
+{sec:"SBOS",p:38,s:"4.1.2.2",q:"Boşta deneyinin dış karakteristik deneyinden farkı nedir?",
+ o:["Dinamometre (fren makinesi) FH50'den mekanik olarak ayrılır, 30 V'luk fren sargısı devre dışı bırakılır","Motor seri bağlanır","Besleme 220 V'a çıkarılır","Endüvi reostası sürekli ∞'da tutulur","Uyarma sargısı sökülür"],
+ quote:"Fark; dinamometre (fren makinesi) mekanik olarak FH50 makinesinden ayrılır ve 30V ile beslenen fren sargısı devre dışı bırakılır.",
+ exp:"Bağlantı şeması, ölçü aletleri ve başlangıç ayarları 4.1 ile aynıdır. Motor 110 V'ta, 1800 rpm'de döndürülür."},
+{sec:"SBOS",p:38,s:"4.1.2.2",q:"Boşta: V = 110 V, I<sub>a</sub> = 300 mA, I<sub>f</sub> = 250 mA. Kaynaktan çekilen boşta güç P<sub>0</sub> kaçtır?",
+ o:["60,5 W","33 W","27,5 W","5,5 W","6050 W"],
+ quote:"Endüvi gücü ⇒ Pa = V⋅Ia   Uyarma (bakır) kaybı ⇒ Pcuf = V⋅If   Bu iki gücün toplamı, motorun boşta çalışmada kaynaktan çekilen gücü (P0) verecektir.",
+ exp:"<ol><li>mA → A: <span class=\"f\">0,3 A</span> ve <span class=\"f\">0,25 A</span></li><li><span class=\"f\">Pa = 110·0,3 = 33 W</span>, <span class=\"f\">Pcuf = 110·0,25 = 27,5 W</span></li><li><span class=\"f\">P0 = 33 + 27,5</span> = <span class=\"res\">60,5 W</span></li></ol><p>6050 W: mA'yi A'ya çevirmemişsin.</p>"},
+{sec:"SBOS",p:38,s:"4.1.2.2",q:"Aynı boşta ölçümde R<sub>a</sub> = 6 Ω ise sürtünme ve vantilasyon kaybı P<sub>stv</sub> kaçtır? (Demir kaybı ihmal)",
+ o:["≈ 32,46 W","≈ 59,96 W","33 W","≈ 27,5 W","≈ 1,8 W"],
+ quote:"Boşta çalışmadaki Endüvi bakır kaybı hesaplandıktan sonra, demir kayıpları ihmal edilirse, geriye kalan kayıp güç sürtünme ve vantilasyonda (Pstv) harcanmıştır; Pstv = Pa − Pcua",
+ exp:"<ol><li><span class=\"f\">Pcua = Ia²·Ra = 0,3²·6 = 0,54 W</span></li><li><span class=\"f\">Pstv = Pa − Pcua = 33 − 0,54</span> = <span class=\"res\">32,46 W</span></li><li>Denge kontrolü: <span class=\"f\">P0 = Pcua + Pcuf + Pstv = 0,54 + 27,5 + 32,46 = 60,5 W</span> ✓</li></ol><p>59,96 W: P<sub>0</sub>'dan çıkarmışsın, uyarma kaybı da içinde kalmış. Uyarma gücü mile hiç ulaşmaz; Pstv endüvi gücünden düşülür. 1,8 W ise karesini almadan <span class=\"f\">Ia·Ra</span> yapmaktan çıkar.</p>"},
+{sec:"SBOS",p:38,s:"4.1.2.2",q:"Boşta çalışmada endüvi gücünün (P<sub>a</sub> = 33 W) neredeyse tamamı neden sürtünme ve vantilasyona gider?",
+ o:["Mil gücü sıfır ve boşta Ia küçük olduğundan endüvi bakır kaybı ihmal edilebilir; endüviye verilen güç yalnız milin dönmesini sürdürmeye harcanır","Uyarma sargısı boşta güç çekmediği için","Boşta akı sıfır olduğu için","Endüvi direnci boşta sonsuz olduğu için","Demir kaybı boşta en büyük olduğu için"],
+ quote:"Boşta çalışmadaki güç dengesi ise; P0 = Pcua + Pcuf + Pstv olur.",
+ exp:"Boşta <span class=\"f\">Pcua = 0,54 W</span>, P<sub>a</sub>'nın %1,6'sı. Yükteki <span class=\"f\">Pi − P2 ≈ 19,7 W</span> ile karşılaştır: dönme kayıpları devre ve akıyla değişir ama aynı mertebededir."},
+
+// ───────────── SERİ MOTOR ─────────────
+{sec:"SERI",p:39,s:"4.2",q:"Seri uyartımlı motorun özelliği hangisidir?",
+ o:["Endüvi akımının tümü uyarma sargısından geçer; kalkış momenti diğer motorlardan büyüktür; yüklendikçe devir düşer","Uyarma sargısı endüviye paraleldir; devir sabit kalır","Uyarma ayrı kaynaktan beslenir","Boşta devri sabittir","Kalkış momenti şönt motordan küçüktür"],
+ quote:"Seri motorlarda uyarma sargısı endüviye seri bağlanmıştır. Endüvi akımının tümü uyarma sargısından geçer. Bu nedenle endüvi akımı yükseldikçe uyarma akımı yükselir. Bu durum yol alma anında momentin yüksek olmasını sağlar.",
+ exp:"Doymasız bölgede <span class=\"f\">Φ ∝ Ia</span> → <span class=\"f\">M = k·Φ·Ia ∝ Ia²</span>. Akım iki katına çıkınca moment dört katına çıkar. Kullanım: tramvay, vinç, marş motoru."},
+{sec:"SERI",p:41,s:"4.3 S3",q:"Seri motor neden yüksüz çalıştırılmaz? (İspat)",
+ o:["n = (V − Ia(Ra+Rs)) / (k·Φ) ve Φ ∝ Ia; yüksüzde Ia → 0 olduğundan Φ → 0 ve n → ∞","Yüksüzde endüvi akımı sonsuza gider","Yüksüzde uyarma akımı en büyük değerine çıkar","Yüksüzde moment sonsuza gider","Yüksüzde emk sıfır olur"],
+ quote:"Seri motorun yüksüz çalıştırılması durumunda devir sayısının sonsuza gideceği ve makinenin zarar göreceği unutulmamalıdır.",
+ exp:"<ol><li>Motor denklemi: <span class=\"f\">V = E + Ia(Ra + Rs)</span>, <span class=\"f\">E = k·Φ·n</span></li><li><span class=\"f\">n = (V − Ia(Ra+Rs)) / (k·Φ)</span></li><li>Seride <span class=\"f\">Φ ≈ c·Ia</span> → <span class=\"f\">n ≈ V/(k·c·Ia)</span> (düşüm küçükse)</li><li>Yük kalkınca gereken moment, dolayısıyla Ia küçülür → payda sıfıra gider → <span class=\"res\">n → ∞</span></li></ol><p>Gerçekte remanans ve sürtünme sınırlar ama tehlikeli devire çıkar. Bu yüzden deneyde fren momenti önceden açılır ve n &lt; 3000 rpm tutulur.</p>"},
+{sec:"SERI",p:40,s:"4.2.1.3",q:"Seri motora yol verirken doğru sıra hangisidir?",
+ o:["Ryv en büyükte iken dinamo frenin momenti bir miktar artırılır, sonra Ryv yavaşça azaltılır; devir 3000 rpm'i geçmemeli","Önce Ryv sıfıra getirilir, sonra fren momenti verilir","Fren tamamen çözülür, motor boşta hızlandırılır","Ryv ∞'da bırakılır, besleme 220 V'a çıkarılır","Uyarma sargısı ayrı kaynaktan beslenir"],
+ quote:"Dinamo frenin moment kontrolü bir miktar arttırdıktan sonra, Ryv yavaş yavaş azaltılarak motora yol verilir. ... Gerektiği durumda mildeki fren momenti arttırılarak devir sayısının 3000 rpm'nin üzerine çıkmaması sağlanmalıdır.",
+ exp:"Şöntten farkı: önce <b>yük</b> verilir. Böylece motor hiç yüksüz kalmaz. Besleme yine 110 V'ta sabit tutulur."},
+{sec:"SERI",p:40,s:"4.2.1.3",q:"Seri motorda alan sargısının bakır kaybı nasıl hesaplanır? (I<sub>a</sub> = 1,4 A, R<sub>s</sub> = 2 Ω, V = 110 V)",
+ o:["Pcuf = Ia²·Rs = 3,92 W","Pcuf = V·If = 154 W","Pcuf = V·Ia/2 = 77 W","Pcuf = Ia·Rs = 2,8 W","Pcuf = 0, seri sargı kayıpsızdır"],
+ quote:"Burada alan sargısının jul kaybı; Pcuf = I a² ⋅ R s bağıntısı ile hesaplanacaktır.",
+ exp:"Şöntte uyarma sargısı tam V'yi görür: <span class=\"f\">Pcuf = V·If</span>. Seride sargı yalnız kendi düşümünü görür: <span class=\"f\">Pcuf = Ia²·Rs = 1,96·2</span> = <span class=\"res\">3,92 W</span>. R<sub>s</sub>, EF uçlarından ohmmetreyle ölçülür."},
+{sec:"SERI",p:40,s:"4.2.1.3",q:"Seri motorda V = 110 V, I<sub>a</sub> = 1,4 A ise giriş gücü P<sub>1</sub> kaçtır?",
+ o:["154 W","308 W","3,92 W","157,9 W","77 W"],
+ quote:"Tablo 4.2 Seri uyartımlı motorun dış karakteristiğine ilişkin gözlem tablosu: M · n · Ia · If · V · Pcua · Pcuf · P1 · P2 · η",
+ exp:"Seride kaynaktan tek bir akım çekilir, <span class=\"f\">If = Ia</span>. Bu yüzden <span class=\"f\">P1 = V·Ia = 110·1,4</span> = <span class=\"res\">154 W</span>. Şönt formülünü <span class=\"f\">V(Ia + If)</span> kopyalarsan akımı iki kez sayarsın (308 W)."},
+{sec:"SERI",p:40,s:"4.2",q:"Doymasız bölgede seri motorun endüvi akımı 0,7 A'den 1,4 A'e çıkarsa moment kaç katına çıkar?",
+ o:["4 katına","2 katına","√2 katına","Değişmez","Yarıya iner"],
+ quote:"Uyarma akımının yükselmesi sonucu döndürme momenti artarken devir sayısı düşer.",
+ exp:"<span class=\"f\">M = k·Φ·Ia</span>, seride <span class=\"f\">Φ ∝ Ia</span> → <span class=\"f\">M ∝ Ia²</span> → <span class=\"f\">(1,4/0,7)² = 4</span>. Şöntte Φ sabit olduğundan aynı akım artışı momenti yalnız 2 katına çıkarır."},
+
+// ───────────── YOL VERME VE GENEL ─────────────
+{sec:"YOL",p:41,s:"4.3 S4",q:"Kalkış anında yol verme reostası neden ∞ konumundadır? (V = 110 V, R<sub>a</sub> = 6 Ω)",
+ o:["Kalkışta n = 0 → E = 0; reosta olmasa Ia = 110/6 ≈ 18,3 A olurdu, nominal 1,5 A'in 12 katı","Kalkışta E en büyük olduğu için akım ters yönde akar","Reosta uyarmayı artırmak için gerekir","Reosta devri sabit tutmak için gerekir","Kalkışta akım zaten sıfırdır; reosta yalnız güvenlik içindir"],
+ quote:"D.A. motoruna nasıl yol verilir? Yol verme başlangıç anında, yol verme reostasının ∞ konumunda olmasının sebebi nedir?",
+ exp:"<ol><li><span class=\"f\">Ia = (V − E)/(Ra + Ryv)</span>, kalkışta <span class=\"f\">E = k·Φ·n = 0</span></li><li>Reostasız: <span class=\"f\">Ia = 110/6 ≈ 18,3 A</span></li><li>Örneğin Ryv = 100 Ω ile: <span class=\"f\">110/106 ≈ 1,04 A</span></li></ol><p>Motor hızlandıkça E büyür, akım kendiliğinden düşer. Bu yüzden reosta adım adım sıfıra alınır.</p>"},
+{sec:"YOL",p:36,s:"4.1.1.3",q:"Deney sonunda endüvi iç direnci R<sub>a</sub> nasıl ölçülür?",
+ o:["Devre enerjisiz bırakıldıktan sonra endüvi uçları (AB) arasına bağlanan ohmmetreyle","Motor çalışırken V/I oranından","Uyarma uçları (CD) arasından ohmmetreyle","Seri sargı uçları (EF) arasından","Wattmetre okumasından"],
+ quote:"Devre enerjisiz bırakıldıktan sonra endüvi iç direnci (Ra), endüvi uçları (AB) arasına bağlanan bir ohmmetre ile ölçülür.",
+ exp:"Uç harfleri: <b>AB</b> endüvi, <b>CD</b> şönt uyarma, <b>EF</b> seri uyarma. Ohmmetre enerjili devrede kullanılmaz."},
+{sec:"YOL",p:41,s:"4.3 S5",q:"Şönt ve seri motorun dış karakteristikleri (n–M) karşılaştırıldığında hangisi doğrudur?",
+ o:["Şöntte devir momentle az düşer (sert karakteristik); seride devir momentle hızla düşer (yumuşak karakteristik)","İkisinde de devir sabittir","Şöntte devir momentle hızla düşer, seride sabittir","Seride devir momentle artar","İkisinde de moment sıfırken devir sıfırdır"],
+ quote:"D.A şönt ve seri motorları dış karakteristiklerini göz önüne alarak aralarındaki farkları ve benzerlikleri belirtiniz.",
+ exp:"Şöntte Φ sabit: hız yalnız I<sub>a</sub>R<sub>a</sub> kadar düşer. Seride Φ akımla artar: hız akımla ters orantılı düşer. Benzerlik: ikisinde de I<sub>a</sub> momentle artar, aynı güç denklemleri geçerlidir."}
+];
+
+const SEC_COLOR = {SONT:"var(--s1)",SBOS:"var(--s2)",SERI:"var(--s3)",YOL:"var(--s4)"};
+const SEC_NAME = {SONT:"Şönt motor · dış karakteristik · 4.1.1",SBOS:"Şönt motor · boşta çalışma · 4.1.2",SERI:"Seri motor · dış karakteristik · 4.2",YOL:"Yol verme ve karşılaştırma · 4.3"};
+const LETTERS = "ABCDE";
+const KEY = "elmak-d4-v1";
+
+// Sabit karıştırma: her soru her açılışta aynı şık sırasıyla gelir.
+function seeded(n){ let x = (n + 1) * 2654435761 % 4294967296; return () => { x = (x * 1664525 + 1013904223) % 4294967296; return x / 4294967296; }; }
+Q.forEach((q, i) => {
+  q.id = i;
+  const r = seeded(i * 7 + 3);
+  const idx = q.o.map((_, k) => k);
+  for (let k = idx.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [idx[k], idx[j]] = [idx[j], idx[k]]; }
+  q.order = idx; // order[görünen konum] = orijinal indeks
+});
+
+let answers = {};
+try { answers = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { answers = {}; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch (e) {} }
+
+let fSec = "all", fOnly = null, revealAll = false;
+const main = document.getElementById("main");
+
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function render(){
+  main.innerHTML = "";
+  let lastSec = null, list = null, shown = 0;
+  Q.forEach(q => {
+    if (fSec !== "all" && q.sec !== fSec) return;
+    const a = answers[q.id];
+    if (fOnly === "wrong" && !(a !== undefined && a !== 0)) return;
+    if (fOnly === "blank" && a !== undefined) return;
+    if (q.sec !== lastSec) {
+      lastSec = q.sec;
+      const h = document.createElement("h2");
+      h.className = "section-head";
+      h.style.color = SEC_COLOR[q.sec];
+      const cnt = Q.filter(x => x.sec === q.sec).length;
+      h.innerHTML = `<span>${SEC_NAME[q.sec]}</span><small>${cnt} soru</small>`;
+      main.appendChild(h);
+      list = document.createElement("div"); list.className = "list"; main.appendChild(list);
+    }
+    list.appendChild(card(q)); shown++;
+  });
+  if (!shown) main.innerHTML = `<p class="empty">Bu filtrede gösterilecek soru yok.</p>`;
+  stats();
+}
+
+function card(q){
+  const el = document.createElement("article");
+  el.className = "q"; el.style.setProperty("--sec", SEC_COLOR[q.sec]); el.id = "q" + q.id;
+  const a = answers[q.id];
+  const answered = a !== undefined;
+  const open = answered || revealAll;
+  el.innerHTML = `
+    <div class="q-top">
+      <span class="num">Soru ${q.id + 1}</span>
+      <span class="tag">${q.sec}</span>
+      <span class="src">Föy s.${q.p} · ${q.s}</span>
+    </div>
+    <h3>${q.q}</h3>
+    <div class="opts"></div>`;
+  const opts = el.querySelector(".opts");
+  q.order.forEach((orig, pos) => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.type = "button"; b.id = `q${q.id}o${pos}`;
+    b.innerHTML = `<span class="l">${LETTERS[pos]}</span><span></span>`;
+    b.lastChild.textContent = q.o[orig];
+    if (open) {
+      b.disabled = true;
+      if (orig === 0) b.classList.add("is-right");
+      else if (answered && orig === a) b.classList.add("is-wrong");
+      else b.classList.add("dim");
+    } else {
+      b.addEventListener("click", () => { answers[q.id] = orig; save(); el.replaceWith(card(q)); stats(); });
+    }
+    opts.appendChild(b);
+  });
+  if (open) {
+    const rightPos = q.order.indexOf(0);
+    const fb = document.createElement("div"); fb.className = "fb";
+    let verdict = "";
+    if (answered) verdict = a === 0
+      ? `<div class="verdict ok">Doğru. Cevap ${LETTERS[rightPos]}.</div>`
+      : `<div class="verdict bad">Yanlış. Doğru cevap ${LETTERS[rightPos]}.</div>`;
+    fb.innerHTML = `${verdict}
+      <blockquote class="quote"><span class="where">Föy sayfa ${q.p}, bölüm ${q.s}:</span><mark>${esc(q.quote)}</mark></blockquote>
+      <div class="exp">${q.exp}</div>`;
+    el.appendChild(fb);
+  }
+  return el;
+}
+
+function stats(){
+  const total = Q.length;
+  const done = Object.keys(answers).length;
+  const ok = Object.values(answers).filter(v => v === 0).length;
+  const bad = done - ok;
+  document.getElementById("s-total").textContent = total;
+  document.getElementById("s-done").textContent = done;
+  document.getElementById("s-ok").textContent = ok;
+  document.getElementById("s-bad").textContent = bad;
+  document.getElementById("s-pct").textContent = "%" + (done ? Math.round(ok / done * 100) : 0);
+  document.getElementById("p-ok").style.width = (ok / total * 100) + "%";
+  document.getElementById("p-bad").style.width = (bad / total * 100) + "%";
+}
+
+document.querySelectorAll("[data-sec]").forEach(b => b.addEventListener("click", () => {
+  fSec = b.dataset.sec;
+  document.querySelectorAll("[data-sec]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+}));
+document.querySelectorAll("[data-only]").forEach(b => b.addEventListener("click", () => {
+  fOnly = fOnly === b.dataset.only ? null : b.dataset.only;
+  document.querySelectorAll("[data-only]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.only === fOnly)));
+  render();
+}));
+const reveal = document.getElementById("b-reveal");
+reveal.addEventListener("click", () => {
+  revealAll = !revealAll;
+  reveal.textContent = revealAll ? "Cevapları gizle" : "Tüm cevapları göster";
+  render();
+});
+const reset = document.getElementById("b-reset");
+let armed = false;
+reset.addEventListener("click", () => {
+  if (!armed) { armed = true; reset.textContent = "Emin misin? Tekrar bas"; setTimeout(() => { armed = false; reset.textContent = "Sıfırla"; }, 3000); return; }
+  armed = false; reset.textContent = "Sıfırla";
+  answers = {}; save(); revealAll = false; reveal.textContent = "Tüm cevapları göster"; render();
+});
+
+render();
+</script>
+
+</body>
+</html>
