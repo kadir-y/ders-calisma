@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>İleri Mikroişlemciler Vize Çalışma</title>
+<title>İleri Mikroişlemciler Vize ve Final Çalışma</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -44,6 +44,13 @@ a.row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .cnt{font:500 13px/1 var(--f-mono);color:var(--muted);white-space:nowrap}
 .cnt.ok{color:var(--ok)}
 .grp{display:grid;gap:10px}
+.grp[hidden],li[hidden]{display:none}
+.tag{font:500 11px/1 var(--f-mono);font-style:normal;color:var(--muted);border:1px solid var(--line);padding:3px 7px;border-radius:99px;margin-left:6px;white-space:nowrap}
+.ti span .tag:first-child{margin-left:8px}
+.filt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:500 12.5px/1 var(--f-mono);color:var(--muted)}
+.filt button{font:500 12.5px/1 var(--f-mono);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:7px 11px;cursor:pointer}
+.filt button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.filt button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:480px){a.row{grid-template-columns:2.2em 1fr}.cnt{grid-column:2}}
 </style>
 </head>
@@ -52,51 +59,117 @@ a.row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
   <header style="display:flex;flex-direction:column;gap:10px">
     <a class="back" href="../index.html">← Tüm dersler</a>
     <span class="eyebrow">İleri Mikroişlemciler · TM4C123 / Stellaris LaunchPad</span>
-    <h1>İleri Mikroişlemciler Vize Çalışma</h1>
-    <p class="lead">Derste yazdırılan kodlar (GPIO, HWREG, register, buton, PWM, UART) ve 2021, 2024 vizelerinden hazırlandı. Her sayfada kod satır satır gizli: tıkla ve yaz. Doğru giderken sarı, 3 karakter yanlışta kırmızı, satır bitince yeşil olur. Takılınca satırı göster, <b>i</b> ile satırdaki komutların açıklamasını oku.</p>
+    <h1>İleri Mikroişlemciler Vize ve Final Çalışma</h1>
+    <p class="lead">Derste yazdırılan kodlar (GPIO, HWREG, register, buton, PWM, UART), 2021, 2024 vizeleri ve 2017, 2018, 2019, 2024-25 finallerinden hazırlandı. Her sayfada kod satır satır gizli: tıkla ve yaz. Doğru giderken sarı, 3 karakter yanlışta kırmızı, satır bitince yeşil olur. Takılınca satırı göster, <b>i</b> ile satırdaki komutların açıklamasını oku.</p>
   </header>
 
   <section class="facts" aria-labelledby="hF">
     <h2 id="hF">Çıkmış sorulardan sınav formatı</h2>
     <p><b>2024 (4 soru):</b> devre için GPIO ayarları · basılıp çekilince LED yakma (kesmesiz) · aynısı kesmeyle · PORTD ilk 4 pinin register adresi.</p>
     <p><b>2021 (3 soru, 75 dk):</b> PORTD'de 1 sn aralıkla sıralı LED · <code>HWREG(GPIO_PORTF_BASE + 96)</code> hangi pinler · butonla sayı girişi, faktöriyel ve toplam.</p>
+    <p><b>Finaller:</b> tek bir senaryo (koşu bandı, koli ayırma, kutu ölçme) üzerinden 2–5 soru. Hep aynı parçalar: seri porttan gelen karakterden sayı kurmak (<code>karakter − 48</code>), ADC okuyup karşılaştırmak, Timer ile süre, GPIO kesmesi; 2018'de PWM, 2017'de 4 bit LCD.</p>
     <p>Kâğıtta fonksiyon imzaları ve sabitler veriliyor; ezber değil, doğru çağrıyı doğru sırayla yazmak ölçülüyor.</p>
   </section>
 
+  <div class="filt" role="group" aria-label="Konuya göre süz">
+    <span>Konu:</span>
+    <button type="button" aria-pressed="true" data-t="">Tümü</button>
+  </div>
+  <!-- GRUPLAR -->
   <section class="grp">
-    <h2>Vize soruları</h2>
+    <h2>Vize 2024</h2>
     <ul>
-      <li><a class="row" href="vize-2024-s1.html"><span class="no">1</span><span class="ti"><b>2024 S1 · GPIO ayarları</b><span>2024 Vize S1</span></span><span class="cnt" data-id="t1" data-total="8">8 satır</span></a></li>
-      <li><a class="row" href="vize-2024-s2.html"><span class="no">2</span><span class="ti"><b>2024 S2 · Basılıp çekilme</b><span>2024 Vize S2</span></span><span class="cnt" data-id="t2" data-total="7">7 satır</span></a></li>
-      <li><a class="row" href="vize-2024-s3.html"><span class="no">3</span><span class="ti"><b>2024 S3 · Aynı soru kesmeyle</b><span>2024 Vize S3</span></span><span class="cnt" data-id="t3" data-total="21">21 satır</span></a></li>
-      <li><a class="row" href="vize-2024-s4.html"><span class="no">4</span><span class="ti"><b>2024 S4 · PORTD ilk 4 pin adresi</b><span>2024 Vize S4</span></span><span class="cnt" data-id="t4" data-total="5">5 satır</span></a></li>
-      <li><a class="row" href="vize-2021-s1.html"><span class="no">5</span><span class="ti"><b>2021 S1 · PORTD&#x27;de sıralı LED</b><span>2021 Vize S1</span></span><span class="cnt" data-id="t5" data-total="9">9 satır</span></a></li>
-      <li><a class="row" href="vize-2021-s1-timer.html"><span class="no">6</span><span class="ti"><b>2021 S1 · Timer0 ile</b><span>2021 Vize · timer listesi</span></span><span class="cnt" data-id="t6" data-total="19">19 satır</span></a></li>
-      <li><a class="row" href="vize-2021-s3.html"><span class="no">7</span><span class="ti"><b>2021 S3 · Sayı girişi, faktöriyel, toplam</b><span>2021 Vize S3</span></span><span class="cnt" data-id="t10" data-total="17">17 satır</span></a></li>
+      <li data-tags="GPIO"><a class="row" href="vize-2024-s1.html"><span class="no">1</span><span class="ti"><b>2024 S1 · GPIO ayarları</b><span>2024 Vize S1<i class="tag">GPIO</i></span></span><span class="cnt" data-id="t1" data-total="8">8 satır</span></a></li>
+      <li data-tags="GPIO Buton"><a class="row" href="vize-2024-s2.html"><span class="no">2</span><span class="ti"><b>2024 S2 · Basılıp çekilme</b><span>2024 Vize S2<i class="tag">GPIO</i><i class="tag">Buton</i></span></span><span class="cnt" data-id="t2" data-total="7">7 satır</span></a></li>
+      <li data-tags="GPIO Buton Kesme"><a class="row" href="vize-2024-s3.html"><span class="no">3</span><span class="ti"><b>2024 S3 · Aynı soru kesmeyle</b><span>2024 Vize S3<i class="tag">GPIO</i><i class="tag">Buton</i><i class="tag">Kesme</i></span></span><span class="cnt" data-id="t3" data-total="21">21 satır</span></a></li>
+      <li data-tags="Register"><a class="row" href="vize-2024-s4.html"><span class="no">4</span><span class="ti"><b>2024 S4 · PORTD ilk 4 pin adresi</b><span>2024 Vize S4<i class="tag">Register</i></span></span><span class="cnt" data-id="t4" data-total="5">5 satır</span></a></li>
+    </ul>
+  </section>
+  <section class="grp">
+    <h2>Vize 2021</h2>
+    <ul>
+      <li data-tags="GPIO"><a class="row" href="vize-2021-s1.html"><span class="no">1</span><span class="ti"><b>2021 S1 · PORTD&#x27;de sıralı LED</b><span>2021 Vize S1<i class="tag">GPIO</i></span></span><span class="cnt" data-id="t5" data-total="9">9 satır</span></a></li>
+      <li data-tags="Timer Kesme"><a class="row" href="vize-2021-s1-timer.html"><span class="no">2</span><span class="ti"><b>2021 S1 · Timer0 ile</b><span>2021 Vize · timer listesi<i class="tag">Timer</i><i class="tag">Kesme</i></span></span><span class="cnt" data-id="t6" data-total="19">19 satır</span></a></li>
+      <li data-tags="GPIO Buton"><a class="row" href="vize-2021-s3.html"><span class="no">3</span><span class="ti"><b>2021 S3 · Sayı girişi, faktöriyel, toplam</b><span>2021 Vize S3<i class="tag">GPIO</i><i class="tag">Buton</i></span></span><span class="cnt" data-id="t10" data-total="17">17 satır</span></a></li>
+    </ul>
+  </section>
+  <section class="grp">
+    <h2>Final 2024-25 Güz</h2>
+    <ul>
+      <li data-tags="ADC Kesme GPIO"><a class="row" href="final-2024-s1.html"><span class="no">1</span><span class="ti"><b>Final 2024-25 S1 · Koliyi ağırlığa göre ayırma</b><span>2024-25 Final S1<i class="tag">ADC</i><i class="tag">Kesme</i><i class="tag">GPIO</i></span></span><span class="cnt" data-id="f24s1" data-total="39">39 satır</span></a></li>
+      <li data-tags="UART Timer GPIO"><a class="row" href="final-2024-s2.html"><span class="no">2</span><span class="ti"><b>Final 2024-25 S2 · Kutu boyunu ölçüp gönderme</b><span>2024-25 Final S2<i class="tag">UART</i><i class="tag">Timer</i><i class="tag">GPIO</i></span></span><span class="cnt" data-id="f24s2" data-total="55">55 satır</span></a></li>
+    </ul>
+  </section>
+  <section class="grp">
+    <h2>Final 2019</h2>
+    <ul>
+      <li data-tags="Timer Kesme ADC UART GPIO"><a class="row" href="final-2019-baslangic.html"><span class="no">1</span><span class="ti"><b>Final 2019 · Başlangıç ayarları</b><span>2019 Final · kâğıtta hazır<i class="tag">Timer</i><i class="tag">Kesme</i><i class="tag">ADC</i><i class="tag">UART</i><i class="tag">GPIO</i></span></span><span class="cnt" data-id="f19s0" data-total="38">38 satır</span></a></li>
+      <li data-tags="UART"><a class="row" href="final-2019-s1.html"><span class="no">2</span><span class="ti"><b>Final 2019 S1 · Seriporttan değer alma</b><span>2019 Final S1<i class="tag">UART</i></span></span><span class="cnt" data-id="f19s1" data-total="15">15 satır</span></a></li>
+      <li data-tags="GPIO"><a class="row" href="final-2019-s2.html"><span class="no">3</span><span class="ti"><b>Final 2019 S2 · Bandı hedef yüksekliğe getirme</b><span>2019 Final S2<i class="tag">GPIO</i></span></span><span class="cnt" data-id="f19s2" data-total="9">9 satır</span></a></li>
+      <li data-tags="Timer Kesme GPIO"><a class="row" href="final-2019-s3.html"><span class="no">4</span><span class="ti"><b>Final 2019 S3 · Timer ile 0.1 sn&#x27;de 1 cm</b><span>2019 Final S3<i class="tag">Timer</i><i class="tag">Kesme</i><i class="tag">GPIO</i></span></span><span class="cnt" data-id="f19s3" data-total="11">11 satır</span></a></li>
+      <li data-tags="ADC Kesme UART"><a class="row" href="final-2019-s4.html"><span class="no">5</span><span class="ti"><b>Final 2019 S4 · ADC&#x27;den yüksekliği okuma</b><span>2019 Final S4<i class="tag">ADC</i><i class="tag">Kesme</i><i class="tag">UART</i></span></span><span class="cnt" data-id="f19s4" data-total="7">7 satır</span></a></li>
+      <li data-tags="Kesme GPIO UART"><a class="row" href="final-2019-s5.html"><span class="no">6</span><span class="ti"><b>Final 2019 S5 · Takometre ile tur sayma</b><span>2019 Final S5<i class="tag">Kesme</i><i class="tag">GPIO</i><i class="tag">UART</i></span></span><span class="cnt" data-id="f19s5" data-total="11">11 satır</span></a></li>
+    </ul>
+  </section>
+  <section class="grp">
+    <h2>Final 2018</h2>
+    <ul>
+      <li data-tags="UART GPIO"><a class="row" href="final-2018-s1.html"><span class="no">1</span><span class="ti"><b>Final 2018 S1 · #xy / &amp;xy ile LED yakma</b><span>2018 Final S1 (35p)<i class="tag">UART</i><i class="tag">GPIO</i></span></span><span class="cnt" data-id="f18s1" data-total="27">27 satır</span></a></li>
+      <li data-tags="ADC GPIO"><a class="row" href="final-2018-s2.html"><span class="no">2</span><span class="ti"><b>Final 2018 S2 · Sıcaklık arttı mı azaldı mı</b><span>2018 Final S2 (40p)<i class="tag">ADC</i><i class="tag">GPIO</i></span></span><span class="cnt" data-id="f18s2" data-total="24">24 satır</span></a></li>
+      <li data-tags="PWM"><a class="row" href="final-2018-s3.html"><span class="no">3</span><span class="ti"><b>Final 2018 S3 · PF1&#x27;den 1 kHz %50 PWM</b><span>2018 Final S3 (25p)<i class="tag">PWM</i></span></span><span class="cnt" data-id="f18s3" data-total="13">13 satır</span></a></li>
+    </ul>
+  </section>
+  <section class="grp">
+    <h2>Final 2017</h2>
+    <ul>
+      <li data-tags="LCD GPIO"><a class="row" href="final-2017-s1.html"><span class="no">1</span><span class="ti"><b>Final 2017 S1 · LCD&#x27;ye &#x27;A&#x27; yazdırma</b><span>2017 Final S1<i class="tag">LCD</i><i class="tag">GPIO</i></span></span><span class="cnt" data-id="f17s1" data-total="42">42 satır</span></a></li>
+      <li data-tags="UART ADC GPIO"><a class="row" href="final-2017-s2.html"><span class="no">2</span><span class="ti"><b>Final 2017 S2 · Sıcaklık cihazıyla seriport</b><span>2017 Final S2<i class="tag">UART</i><i class="tag">ADC</i><i class="tag">GPIO</i></span></span><span class="cnt" data-id="f17s2" data-total="36">36 satır</span></a></li>
     </ul>
   </section>
   <section class="grp">
     <h2>Derste yazdırılan kodlar</h2>
     <ul>
-      <li><a class="row" href="code.html"><span class="no">1</span><span class="ti"><b>code.txt · UART yankı</b><span>code.txt</span></span><span class="cnt" data-id="c1" data-total="16">16 satır</span></a></li>
-      <li><a class="row" href="code2.html"><span class="no">2</span><span class="ti"><b>code2.txt · C# seri port programı</b><span>code2.txt</span></span><span class="cnt" data-id="c2" data-total="32">32 satır</span></a></li>
-      <li><a class="row" href="code3.html"><span class="no">3</span><span class="ti"><b>code3.txt · HWREG ve buton</b><span>code3.txt</span></span><span class="cnt" data-id="c3" data-total="28">28 satır</span></a></li>
-      <li><a class="row" href="code4.html"><span class="no">4</span><span class="ti"><b>code4.txt · Hex, maske, yazılımla PWM</b><span>code4.txt</span></span><span class="cnt" data-id="c4" data-total="42">42 satır</span></a></li>
-      <li><a class="row" href="code5.html"><span class="no">5</span><span class="ti"><b>code5.txt · Register ile süre ayarı</b><span>code5.txt</span></span><span class="cnt" data-id="c5" data-total="39">39 satır</span></a></li>
-      <li><a class="row" href="code6.html"><span class="no">6</span><span class="ti"><b>code6.txt · HWREG adres hesabı</b><span>code6.txt</span></span><span class="cnt" data-id="c6" data-total="28">28 satır</span></a></li>
-      <li><a class="row" href="code7.html"><span class="no">7</span><span class="ti"><b>code7.txt · Register ile buton ve LED</b><span>code7.txt</span></span><span class="cnt" data-id="c7" data-total="15">15 satır</span></a></li>
-      <li><a class="row" href="code8.html"><span class="no">8</span><span class="ti"><b>code8.txt · Ödev şablonu</b><span>code8.txt</span></span><span class="cnt" data-id="c8" data-total="28">28 satır</span></a></li>
-      <li><a class="row" href="code9.html"><span class="no">9</span><span class="ti"><b>code9.txt · Register ile süre ayarı (10 ms)</b><span>code9.txt</span></span><span class="cnt" data-id="c9" data-total="39">39 satır</span></a></li>
+      <li data-tags="UART"><a class="row" href="code.html"><span class="no">1</span><span class="ti"><b>code.txt · UART yankı</b><span>code.txt<i class="tag">UART</i></span></span><span class="cnt" data-id="c1" data-total="16">16 satır</span></a></li>
+      <li data-tags="UART C#"><a class="row" href="code2.html"><span class="no">2</span><span class="ti"><b>code2.txt · C# seri port programı</b><span>code2.txt<i class="tag">UART</i><i class="tag">C#</i></span></span><span class="cnt" data-id="c2" data-total="32">32 satır</span></a></li>
+      <li data-tags="Register Buton"><a class="row" href="code3.html"><span class="no">3</span><span class="ti"><b>code3.txt · HWREG ve buton</b><span>code3.txt<i class="tag">Register</i><i class="tag">Buton</i></span></span><span class="cnt" data-id="c3" data-total="28">28 satır</span></a></li>
+      <li data-tags="GPIO PWM"><a class="row" href="code4.html"><span class="no">4</span><span class="ti"><b>code4.txt · Hex, maske, yazılımla PWM</b><span>code4.txt<i class="tag">GPIO</i><i class="tag">PWM</i></span></span><span class="cnt" data-id="c4" data-total="42">42 satır</span></a></li>
+      <li data-tags="Register Buton"><a class="row" href="code5.html"><span class="no">5</span><span class="ti"><b>code5.txt · Register ile süre ayarı</b><span>code5.txt<i class="tag">Register</i><i class="tag">Buton</i></span></span><span class="cnt" data-id="c5" data-total="39">39 satır</span></a></li>
+      <li data-tags="Register Buton"><a class="row" href="code6.html"><span class="no">6</span><span class="ti"><b>code6.txt · HWREG adres hesabı</b><span>code6.txt<i class="tag">Register</i><i class="tag">Buton</i></span></span><span class="cnt" data-id="c6" data-total="28">28 satır</span></a></li>
+      <li data-tags="Register Buton"><a class="row" href="code7.html"><span class="no">7</span><span class="ti"><b>code7.txt · Register ile buton ve LED</b><span>code7.txt<i class="tag">Register</i><i class="tag">Buton</i></span></span><span class="cnt" data-id="c7" data-total="15">15 satır</span></a></li>
+      <li data-tags="GPIO Buton"><a class="row" href="code8.html"><span class="no">8</span><span class="ti"><b>code8.txt · Ödev şablonu</b><span>code8.txt<i class="tag">GPIO</i><i class="tag">Buton</i></span></span><span class="cnt" data-id="c8" data-total="28">28 satır</span></a></li>
+      <li data-tags="Register Buton"><a class="row" href="code9.html"><span class="no">9</span><span class="ti"><b>code9.txt · Register ile süre ayarı (10 ms)</b><span>code9.txt<i class="tag">Register</i><i class="tag">Buton</i></span></span><span class="cnt" data-id="c9" data-total="39">39 satır</span></a></li>
     </ul>
   </section>
   <section class="grp">
     <h2>Düzeltilmiş çözümler</h2>
     <ul>
-      <li><a class="row" href="code7-duzeltilmis.html"><span class="no">1</span><span class="ti"><b>code7 düzeltilmiş · yeşil LED</b><span>code7.txt · düzeltilmiş</span></span><span class="cnt" data-id="t7" data-total="15">15 satır</span></a></li>
-      <li><a class="row" href="code8-tamamlanmis.html"><span class="no">2</span><span class="ti"><b>code8 tamamlanmış · Bekle_ve_Dinle</b><span>code8.txt · tamamlanmış</span></span><span class="cnt" data-id="t8" data-total="25">25 satır</span></a></li>
+      <li data-tags="Register Buton"><a class="row" href="code7-duzeltilmis.html"><span class="no">1</span><span class="ti"><b>code7 düzeltilmiş · yeşil LED</b><span>code7.txt · düzeltilmiş<i class="tag">Register</i><i class="tag">Buton</i></span></span><span class="cnt" data-id="t7" data-total="15">15 satır</span></a></li>
+      <li data-tags="GPIO Buton"><a class="row" href="code8-tamamlanmis.html"><span class="no">2</span><span class="ti"><b>code8 tamamlanmış · Bekle_ve_Dinle</b><span>code8.txt · tamamlanmış<i class="tag">GPIO</i><i class="tag">Buton</i></span></span><span class="cnt" data-id="t8" data-total="25">25 satır</span></a></li>
     </ul>
   </section>
+  <!-- /GRUPLAR -->
   <script>
+  // konu filtresi: düğmeler sayfadaki etiketlerden kurulur
+  (function(){
+    const box = document.querySelector(".filt");
+    const lis = [...document.querySelectorAll("li[data-tags]")];
+    const all = [...new Set(lis.flatMap(li => li.dataset.tags.split(" ").filter(Boolean)))];
+    const order = ["GPIO","Buton","Kesme","Timer","UART","ADC","PWM","LCD","Register","C#"];
+    all.sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+    for (const t of all) {
+      const b = document.createElement("button");
+      b.type = "button"; b.dataset.t = t; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${t} ${lis.filter(li => li.dataset.tags.split(" ").includes(t)).length}`;
+      box.appendChild(b);
+    }
+    box.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      const t = b.dataset.t;
+      lis.forEach(li => li.hidden = !!t && !li.dataset.tags.split(" ").includes(t));
+      document.querySelectorAll(".grp").forEach(g => g.hidden = !g.querySelector("li:not([hidden])"));
+    });
+  })();
   // her sayfa ilerlemesini mikro-satir-v1 içindeki sum alanına yazar
   (function(){
     let sum = {};
