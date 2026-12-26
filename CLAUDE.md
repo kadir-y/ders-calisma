@@ -20,7 +20,7 @@ Sayfalar bir artifact şablonundan geliyor: `<title>` ve font linkleri `<body>` 
 
 ## Sayfa motorları
 
-**Ağ Programlama testleri** (`*-test.html`): Sorular `const Q = [...]` dizisinde, alanlar `{sec, p, s, q, o, quote, exp, k?}`. `o[0]` her zaman doğru cevap; şıklar `seeded()` ile soru sırasına göre sabit karıştırılıyor. `p`/`s` hocanın PDF sayfası ve slayt numarası, `quote` slayttan birebir alıntı, `k` "klasiğe de yarar" rozeti. Soru sayısı `grep -c '^{sec:' dosya.html` ile sayılabilir.
+**Ağ Programlama testleri** (`*-test.html`): Sorular `const Q = [...]` dizisinde, alanlar `{sec, p, s, q, o, quote, exp, k?}`. `o[0]` her zaman doğru cevap; şıklar `seeded()` ile soru sırasına göre sabit karıştırılıyor. `p`/`s` hocanın PDF sayfası ve slayt numarası, `quote` slayttan birebir alıntı, `k` "Kodla ilgili" rozeti. Soru sayısı `grep -c '^{sec:' dosya.html` ile sayılabilir.
 
 **Ağ Programlama kısa sınavı** (`kisa-sinav-2.html`): Test motorunun değiştirilmiş hali. Sorular sınavdaki sırada, şıklar karıştırılmaz; alanlar `{sec, pt, list?, q, o, a, w, quote, exp}`. `a` doğru şıkkın sırası (burada `o[0]` kuralı geçmez), `pt` puan, `list` romen rakamlı öncüller, `w` kaynak etiketi ("Hafta 9 · Slayt 17"). Soru metinleri sınavdaki gibi bırakıldı, düzeltme.
 

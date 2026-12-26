@@ -183,7 +183,7 @@ main { padding-block: 20px 60px; }
   <div class="eyebrow">BSM 451 Ağ Programlama · Hafta 2</div>
   <h1>Katman 2 Protokolleri Testi</h1>
   <p>Sorular "Katman 2 Protokolleri ve Çalışma Yapıları" PDF'inin <strong>her slaytından</strong> sırayla çıkarıldı: Ethernet, CSMA/CD, Ethernet başlığı, iletişim şekilleri ve ARP. Bir şıkkı seçtiğinde doğru cevap, sorunun geçtiği yer ve kısa bir açıklama açılır.</p>
-  <p>Bu konu <strong>test (60p)</strong> kısmında çıkar, ama klasikteki <strong>arpgonder.c</strong> koduyla birebir örtüşüyor. <span class="kl">Klasiğe de yarar</span> etiketli sorularda Ethernet ve ARP alanlarının koddaki <code>packet[...]</code> baytlarıyla nasıl eşleştiğini açıkladım.</p>
+  <p>Bu konu <strong>arpgonder.c</strong> koduyla birebir örtüşüyor. <span class="kl">Kodla ilgili</span> etiketli sorularda Ethernet ve ARP alanlarının koddaki <code>packet[...]</code> baytlarıyla nasıl eşleştiğini açıkladım.</p>
   <div class="legend">
     <span><b style="font-family:var(--font-mono);color:var(--accent)">PDF s.X · Slayt Y</b> = sorunun geçtiği yer</span>
     <span><mark>sarı vurgu</mark> = PDF'teki ifade</span>
@@ -300,7 +300,7 @@ const Q = [
 {sec:"ARP",p:6,s:11,q:"ARP paketi Ethernet çerçevesinde taşınırken çerçevenin Type alanına hangi değer yazılır?",
  o:["0x0806","0x0800","0x86DD","0x0001","0x0002"],
  quote:"Type: 0x0806",
- exp:"<b>0x0806 = ARP</b>, <b>0x0800 = IPv4</b>. arpgonder.c'de <code>packet[12]=0x08; packet[13]=0x06;</code>, icmpgonder.c'de ise <code>packet[12]=0x08; packet[13]=0x00;</code> (IP). Klasikte bu iki bayt boş bırakılabilir. ARP isteği/cevabı çerçevenin <b>Data</b> kısmında taşınır.", k:true},
+ exp:"<b>0x0806 = ARP</b>, <b>0x0800 = IPv4</b>. arpgonder.c'de <code>packet[12]=0x08; packet[13]=0x06;</code>, icmpgonder.c'de ise <code>packet[12]=0x08; packet[13]=0x00;</code> (IP). ARP isteği/cevabı çerçevenin <b>Data</b> kısmında taşınır.", k:true},
 {sec:"ARP",p:6,s:11,q:"ARP'nin OSI referans modelindeki karşılığı şekline göre ARP nerede gösterilmiştir?",
  o:["Ağ katmanında, IP'nin yanında; IP'den mantıksal adres alıp fiziksel adres üretir","Taşıma katmanında, TCP'nin yanında","Uygulama katmanında","Fiziksel katmanda","Oturum katmanında"],
  quote:"Network layer · IP → Logical address → ARP → Physical address",
@@ -310,7 +310,7 @@ const Q = [
 {sec:"PAKET",p:6,s:12,q:"ARP paket yapısında Operation alanı istek ve cevap için hangi değerleri alır?",
  o:["Request 1, Reply 2","Request 0, Reply 1","Request 2, Reply 1","Request 8, Reply 0","Request 0x0806, Reply 0x0800"],
  quote:"Operation · Request 1, Reply 2",
- exp:"arpgonder.c'de <code>packet[20]=0x00; packet[21]=0x01;</code> yazıyor: opcode = <b>1 (request)</b>. Cevap paketi gönderilseydi <code>0x00 0x02</code> olurdu. Klasikte en olası boşluklardan biri bu.", k:true},
+ exp:"arpgonder.c'de <code>packet[20]=0x00; packet[21]=0x01;</code> yazıyor: opcode = <b>1 (request)</b>. Cevap paketi gönderilseydi <code>0x00 0x02</code> olurdu.", k:true},
 {sec:"PAKET",p:6,s:12,q:"ARP isteğinde (request) hangi alan doldurulmaz?",
  o:["Target hardware address (hedef fiziksel adres)","Sender hardware address","Sender protocol address","Target protocol address","Operation"],
  quote:"Target hardware address (For example, 6 bytes for Ethernet) (It is not filled in a request)",
@@ -326,7 +326,7 @@ const Q = [
 {sec:"PAKET",p:7,s:13,q:"ARP kullanım durumlarına göre bir ana bilgisayar (host) BAŞKA bir ağdaki host'a paket göndereceğinde ARP'deki hedef IP adresi (target IP) nedir?",
  o:["Yönlendiricinin (router) IP adresi","IP datagramındaki hedef adres","Kendi IP adresi","Broadcast adresi","0.0.0.0"],
  quote:"Case 2: A host has a packet to send to a host on another network. Target IP address: IP address of a router",
- exp:"Kural: hedef <b>aynı ağdaysa</b> (Case 1 ve 4) → target IP = <b>datagramdaki hedef adres</b>. Hedef <b>başka ağdaysa</b> (Case 2 ve 3) → target IP = <b>yönlendiricinin IP'si</b>, yani MAC'i istenen cihaz bir sonraki atlamadır. Klasikte topoloji verildiğinde bu ayrım önemli: farklı ağdaki PC'ye giderken hedef MAC router'ın MAC'idir.", k:true},
+ exp:"Kural: hedef <b>aynı ağdaysa</b> (Case 1 ve 4) → target IP = <b>datagramdaki hedef adres</b>. Hedef <b>başka ağdaysa</b> (Case 2 ve 3) → target IP = <b>yönlendiricinin IP'si</b>, yani MAC'i istenen cihaz bir sonraki atlamadır. Topoloji verildiğinde bu ayrım önemli: farklı ağdaki PC'ye giderken hedef MAC router'ın MAC'idir.", k:true},
 {sec:"PAKET",p:7,s:13,q:"Bir yönlendirici (router), kendi ağındaki (aynı ağdaki) bir host'a paket göndereceğinde ARP'deki target IP adresi nedir?",
  o:["IP datagramındaki hedef adres (Case 4)","Başka bir yönlendiricinin IP adresi (Case 3)","Kendi IP adresi","FF.FF.FF.FF","Kaynak host'un IP adresi"],
  quote:"Case 4: A router has a packet to send to a host on the same network. Target IP address: Destination address in the IP datagram",
@@ -407,7 +407,7 @@ function card(q){
     <div class="q-top">
       <span class="num">Soru ${q.id + 1}</span>
       <span class="tag">${q.sec}</span>
-      <span class="src">PDF s.${q.p} · Slayt ${q.s}</span>${q.k ? '<span class="kl">Klasiğe de yarar</span>' : ''}
+      <span class="src">PDF s.${q.p} · Slayt ${q.s}</span>${q.k ? '<span class="kl">Kodla ilgili</span>' : ''}
     </div>
     <h3>${esc(q.q)}</h3>
     <div class="opts"></div>`;
