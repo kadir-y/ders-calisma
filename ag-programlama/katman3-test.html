@@ -183,7 +183,7 @@ main { padding-block: 20px 60px; }
   <div class="eyebrow">BSM 451 Ağ Programlama · Hafta 3</div>
   <h1>Katman 3 Protokolleri Testi</h1>
   <p>Sorular "Katman 3 Protokolleri ve Çalışma Yapıları" PDF'inin <strong>her slaytından</strong> sırayla çıkarıldı: IP başlığı, fragmantasyon, IP opsiyonları, kontrol toplamı, IP işletimi, IPv6 ve ICMP. Bir şıkkı seçtiğinde doğru cevap, sorunun geçtiği yer ve kısa bir açıklama açılır.</p>
-  <p>Bu konu <strong>test (60p)</strong> kısmında çıkar, ama klasikteki <strong>icmpgonder.c</strong> ve ping kodlarıyla doğrudan bağlantılı. <span class="kl">Klasiğe de yarar</span> etiketli sorularda, başlık alanlarının koddaki <code>packet[...]</code> baytlarıyla nasıl eşleştiğini açıkladım.</p>
+  <p>Bu konu <strong>icmpgonder.c</strong> ve ping kodlarıyla doğrudan bağlantılı. <span class="kl">Kodla ilgili</span> etiketli sorularda, başlık alanlarının koddaki <code>packet[...]</code> baytlarıyla nasıl eşleştiğini açıkladım.</p>
   <div class="legend">
     <span><b style="font-family:var(--font-mono);color:var(--accent)">PDF s.X · Slayt Y</b> = sorunun geçtiği yer</span>
     <span><mark>sarı vurgu</mark> = PDF'teki ifade</span>
@@ -246,7 +246,7 @@ const Q = [
 {sec:"IP",p:2,s:4,q:"icmpgonder.c kodunda IP başlığının ilk baytı packet[14] = 0x45 yazılmıştır. Bu bayt hangi iki alanı, hangi değerlerle taşır?",
  o:["VER = 4 (IPv4) ve HLEN = 5 (5 × 4 = 20 bayt başlık)","VER = 4 ve TTL = 5","Service type = 0x45","Protocol = 4 ve HLEN = 5","VER = 5 ve HLEN = 4"],
  quote:"VER 4 bits · HLEN 4 bits",
- exp:"İlk bayt iki adet 4 bitlik alandır: üst 4 bit <b>VER = 4</b>, alt 4 bit <b>HLEN = 5</b>. HLEN 4 baytlık kelime cinsindendir, yani 5 × 4 = <b>20 bayt</b> (opsiyonsuz sabit başlık). Klasikte bu bayt boş bırakılırsa cevap <code>0x45</code>.", k:true},
+ exp:"İlk bayt iki adet 4 bitlik alandır: üst 4 bit <b>VER = 4</b>, alt 4 bit <b>HLEN = 5</b>. HLEN 4 baytlık kelime cinsindendir, yani 5 × 4 = <b>20 bayt</b> (opsiyonsuz sabit başlık). Koddaki karşılığı <code>0x45</code>.", k:true},
 {sec:"IP",p:3,s:5,q:"IP datagramının Protocol alanındaki değerlere göre ICMP, TCP ve UDP hangi numaralarla gösterilir?",
  o:["ICMP 1, TCP 6, UDP 17","ICMP 2, TCP 6, UDP 17","ICMP 1, TCP 17, UDP 6","ICMP 6, TCP 1, UDP 89","ICMP 1, TCP 4, UDP 16"],
  quote:"1 ICMP · 2 IGMP · 6 TCP · 17 UDP · 89 OSPF",
@@ -408,7 +408,7 @@ const Q = [
 {sec:"SORGU",p:15,s:29,q:"Echo istek ve echo yanıt mesajları ne için kullanılabilir?",
  o:["IP protokolünün çalışmasını kontrol etmek ve ana bilgisayarın ulaşılabilirliğini test etmek için (ping, traceroute)","Dosya aktarmak için","Yönlendirme tablosunu güncellemek için","Saatleri senkronize etmek için","Tıkanıklığı bildirmek için"],
  quote:"Ana bilgisayarın ulaşılabilirliğini test edebilir (ping , traceroute)",
- exp:"Echo isteğini bir <b>ana bilgisayar veya yönlendirici</b> gönderebilir. İsteği alan cihaz echo-cevap döner. Not: slaytın başlığı \"Hata raporlama mesajları\" olsa da echo, tabloda <b>sorgu</b> mesajı olarak geçiyor. Klasikteki ping_client/ping_server kodları bu mesajlarla çalışır.", k:true},
+ exp:"Echo isteğini bir <b>ana bilgisayar veya yönlendirici</b> gönderebilir. İsteği alan cihaz echo-cevap döner. Not: slaytın başlığı \"Hata raporlama mesajları\" olsa da echo, tabloda <b>sorgu</b> mesajı olarak geçiyor. ping_client/ping_server kodları bu mesajlarla çalışır.", k:true},
 {sec:"SORGU",p:15,s:30,q:"ICMP Zaman damgası (timestamp) istek ve cevap mesajlarının Type değerleri ve içerdikleri zaman damgası alanları nelerdir?",
  o:["13 istek, 14 cevap; Original, Receive ve Transmit timestamp","8 istek, 0 cevap; tek bir zaman damgası","14 istek, 13 cevap; Original ve Receive timestamp","17 istek, 18 cevap; Address mask","15 istek, 16 cevap; Information"],
  quote:"Type 13: request · Type 14: reply · Original timestamp · Receive timestamp · Transmit timestamp",
@@ -481,7 +481,7 @@ function card(q){
     <div class="q-top">
       <span class="num">Soru ${q.id + 1}</span>
       <span class="tag">${q.sec}</span>
-      <span class="src">PDF s.${q.p} · Slayt ${q.s}</span>${q.k ? '<span class="kl">Klasiğe de yarar</span>' : ''}
+      <span class="src">PDF s.${q.p} · Slayt ${q.s}</span>${q.k ? '<span class="kl">Kodla ilgili</span>' : ''}
     </div>
     <h3>${esc(q.q)}</h3>
     <div class="opts"></div>`;

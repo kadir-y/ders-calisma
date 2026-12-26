@@ -183,7 +183,7 @@ main { padding-block: 20px 60px; }
   <div class="eyebrow">BSM 451 Ağ Programlama · Hafta 5</div>
   <h1>Soket Programlama Testi</h1>
   <p>Sorular "Soket Kavramı ve Soket Programlama" PDF'inin <strong>her slaytından</strong> sırayla çıkarıldı: soket kavramı, soket API'si, TCP ve UDP örnekleri, Java soket sınıfları, mesaj oluşturma ve byte dizilimi. Bir şıkkı seçtiğinde doğru cevap, sorunun geçtiği yer ve kısa bir açıklama açılır.</p>
-  <p>Bu konu <strong>test (60p)</strong> kısmında çıkar ama klasik sorudaki TCP istemci-sunucu koduyla da doğrudan bağlantılı. <span class="kl">Klasiğe de yarar</span> etiketli sorular, boşluk doldurmada işine yarayacak satırları içeriyor.</p>
+  <p>Bu konu TCP istemci-sunucu koduyla doğrudan bağlantılı. <span class="kl">Kodla ilgili</span> etiketli sorular, kodda geçen satırları içeriyor.</p>
   <div class="legend">
     <span><b style="font-family:var(--font-mono);color:var(--accent)">PDF s.X · Slayt Y</b> = sorunun geçtiği yer</span>
     <span><mark>sarı vurgu</mark> = PDF'teki ifade</span>
@@ -242,7 +242,7 @@ const Q = [
 {sec:"KAVRAM",p:2,s:4,q:"Ham (raw) paket yapısıyla çalışan soket türü hangisidir?",
  o:["Raw soketler","Akış soketleri","Datagram soketler","Pasif soketler","Dinleme soketleri"],
  quote:"Raw Soketler — Ham paket yapısı",
- exp:"Raw soketlerle taşıma katmanını atlayıp paketi kendin oluşturursun. Klasik sorudaki <b>arpgonder.c</b> ve <b>icmpgonder.c</b> kodları da bu tür soketlerle çalışıyor."},
+ exp:"Raw soketlerle taşıma katmanını atlayıp paketi kendin oluşturursun. <b>arpgonder.c</b> ve <b>icmpgonder.c</b> kodları da bu tür soketlerle çalışıyor."},
 {sec:"KAVRAM",p:3,s:5,q:"Soket kavramının katmanlı gösteriminde, soket tanımlayıcı tablosundaki (descriptor table) bir soket kaydında bulunmayan alan hangisidir?",
  o:["MAC adresi","Family (PF_INET)","Service (SOCK_STREAM)","Local_IP / Remote_IP","Local_Port / Remote_Port"],
  quote:"Family: PF_INET · Service: SOCK_STREAM · Local_IP · Remote_IP · Local_Port · Remote_Port",
@@ -254,7 +254,7 @@ const Q = [
 {sec:"KAVRAM",p:3,s:6,q:"İstemci-sunucu mimarisinde istemcinin bağlantı kurabilmesi için neyi bilmesi gerekir?",
  o:["Sunucunun port ve IP adresini","Sunucunun MAC adresini","Sunucunun işletim sistemini","Diğer istemcilerin adreslerini","Sunucunun dinleme kuyruğu uzunluğunu"],
  quote:"Bağlantıyı başlatır. · Sunucunun port ve IP adresini bilmesi gerekir. · Aktif soket yapısı",
- exp:"Bu yüzden TCP istemci kodunda <code>inet_addr(\"127.0.0.1\")</code> ve <code>htons(PORT)</code> ile sunucunun adresi elle yazılıyor. Klasik soruda topolojideki sunucu IP'si buraya gelir.", k:true},
+ exp:"Bu yüzden TCP istemci kodunda <code>inet_addr(\"127.0.0.1\")</code> ve <code>htons(PORT)</code> ile sunucunun adresi elle yazılıyor. Topolojideki sunucu IP'si buraya gelir.", k:true},
 
 // ───────────── SOKET API ─────────────
 {sec:"API",p:4,s:7,q:"Bir lokal IP ve portu bir sokete bağlayan (ilişkilendiren) soket prosedürü hangisidir?",
@@ -296,7 +296,7 @@ const Q = [
 {sec:"API",p:5,s:10,q:"socket() çağrısında \"güvenilir, çift yönlü, bağlantı tabanlı servis\" için kullanılan type değeri hangisidir?",
  o:["SOCK_STREAM","SOCK_DGRAM","SOCK_RAW","PF_INET","IPPROTO_UDP"],
  quote:"SOCK_STREAM -reliable, 2-way, connection-based service",
- exp:"<b>SOCK_STREAM = TCP</b> (güvenilir, bağlantılı). <b>SOCK_DGRAM = UDP</b> (güvenilmez, bağlantısız, maksimum uzunlukta mesajlar). Klasik soruda TCP kodunda boşluk bırakılırsa buraya <code>SOCK_STREAM</code> yazılır.", k:true},
+ exp:"<b>SOCK_STREAM = TCP</b> (güvenilir, bağlantılı). <b>SOCK_DGRAM = UDP</b> (güvenilmez, bağlantısız, maksimum uzunlukta mesajlar). TCP kodunda <code>SOCK_STREAM</code> kullanılır.", k:true},
 {sec:"API",p:5,s:10,q:"socket() çağrısındaki protocol parametresi genellikle hangi değere ayarlanır ve bu ne anlama gelir?",
  o:["0; varsayılan protokolü kullan","1; TCP kullan","-1; hata","IPPROTO_RAW; ham paket","255; tüm protokoller"],
  quote:"usually set to 0 (i.e., use default protocol)",
@@ -386,7 +386,7 @@ const Q = [
 {sec:"TCP",p:12,s:24,q:"TCP sunucu örneğinde \"Sokete Port atama\" adımında sin_addr.s_addr ve sin_port nasıl atanmıştır?",
  o:["s_addr = htonl(INADDR_ANY); sin_port = htons(echoServPort)","s_addr = inet_addr(echoServIP); sin_port = htonl(echoServPort)","s_addr = htons(INADDR_ANY); sin_port = htonl(echoServPort)","s_addr = INADDR_ANY; sin_port = echoServPort","s_addr = ntohl(INADDR_ANY); sin_port = ntohs(echoServPort)"],
  quote:"htonl(INADDR_ANY); /* Any incoming interface */ · htons(echoServPort); /* Local port */",
- exp:"Kural: <b>IP 32 bit → htonl</b>, <b>port 16 bit → htons</b>. Ardından <code>bind(servSock, (struct sockaddr *) &echoServAddr, sizeof(echoServAddr))</code>. Klasik sorudaki boşluklar büyük ihtimalle burada olur.", k:true},
+ exp:"Kural: <b>IP 32 bit → htonl</b>, <b>port 16 bit → htons</b>. Ardından <code>bind(servSock, (struct sockaddr *) &echoServAddr, sizeof(echoServAddr))</code>.", k:true},
 {sec:"TCP",p:13,s:25,q:"TCP sunucu örneğinde soketin gelen bağlantıları dinlemesi için hangi çağrı yapılmıştır?",
  o:["listen(servSock, MAXPENDING)","accept(servSock, MAXPENDING)","bind(servSock, MAXPENDING)","listen(clientSock, MAXPENDING)","connect(servSock, MAXPENDING)"],
  quote:"/* Mark the socket so it will listen for incoming connections */ if (listen(servSock, MAXPENDING) < 0)",
@@ -552,7 +552,7 @@ const Q = [
 {sec:"MESAJ",p:26,s:52,q:"16 bitlik bir değeri (örneğin port numarası) host sıralamasından ağ sıralamasına çeviren fonksiyon hangisidir?",
  o:["htons","htonl","ntohs","ntohl","inet_addr"],
  quote:"u_short htons(u_short x); · u_long htonl(u_long x);",
- exp:"Ezber kuralı: <b>h</b>ost <b>to</b> <b>n</b>etwork <b>s</b>hort = htons (16 bit, port). <b>l</b>ong = htonl (32 bit, IP). Ters yönleri <b>ntohs / ntohl</b>. Klasik sorudaki <code>servaddr.sin_port = htons(PORT);</code> satırı buna örnek.", k:true},
+ exp:"Ezber kuralı: <b>h</b>ost <b>to</b> <b>n</b>etwork <b>s</b>hort = htons (16 bit, port). <b>l</b>ong = htonl (32 bit, IP). Ters yönleri <b>ntohs / ntohl</b>. TCP kodundaki <code>servaddr.sin_port = htons(PORT);</code> satırı buna örnek.", k:true},
 {sec:"MESAJ",p:26,s:52,q:"htonl/htons gibi dönüşüm rutinleri big-endian kullanan makinelerde ne yapar?",
  o:["Bir şey yapmaz","Byte dizilimini tersine çevirir","Değeri sıfırlar","Değeri ikiye katlar","Hata verir"],
  quote:"Big-endian kullanılan makinelerde, bu rutinler bir şey yapmaz.",
@@ -621,7 +621,7 @@ function card(q){
     <div class="q-top">
       <span class="num">Soru ${q.id + 1}</span>
       <span class="tag">${q.sec}</span>
-      <span class="src">PDF s.${q.p} · Slayt ${q.s}</span>${q.k ? '<span class="kl">Klasiğe de yarar</span>' : ''}
+      <span class="src">PDF s.${q.p} · Slayt ${q.s}</span>${q.k ? '<span class="kl">Kodla ilgili</span>' : ''}
     </div>
     <h3>${esc(q.q)}</h3>
     <div class="opts"></div>`;
