@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Finansal Okuryazarlık Kısa Sınav</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: tek sütun soru kartları, föy sırasıyla; üstte yapışkan ilerleme + filtre çubuğu. Alıntılar fosforlu kalem gibi işaretlenir. */
+:root {
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --ink: #142033;
+  --muted: #5b6779;
+  --line: #d6dde8;
+  --accent: #1d4fc4;
+  --accent-soft: #e3eafb;
+  --mark: #fff0a8;
+  --mark-ink: #3b3000;
+  --ok: #157a46;
+  --ok-soft: #e1f4e9;
+  --bad: #b42318;
+  --bad-soft: #fde7e5;
+  --s1: #1f66d1;
+  --s2: #c2410c;
+  --s3: #0f766e;
+  --s4: #7a3ee0;
+  --s5: #b4235a;
+  --s6: #2f7d32;
+  --s7: #8a6d00;
+  --genel: #5b6779;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1520; --surface: #172030; --ink: #e6ecf5; --muted: #9aa7ba; --line: #2a3546;
+    --accent: #7ea2ff; --accent-soft: #1d2a47; --mark: #4a3f10; --mark-ink: #fff3c4;
+    --ok: #5fd394; --ok-soft: #143325; --bad: #ff8a80; --bad-soft: #3a1a1a;
+    --s1: #6aa4ff; --s2: #ff9a62; --s3: #4fd1c2; --s4: #b896ff; --s5: #ff7fae; --s6: #7bd17f; --s7: #e2c14a; --genel: #9aa7ba;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1520; --surface: #172030; --ink: #e6ecf5; --muted: #9aa7ba; --line: #2a3546;
+  --accent: #7ea2ff; --accent-soft: #1d2a47; --mark: #4a3f10; --mark-ink: #fff3c4;
+  --ok: #5fd394; --ok-soft: #143325; --bad: #ff8a80; --bad-soft: #3a1a1a;
+  --s1: #6aa4ff; --s2: #ff9a62; --s3: #4fd1c2; --s4: #b896ff; --s5: #ff7fae; --s6: #7bd17f; --s7: #e2c14a; --genel: #9aa7ba;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--surface);
+}
+.wrap {
+  max-width: 820px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+header.intro { padding-block: 32px 20px; }
+.eyebrow {
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted);
+}
+h1 {
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(28px, 6vw, 40px);
+  line-height: 1.1; margin: 6px 0 12px; text-wrap: balance; letter-spacing: -0.01em;
+}
+.intro p { margin: 0 0 10px; max-width: 65ch; color: var(--muted); }
+.intro p strong { color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font-size: 14px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend mark { background: var(--mark); color: var(--mark-ink); padding: 0 4px; border-radius: 2px; }
+
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.bar .wrap { padding-block: 10px; display: grid; gap: 10px; }
+.score { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 14px; }
+.score b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; }
+.score .ok b { color: var(--ok); }
+.score .bad b { color: var(--bad); }
+.progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; display: flex; }
+.progress i { display: block; height: 100%; }
+.progress .p-ok { background: var(--ok); }
+.progress .p-bad { background: var(--bad); }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip {
+  font: 500 13px/1 var(--font-body); padding: 7px 11px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.chip:focus-visible, .opt:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+.btn {
+  font: 600 13px/1 var(--font-body); padding: 7px 11px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--line); background: transparent; color: var(--muted);
+}
+.btn:hover { color: var(--ink); border-color: var(--muted); }
+
+main { padding-block: 20px 60px; }
+.section-head {
+  display: flex; align-items: baseline; gap: 10px; margin: 28px 0 12px;
+  font-family: var(--font-display); font-weight: 800; font-size: 22px;
+}
+.section-head small { font: 400 13px var(--font-mono); color: var(--muted); }
+.list { display: grid; gap: 14px; }
+
+.q {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 18px 18px 16px; min-width: 0;
+  border-left: 4px solid var(--sec);
+}
+.q-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
+.num { font: 600 13px var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.tag {
+  font: 600 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
+  color: var(--sec); border: 1px solid currentColor; padding: 4px 6px; border-radius: 4px;
+}
+.src {
+  margin-left: auto; font: 500 12px/1 var(--font-mono); color: var(--accent);
+  background: var(--accent-soft); padding: 5px 8px; border-radius: 4px; white-space: nowrap;
+}
+.q h3 { font: 600 17px/1.45 var(--font-body); margin: 0 0 12px; text-wrap: pretty; }
+.opts { display: grid; gap: 8px; }
+.opt {
+  display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; text-align: left;
+  width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
+  background: transparent; color: var(--ink); font: 400 15px/1.45 var(--font-body); cursor: pointer;
+}
+.opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.opt:disabled { cursor: default; }
+.opt .l {
+  font: 600 13px/22px var(--font-mono); text-align: center; border-radius: 50%;
+  width: 24px; height: 24px; border: 1px solid var(--line); color: var(--muted);
+}
+.opt.is-right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.is-right .l { background: var(--ok); color: var(--surface); border-color: var(--ok); }
+.opt.is-wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.is-wrong .l { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.opt.dim { opacity: .55; }
+
+.fb { margin-top: 14px; display: grid; gap: 10px; }
+.verdict { font: 600 14px var(--font-body); }
+.verdict.ok { color: var(--ok); }
+.verdict.bad { color: var(--bad); }
+.quote {
+  margin: 0; padding: 10px 12px; border-radius: 6px; background: var(--bg);
+  border: 1px dashed var(--line); font-size: 15px;
+}
+.quote .where { display: block; font: 600 12px var(--font-mono); color: var(--accent); margin-bottom: 4px; }
+.quote mark { background: var(--mark); color: var(--mark-ink); padding: 1px 3px; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.exp { margin: 0; font-size: 15px; color: var(--ink); }
+.exp b { font-weight: 600; }
+.steps { padding-left: 22px; display: grid; gap: 3px; font-variant-numeric: tabular-nums; }
+.exp code, .q h3 code, .opt code { font-family: var(--font-mono); font-size: .92em; }
+.empty { text-align: center; color: var(--muted); padding: 40px 0; }
+@media (max-width: 520px) {
+  .src { margin-left: 0; }
+  .q { padding: 14px 14px 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fb { animation: fade .18s ease-out; }
+  @keyframes fade { from { opacity: .3; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
+}
+</style>
+
+<header class="wrap intro">
+  <a href="index.html" style="font:500 13px/1 var(--font-mono);color:var(--accent);text-decoration:none">← Finansal Okuryazarlık</a>
+  <div class="eyebrow" style="margin-top:14px">SAU 751 Finansal Okuryazarlık · Paranın zaman değeri</div>
+  <h1>Kısa Sınav</h1>
+  <p>Sorular kısa sınav hazırlık föyünden. Föyde şık yok; buradaki şıklar çalışma için hazırlandı ve her yanlış şık sık yapılan bir işlem hatasının sonucu. Seçince hatanın ne olduğu, formül ve çözüm adımları açılır.</p>
+  <p><b>BD</b> bugünkü değer, <b>GD</b> gelecekteki değer, <b>i</b> dönem faizi, <b>n</b> dönem sayısı. Hesap makinesi kullan.</p>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="score">
+      <span>Cevaplanan <b id="s-done">0</b>/<b id="s-total">0</b></span>
+      <span class="ok">Doğru <b id="s-ok">0</b></span>
+      <span class="bad">Yanlış <b id="s-bad">0</b></span>
+      <span>Başarı <b id="s-pct">%0</b></span>
+    </div>
+    <div class="progress" aria-hidden="true"><i class="p-ok" id="p-ok"></i><i class="p-bad" id="p-bad"></i></div>
+    <div class="filters" role="toolbar" aria-label="Filtreler">
+      <button class="chip" id="f-all" data-sec="all" aria-pressed="true">Tümü</button>
+      <button class="chip" data-sec="GD" aria-pressed="false">Gelecekteki değer</button>
+      <button class="chip" data-sec="BD" aria-pressed="false">Bugünkü değer</button>
+      <button class="chip" data-sec="SURE" aria-pressed="false">Süre</button>
+      <button class="chip" data-sec="ORAN" aria-pressed="false">Faiz oranı</button>
+      <button class="chip" data-sec="REEL" aria-pressed="false">Reel faiz</button>
+      <span class="sep"></span>
+      <button class="chip" id="f-wrong" data-only="wrong" aria-pressed="false">Yanlışlarım</button>
+      <button class="chip" id="f-blank" data-only="blank" aria-pressed="false">Boşlar</button>
+      <span class="sep"></span>
+      <button class="btn" id="b-reveal">Tüm cevapları göster</button>
+      <button class="btn" id="b-reset">Sıfırla</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="main"></main>
+
+<script>
+// Sorular "FOY-KISA SINAV HAZIRLIK.docx" föyünden birebir; föyde şık ve cevap yok, şıklar bu sayfa için üretildi.
+// o = [şık, bu şıkka götüren hata] (doğru şıkta hata boş), a = doğru şıkkın sırası (0 = A), f = formül, exp = çözüm adımları.
+const Q = [
+{sec:"GD",q:"Bir yatırım fonuna bugün yatırılan 1500 TL, yıllık %30 getiri elde ederse 10 yıl sonra bu yatırım fonunda toplam birikim ne kadar olacaktır? (virgülden sonra 3 basamak alarak en yakın olan cevabı işaretleyiniz)",
+ o:[["6.000 TL","Basit faiz kullanılmış: 1500 × (1 + 10 × 0,30). Getiri her yıl birikimin tamamına işler."],["15.907 TL","Üs 10 yerine 9 alınmış."],["19.179 TL","Bu yalnızca kazanılan getiri; toplam birikime 1500 TL ana para da dahil."],["19.500 TL","1,30'un 10. kuvveti yerine 1,30 × 10 = 13 alınmış."],["20.679 TL",""]],a:4,
+ f:"GD = BD × (1 + i)ⁿ",
+ exp:["BD = 1500, i = 0,30, n = 10","(1,30)¹⁰ = 13,786","GD = 1500 × 13,786 = <b>20.679 TL</b>"]},
+{sec:"BD",q:"5 yıl sonraki 200.000 TL’nin %30 faiz oranından bugünkü değeri nedir?",
+ o:[["33.614 TL","Bölmek yerine her yıl %30 düşülmüş: 200.000 × 0,70⁵. İskonto, (1 + i)ⁿ'e bölmektir."],["41.435 TL","Üs 5 yerine 6 alınmış."],["53.866 TL",""],["70.026 TL","Üs 5 yerine 4 alınmış."],["80.000 TL","Basit faizle iskonto edilmiş: 200.000 / (1 + 5 × 0,30)."]],a:2,
+ f:"BD = GD / (1 + i)ⁿ",
+ exp:["GD = 200.000, i = 0,30, n = 5","(1,30)⁵ = 3,71293","BD = 200.000 / 3,71293 = <b>53.866 TL</b>"]},
+{sec:"SURE",q:"Bugünkü 200.000 TL’nin yıllık %20 faiz oranından 350.000TL’ye ulaşması kaç yıl sürer?",
+ o:[["1,75 yıl","Bu, süre değil büyüme katsayısı: 350.000 / 200.000."],["3,07 yıl",""],["3,75 yıl","Basit faizle bulunmuş: 0,75 / 0,20."],["5,87 yıl","Faiz %20 yerine %10 alınmış."],["8,75 yıl","350.000, bir yıllık faiz olan 40.000'e bölünmüş; hem ana para unutulmuş hem basit faiz kullanılmış."]],a:1,
+ f:"n = ln(GD / BD) / ln(1 + i)",
+ exp:["GD / BD = 350.000 / 200.000 = 1,75","(1,20)ⁿ = 1,75","n = ln 1,75 / ln 1,20 = 0,5596 / 0,1823 = <b>3,07 yıl</b>"]},
+{sec:"REEL",q:"Nominal faiz oranının % 50, enflasyon oranının % 30 olduğu bir ülkede reel faiz oranı nedir?",
+ o:[["%15,38",""],["%20,00","Yalnızca çıkarma yapılmış: 50 − 30. Bu kaba bir yaklaşım; oranlar yüksek olunca hata büyür."],["%66,67","Oranlar (1 + oran) biçimine getirilmeden bölünmüş: 50 / 30 − 1."],["%80,00","İki oran toplanmış."],["%95,00","Bölmek yerine çarpılmış: 1,50 × 1,30 − 1."]],a:0,
+ f:"Reel faiz = (1 + nominal) / (1 + enflasyon) − 1",
+ exp:["(1 + 0,50) / (1 + 0,30) = 1,50 / 1,30 = 1,1538","1,1538 − 1 = 0,1538 → <b>%15,38</b>"]},
+{sec:"BD",q:"5 yıl sonraki 40.000TL'nin % 10 faiz oranından bugünkü değeri nedir?",
+ o:[["20.000 TL","5 × %10 = %50 doğrudan düşülmüş."],["22.579 TL","Üs 5 yerine 6 alınmış."],["23.620 TL","Bölmek yerine her yıl %10 düşülmüş: 40.000 × 0,90⁵."],["24.837 TL",""],["26.667 TL","Basit faizle iskonto edilmiş: 40.000 / 1,50."]],a:3,
+ f:"BD = GD / (1 + i)ⁿ",
+ exp:["GD = 40.000, i = 0,10, n = 5","(1,10)⁵ = 1,61051","BD = 40.000 / 1,61051 = <b>24.837 TL</b>"]},
+{sec:"GD",q:"Yıllık %15 faiz geliri sağlayan bir banka hesabına 100 TL para yatırdınız. İlk 5 yıl süresince faiz oranı %15 düzeyinde sabit kalacak ve sonrasında ise %12'ye düşecektir. Yatırımınızın 15 yıl sonraki değeri kaç TL olur?",
+ o:[["295,00 TL","Basit faiz kullanılmış: 100 + 5 × 15 + 10 × 12."],["547,36 TL","15 yılın tamamına %12 uygulanmış."],["624,70 TL",""],["712,97 TL","Süreler ters: 10 yıl %15, 5 yıl %12 alınmış."],["813,71 TL","15 yılın tamamına %15 uygulanmış; faiz 5. yıldan sonra düşüyor."]],a:2,
+ f:"GD = BD × (1 + i₁)ⁿ¹ × (1 + i₂)ⁿ²",
+ exp:["İlk 5 yıl: 100 × (1,15)⁵ = 201,14 TL","Kalan 15 − 5 = 10 yıl: (1,12)¹⁰ = 3,10585","GD = 201,14 × 3,10585 = <b>624,70 TL</b>"]},
+{sec:"ORAN",q:"1200 TL 'lik bir yatırım 4 yılda 1500 TL' ye ulaşıyorsa, yıllık bileşik faiz oranı nedir?",
+ o:[["%5,00","Kazanç yanlış tutara bölünmüş: 300 / 1500 / 4. Hem taban yanlış hem basit faiz."],["%5,74",""],["%6,25","Basit faiz oranı bulunmuş: %25 / 4."],["%7,72","4 yerine 3. dereceden kök alınmış."],["%25,00","Bu 4 yılın toplam getirisi, yıllık oran değil."]],a:1,
+ f:"i = (GD / BD)^(1/n) − 1",
+ exp:["GD / BD = 1500 / 1200 = 1,25","(1,25)^(1/4) = 1,0574","i = 1,0574 − 1 = 0,0574 → <b>%5,74</b>"]},
+{sec:"SURE",q:"Fiyatı 500 TL olan bir ürünü satın almak istiyorsunuz. Şu anda, banka hesabınızda 400 TL var ve bu banka hesabı size %5 yıllık bileşik faiz ödemekte. Bu ürünü satın alabilmek için kaç yıl beklemeniz gerekmektedir?",
+ o:[["4,57 yıl",""],["5,00 yıl","Basit faizle bulunmuş: eksik 100 TL / yılda 20 TL."],["9,04 yıl","Faiz %5 yerine %2,5 alınmış."],["20,00 yıl","100 / 5 yapılmış; oran tutar gibi kullanılmış."],["25,00 yıl","500, yıllık 20 TL faize bölünmüş; hesaptaki 400 TL unutulmuş."]],a:0,
+ f:"n = ln(GD / BD) / ln(1 + i)",
+ exp:["GD / BD = 500 / 400 = 1,25","(1,05)ⁿ = 1,25","n = ln 1,25 / ln 1,05 = 0,2231 / 0,0488 = <b>4,57 yıl</b>"]},
+{sec:"SURE",q:"Faiz oranının yıllık yüzde 6 ve yıllık bileşik faiz uygulandığını varsayarsak, 2.500 TL 'lik bir yatırımın değerini üç kat artırarak 7.500 TL' ye çıkarmak kaç yıl sürer?",
+ o:[["11,90 yıl","Bu, paranın 2 katına çıkma süresi: ln 2 / ln 1,06."],["16,67 yıl","100 / 6 yapılmış; bu, basit faizle ana para kadar faiz kazanma süresi."],["18,31 yıl","Paydada ln 1,06 yerine 0,06 kullanılmış."],["18,85 yıl",""],["23,79 yıl","4 kat alınmış. 2.500 TL'nin 7.500 TL olması 3 katıdır."]],a:3,
+ f:"n = ln(GD / BD) / ln(1 + i)",
+ exp:["GD / BD = 7.500 / 2.500 = 3","(1,06)ⁿ = 3","n = ln 3 / ln 1,06 = 1,0986 / 0,0583 = <b>18,85 yıl</b>"]},
+{sec:"ORAN",q:"Bir banka, 1.000 TL yatırırsanız ve 65 ay boyunca bu hesapta tutarsanız, bu sürenin sonunda 2.000 TL geri alabileceğinizi ilan ediyor. Aylık bileşik faiz uygulandığını varsayarsak, bankanın ödediği aylık faiz oranı nedir?",
+ o:[["%1,07",""],["%1,54","Basit faiz oranı bulunmuş: %100 / 65."],["%3,08","Kat sayısı 2, faiz %200'müş gibi aya bölünmüş: 200 / 65."],["%12,87","Bu yıllık nominal oran: 12 × %1,0721. Soru aylık oranı istiyor."],["%13,65","Bu yıllık efektif oran: 2^(12/65) − 1. Soru aylık oranı istiyor."]],a:0,
+ f:"i = (GD / BD)^(1/n) − 1",
+ exp:["GD / BD = 2.000 / 1.000 = 2, n = 65 ay (dönem aylık, yıla çevirme)","2^(1/65) = 1,01072","i = 0,01072 → <b>aylık %1,07</b>"]}
+];
+
+const SEC_COLOR = {GD:"var(--s6)",BD:"var(--s1)",SURE:"var(--s4)",ORAN:"var(--s2)",REEL:"var(--s5)"};
+const SEC_NAME = {GD:"Gelecekteki değer",BD:"Bugünkü değer",SURE:"Süre",ORAN:"Faiz oranı",REEL:"Reel faiz"};
+const LETTERS = "ABCDE";
+const KEY = "finans-kisa-v1";
+
+Q.forEach((q, i) => { q.id = i; });
+
+let answers = {};
+try { answers = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { answers = {}; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch (e) {} }
+
+let fSec = "all", fOnly = null, revealAll = false;
+const main = document.getElementById("main");
+
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function render(){
+  main.innerHTML = "";
+  let shown = 0;
+  const list = document.createElement("div"); list.className = "list"; main.appendChild(list);
+  Q.forEach(q => {
+    if (fSec !== "all" && q.sec !== fSec) return;
+    const a = answers[q.id];
+    if (fOnly === "wrong" && !(a !== undefined && a !== q.a)) return;
+    if (fOnly === "blank" && a !== undefined) return;
+    list.appendChild(card(q)); shown++;
+  });
+  if (!shown) main.innerHTML = `<p class="empty">Bu filtrede gösterilecek soru yok.</p>`;
+  stats();
+}
+
+function card(q){
+  const el = document.createElement("article");
+  el.className = "q"; el.style.setProperty("--sec", SEC_COLOR[q.sec]); el.id = "q" + q.id;
+  const a = answers[q.id];
+  const answered = a !== undefined;
+  const open = answered || revealAll;
+  el.innerHTML = `
+    <div class="q-top">
+      <span class="num">Soru ${q.id + 1}</span>
+      <span class="tag">${SEC_NAME[q.sec]}</span>
+    </div>
+    <h3>${esc(q.q)}</h3>
+    <div class="opts"></div>`;
+  const opts = el.querySelector(".opts");
+  q.o.forEach(([text], pos) => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.type = "button"; b.id = `q${q.id}o${pos}`;
+    b.innerHTML = `<span class="l">${LETTERS[pos]}</span><span></span>`;
+    b.lastChild.textContent = text;
+    if (open) {
+      b.disabled = true;
+      if (pos === q.a) b.classList.add("is-right");
+      else if (answered && pos === a) b.classList.add("is-wrong");
+      else b.classList.add("dim");
+    } else {
+      b.addEventListener("click", () => { answers[q.id] = pos; save(); el.replaceWith(card(q)); stats(); });
+    }
+    opts.appendChild(b);
+  });
+  if (open) {
+    const fb = document.createElement("div"); fb.className = "fb";
+    let verdict = "";
+    if (answered) verdict = a === q.a
+      ? `<div class="verdict ok">Doğru. Cevap ${LETTERS[q.a]}.</div>`
+      : `<div class="verdict bad">Yanlış. Doğru cevap ${LETTERS[q.a]}.</div>`;
+    fb.innerHTML = `${verdict}
+      ${answered && a !== q.a ? `<p class="exp why"><b>Bu şık neden yanlış:</b> ${q.o[a][1]}</p>` : ""}
+      <blockquote class="quote"><span class="where">Formül</span><mark>${esc(q.f)}</mark></blockquote>
+      <ol class="exp steps">${q.exp.map(x => `<li>${x}</li>`).join("")}</ol>`;
+    el.appendChild(fb);
+  }
+  return el;
+}
+
+function stats(){
+  const total = Q.length;
+  const done = Q.filter(q => answers[q.id] !== undefined).length;
+  const ok = Q.filter(q => answers[q.id] === q.a).length;
+  const bad = done - ok;
+  document.getElementById("s-total").textContent = total;
+  document.getElementById("s-done").textContent = done;
+  document.getElementById("s-ok").textContent = ok;
+  document.getElementById("s-bad").textContent = bad;
+  document.getElementById("s-pct").textContent = "%" + (done ? Math.round(ok / done * 100) : 0);
+  document.getElementById("p-ok").style.width = (ok / total * 100) + "%";
+  document.getElementById("p-bad").style.width = (bad / total * 100) + "%";
+}
+
+document.querySelectorAll("[data-sec]").forEach(b => b.addEventListener("click", () => {
+  fSec = b.dataset.sec;
+  document.querySelectorAll("[data-sec]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+}));
+document.querySelectorAll("[data-only]").forEach(b => b.addEventListener("click", () => {
+  fOnly = fOnly === b.dataset.only ? null : b.dataset.only;
+  document.querySelectorAll("[data-only]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.only === fOnly)));
+  render();
+}));
+const reveal = document.getElementById("b-reveal");
+reveal.addEventListener("click", () => {
+  revealAll = !revealAll;
+  reveal.textContent = revealAll ? "Cevapları gizle" : "Tüm cevapları göster";
+  render();
+});
+const reset = document.getElementById("b-reset");
+let armed = false;
+reset.addEventListener("click", () => {
+  if (!armed) { armed = true; reset.textContent = "Emin misin? Tekrar bas"; setTimeout(() => { armed = false; reset.textContent = "Sıfırla"; }, 3000); return; }
+  armed = false; reset.textContent = "Sıfırla";
+  answers = {}; save(); revealAll = false; reveal.textContent = "Tüm cevapları göster"; render();
+});
+
+render();
+</script>
+
+</body>
+</html>
