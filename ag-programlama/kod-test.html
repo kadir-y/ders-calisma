@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Kod Testi: Uygulama Katmanı, REST ve SDN</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: tek sütun soru kartları; üstte yapışkan ilerleme + filtre çubuğu. Alıntılar fosforlu kalem gibi işaretlenir. */
+:root {
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --ink: #142033;
+  --muted: #5b6779;
+  --line: #d6dde8;
+  --accent: #1d4fc4;
+  --accent-soft: #e3eafb;
+  --mark: #fff0a8;
+  --mark-ink: #3b3000;
+  --ok: #157a46;
+  --ok-soft: #e1f4e9;
+  --bad: #b42318;
+  --bad-soft: #fde7e5;
+  --s1: #1f66d1;
+  --s2: #c2410c;
+  --s3: #0f766e;
+  --s4: #7a3ee0;
+  --s5: #b4235a;
+  --s6: #2f7d32;
+  --s7: #8a6d00;
+  --genel: #5b6779;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1520; --surface: #172030; --ink: #e6ecf5; --muted: #9aa7ba; --line: #2a3546;
+    --accent: #7ea2ff; --accent-soft: #1d2a47; --mark: #4a3f10; --mark-ink: #fff3c4;
+    --ok: #5fd394; --ok-soft: #143325; --bad: #ff8a80; --bad-soft: #3a1a1a;
+    --s1: #6aa4ff; --s2: #ff9a62; --s3: #4fd1c2; --s4: #b896ff; --s5: #ff7fae; --s6: #7bd17f; --s7: #e2c14a; --genel: #9aa7ba;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1520; --surface: #172030; --ink: #e6ecf5; --muted: #9aa7ba; --line: #2a3546;
+  --accent: #7ea2ff; --accent-soft: #1d2a47; --mark: #4a3f10; --mark-ink: #fff3c4;
+  --ok: #5fd394; --ok-soft: #143325; --bad: #ff8a80; --bad-soft: #3a1a1a;
+  --s1: #6aa4ff; --s2: #ff9a62; --s3: #4fd1c2; --s4: #b896ff; --s5: #ff7fae; --s6: #7bd17f; --s7: #e2c14a; --genel: #9aa7ba;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--surface);
+}
+.wrap {
+  max-width: 820px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+header.intro { padding-block: 32px 20px; }
+.eyebrow {
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted);
+}
+h1 {
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(28px, 6vw, 40px);
+  line-height: 1.1; margin: 6px 0 12px; text-wrap: balance; letter-spacing: -0.01em;
+}
+.intro p { margin: 0 0 10px; max-width: 65ch; color: var(--muted); }
+.intro p strong { color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font-size: 14px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend mark { background: var(--mark); color: var(--mark-ink); padding: 0 4px; border-radius: 2px; }
+
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.bar .wrap { padding-block: 10px; display: grid; gap: 10px; }
+.score { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 14px; }
+.score b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; }
+.score .ok b { color: var(--ok); }
+.score .bad b { color: var(--bad); }
+.progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; display: flex; }
+.progress i { display: block; height: 100%; }
+.progress .p-ok { background: var(--ok); }
+.progress .p-bad { background: var(--bad); }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip {
+  font: 500 13px/1 var(--font-body); padding: 7px 11px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.chip:focus-visible, .opt:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+.btn {
+  font: 600 13px/1 var(--font-body); padding: 7px 11px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--line); background: transparent; color: var(--muted);
+}
+.btn:hover { color: var(--ink); border-color: var(--muted); }
+
+main { padding-block: 20px 60px; }
+.section-head {
+  display: flex; align-items: baseline; gap: 10px; margin: 28px 0 12px;
+  font-family: var(--font-display); font-weight: 800; font-size: 22px;
+}
+.section-head small { font: 400 13px var(--font-mono); color: var(--muted); }
+.list { display: grid; gap: 14px; }
+
+.q {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 18px 18px 16px; min-width: 0;
+  border-left: 4px solid var(--sec);
+}
+.q-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
+.num { font: 600 13px var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.tag {
+  font: 600 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
+  color: var(--sec); border: 1px solid currentColor; padding: 4px 6px; border-radius: 4px;
+}
+.src {
+  margin-left: auto; font: 500 12px/1 var(--font-mono); color: var(--accent);
+  background: var(--accent-soft); padding: 5px 8px; border-radius: 4px; white-space: nowrap;
+}
+.q h3 { font: 600 17px/1.45 var(--font-body); margin: 0 0 12px; text-wrap: pretty; }
+.opts { display: grid; gap: 8px; }
+.opt {
+  display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; text-align: left;
+  width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
+  background: transparent; color: var(--ink); font: 400 15px/1.45 var(--font-body); cursor: pointer;
+}
+.opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.opt:disabled { cursor: default; }
+.opt .l {
+  font: 600 13px/22px var(--font-mono); text-align: center; border-radius: 50%;
+  width: 24px; height: 24px; border: 1px solid var(--line); color: var(--muted);
+}
+.opt.is-right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.is-right .l { background: var(--ok); color: var(--surface); border-color: var(--ok); }
+.opt.is-wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.is-wrong .l { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.opt.dim { opacity: .55; }
+
+.fb { margin-top: 14px; display: grid; gap: 10px; }
+.verdict { font: 600 14px var(--font-body); }
+.verdict.ok { color: var(--ok); }
+.verdict.bad { color: var(--bad); }
+.quote {
+  margin: 0; padding: 10px 12px; border-radius: 6px; background: var(--bg);
+  border: 1px dashed var(--line); font-size: 15px;
+}
+.quote .where { display: block; font: 600 12px var(--font-mono); color: var(--accent); margin-bottom: 4px; }
+.quote mark { background: var(--mark); color: var(--mark-ink); padding: 1px 3px; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.exp { margin: 0; font-size: 15px; color: var(--ink); }
+.exp b { font-weight: 600; }
+.exp code, .q h3 code, .opt code { font-family: var(--font-mono); font-size: .92em; }
+.code {
+  margin: 0 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); overflow: hidden;
+}
+.code .fn { font: 600 12px/1 var(--font-mono); color: var(--muted); padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.code pre { margin: 0; padding: 8px 0; overflow-x: auto; font: 13px/1.6 var(--font-mono); tab-size: 4; }
+.code .in { display: inline-block; min-width: 100%; }
+.code .ln { display: block; padding-right: 14px; white-space: pre; }
+.code .ln i { display: inline-block; width: 3.4em; padding-right: 1em; text-align: right; font-style: normal; color: var(--muted); user-select: none; }
+.code .ln.hl { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.code .gap { color: var(--muted); }
+.code .blank { display: inline-block; width: 7em; height: 1.25em; vertical-align: text-bottom; border: 1.5px dashed var(--accent); border-radius: 4px; background: var(--surface); }
+.code mark { background: var(--mark); color: var(--mark-ink); border-radius: 2px; padding: 0 2px; }
+.opt.mono > span:last-child { font: 14px/1.55 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.opt > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.fb .code { margin: 0; }
+.empty { text-align: center; color: var(--muted); padding: 40px 0; }
+@media (max-width: 520px) {
+  .src { margin-left: 0; }
+  .q { padding: 14px 14px 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fb { animation: fade .18s ease-out; }
+  @keyframes fade { from { opacity: .3; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
+}
+</style>
+
+<header class="wrap intro">
+  <div class="eyebrow">BSM 451 Ağ Programlama · Kodlar</div>
+  <h1>Kod Testi: Uygulama Katmanı, REST ve SDN</h1>
+  <p>Hocanın verdiği 7 koddan şıklı sorular: FTP sunucu ve istemci, SMTP, SNMP, HTTP, REST API (C#) ve SDN (Mininet). Kod parçaları dosyalardan satır numarasıyla birebir alındı. Bir şıkkı seçince doğru cevap ve kısa açıklaması açılır.</p>
+  <div class="legend">
+    <span><b style="color:var(--accent)">Mavi satır</b> = sorudaki işaretli satır</span>
+    <span><mark>sarı vurgu</mark> = boşluğa gelen kod</span>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="score">
+      <span>Cevaplanan <b id="s-done">0</b>/<b id="s-total">0</b></span>
+      <span class="ok">Doğru <b id="s-ok">0</b></span>
+      <span class="bad">Yanlış <b id="s-bad">0</b></span>
+      <span>Başarı <b id="s-pct">%0</b></span>
+    </div>
+    <div class="progress" aria-hidden="true"><i class="p-ok" id="p-ok"></i><i class="p-bad" id="p-bad"></i></div>
+    <div class="filters" role="toolbar" aria-label="Filtreler">
+      <button class="chip" id="f-all" data-sec="all" aria-pressed="true">Tümü</button>
+      <button class="chip" data-sec="FTP" aria-pressed="false">Dosya (FTP)</button>
+      <button class="chip" data-sec="SMTP" aria-pressed="false">SMTP</button>
+      <button class="chip" data-sec="SNMP" aria-pressed="false">SNMP</button>
+      <button class="chip" data-sec="HTTP" aria-pressed="false">HTTP</button>
+      <button class="chip" data-sec="REST" aria-pressed="false">REST API</button>
+      <button class="chip" data-sec="SDN" aria-pressed="false">SDN</button>
+      <button class="chip" data-sec="KARMA" aria-pressed="false">Karışık</button>
+      <span class="sep"></span>
+      <button class="chip" id="f-wrong" data-only="wrong" aria-pressed="false">Yanlışlarım</button>
+      <button class="chip" id="f-blank" data-only="blank" aria-pressed="false">Boşlar</button>
+      <span class="sep"></span>
+      <button class="btn" id="b-reveal">Tüm cevapları göster</button>
+      <button class="btn" id="b-reset">Sıfırla</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="main"></main>
+
+<script>
+const SRC = {"fs": {"n": "1-ftp_server.java", "l": ["import java.io.BufferedInputStream;", "import java.io.BufferedOutputStream;", "import java.io.File;", "import java.io.FileInputStream;", "import java.io.FileOutputStream;", "import java.io.InputStream;", "import java.io.OutputStream;", "import java.net.ServerSocket;", "import java.net.Socket;", "", "public class FileServer {", "    public static void main(String[] args) throws Exception {", "        // create socket", "        ServerSocket servsock = new ServerSocket(13267);", "        while (true) {", "            System.out.println(\"Waiting...\");", "", "            Socket sock = servsock.accept();", "            System.out.println(\"Accepted connection : \" + sock);", "            OutputStream os = sock.getOutputStream();", "            //new FileServer().send(os);", "            InputStream is = sock.getInputStream();", "            new FileServer().receiveFile(is);", "            sock.close();", "        }", "    }", "", "    public void send(OutputStream os) throws Exception {", "        // sendfile", "        File myFile = new File(\"/home/nilesh/opt/eclipse/about.html\");", "        byte[] mybytearray = new byte[(int) myFile.length() + 1];", "        FileInputStream fis = new FileInputStream(myFile);", "        BufferedInputStream bis = new BufferedInputStream(fis);", "        bis.read(mybytearray, 0, mybytearray.length);", "        System.out.println(\"Sending...\");", "        os.write(mybytearray, 0, mybytearray.length);", "        os.flush();", "    }", "", "    public void receiveFile(InputStream is) throws Exception {", "        int filesize = 6022386;", "        int bytesRead;", "        int current = 0;", "        byte[] mybytearray = new byte[filesize];", "", "        FileOutputStream fos = new FileOutputStream(\"def\");", "        BufferedOutputStream bos = new BufferedOutputStream(fos);", "        bytesRead = is.read(mybytearray, 0, mybytearray.length);", "        current = bytesRead;", "", "        do {", "            bytesRead = is.read(mybytearray, current,", "                    (mybytearray.length - current));", "            if (bytesRead >= 0)", "                current += bytesRead;", "        } while (bytesRead > -1);", "", "        bos.write(mybytearray, 0, current);", "        bos.flush();", "        bos.close();", "    }", "}"]}, "fc": {"n": "1-ftp_client.java", "l": ["import java.io.BufferedInputStream;", "import java.io.BufferedOutputStream;", "import java.io.File;", "import java.io.FileInputStream;", "import java.io.FileOutputStream;", "import java.io.InputStream;", "import java.io.OutputStream;", "import java.net.Socket;", "", "public class FileClient {", "    public static void main(String[] args) throws Exception {", "", "        long start = System.currentTimeMillis();", "", "        // localhost for testing", "        Socket sock = new Socket(\"127.0.0.1\", 13267);", "        System.out.println(\"Connecting...\");", "        InputStream is = sock.getInputStream();", "        // receive file", "        new FileClient().receiveFile(is);", "        OutputStream os = sock.getOutputStream();", "        //new FileClient().send(os);", "        long end = System.currentTimeMillis();", "        System.out.println(end - start);", "", "        sock.close();", "    }", "", "", "    public void send(OutputStream os) throws Exception {", "        // sendfile", "        File myFile = new File(\"/home/nilesh/opt/eclipse/about.html\");", "        byte[] mybytearray = new byte[(int) myFile.length() + 1];", "        FileInputStream fis = new FileInputStream(myFile);", "        BufferedInputStream bis = new BufferedInputStream(fis);", "        bis.read(mybytearray, 0, mybytearray.length);", "        System.out.println(\"Sending...\");", "        os.write(mybytearray, 0, mybytearray.length);", "        os.flush();", "    }", "", "    public void receiveFile(InputStream is) throws Exception {", "        int filesize = 6022386;", "        int bytesRead;", "        int current = 0;", "        byte[] mybytearray = new byte[filesize];", "", "        FileOutputStream fos = new FileOutputStream(\"def\");", "        BufferedOutputStream bos = new BufferedOutputStream(fos);", "        bytesRead = is.read(mybytearray, 0, mybytearray.length);", "        current = bytesRead;", "", "        do {", "            bytesRead = is.read(mybytearray, current,", "                    (mybytearray.length - current));", "            if (bytesRead >= 0)", "                current += bytesRead;", "        } while (bytesRead > -1);", "", "        bos.write(mybytearray, 0, current);", "        bos.flush();", "        bos.close();", "    }", "}"]}, "sm": {"n": "2-smtp_client.java", "l": ["import java.net.*;", "import java.io.*;", "", "", "public class SmtpClient {", "", "    public static void main(String[] args) {", "", "        String hostname = \"smtp.gmail.com\";", "        int port = 25;", "", "        try (Socket socket = new Socket(hostname, port)) {", "", "            InputStream input = socket.getInputStream();", "", "            OutputStream output = socket.getOutputStream();", "            PrintWriter writer = new PrintWriter(output, true);", "", "            BufferedReader reader = new BufferedReader(new InputStreamReader(input));", "", "            String line = reader.readLine();", "            System.out.println(line);", "", "            writer.println(\"helo \" + hostname);", "", "            line = reader.readLine();", "            System.out.println(line);", "", "            writer.println(\"quit\");", "            line = reader.readLine();", "            System.out.println(line);", "", "        } catch (UnknownHostException ex) {", "", "            System.out.println(\"Server not found: \" + ex.getMessage());", "", "        } catch (IOException ex) {", "", "            System.out.println(\"I/O error: \" + ex.getMessage());", "        }", "    }", "}"]}, "sn": {"n": "3-snmp_client.java", "l": ["", "package snmpmanager;", "import java.io.IOException;", "import org.snmp4j.CommunityTarget;", "import org.snmp4j.PDU;", "import org.snmp4j.Snmp;", "import org.snmp4j.Target;", "import org.snmp4j.TransportMapping;", "import org.snmp4j.event.ResponseEvent;", "import org.snmp4j.mp.SnmpConstants;", "import org.snmp4j.smi.Address;", "import org.snmp4j.smi.GenericAddress;", "import org.snmp4j.smi.OID;", "import org.snmp4j.smi.OctetString;", "import org.snmp4j.smi.VariableBinding;", "import org.snmp4j.transport.DefaultUdpTransportMapping;", "", "", "", "", "public class SNMPManager {", "", "    Snmp snmp=null;", "    String adress=null;", "", "    public SNMPManager(String add)", "    {", "    adress=add;", "    }", "", "    public static void main(String[] args) throws Exception {", "", "     SNMPManager client=new SNMPManager(\"demo.snmplabs.com/161\");", "     client.start();", "", "     String sysDescr=client.getAsString(new OID(\".1.3.6.1.2.1.1.1.0\"));", "     System.out.println(sysDescr);", "    }", "     private void start() throws IOException", "     {", "     TransportMapping transport=new DefaultUdpTransportMapping();", "     snmp=new Snmp(transport);", "     transport.listen();", "     }", "", "     public String getAsString(OID oid) throws IOException", "     {", "     ResponseEvent event=get(new OID[]{oid});", "     return event.getResponse().get(0).getVariable().toString();", "     }", "", "     public ResponseEvent get(OID oids[])throws IOException", "     {", "         PDU pdu=new PDU();", "         for (OID oid:oids)", "         {", "         pdu.add(new VariableBinding(oid));", "         }", "     pdu.setType(PDU.GET);", "     ResponseEvent event=snmp.send(pdu, getTarget(),null);", "     if (event!=null)", "     {", "     return event;", "     }", "     throw new RuntimeException(\"Timeout hatası\");", "     }", "", "    private Target getTarget()", "    {", "    Address targetAddress=GenericAddress.parse(adress);", "    CommunityTarget target=new CommunityTarget();", "    target.setCommunity(new OctetString(\"public\"));", "    target.setAddress(targetAddress);", "    target.setRetries(2);", "    target.setTimeout(1500);", "    target.setVersion(SnmpConstants.version1);", "    return target;", "", "    }", "", "", "}", "", "", ""]}, "ht": {"n": "4-http_client.java", "l": ["", "package httpistemcisi;", "import java.net.*;", "import java.io.*;", "import java.util.logging.Level;", "import java.util.logging.Logger;", "", "public class HTTPistemcisi", "{", "", "", "    public static void main(String[] args)", "    {", "", "        try", "        {", "        URL url=new URL(\"https:\\\\www.sakarya.edu.tr\");", "", "", "        String hostname=url.getHost();", "        int port=80;", "", "        Socket socket = new Socket(hostname, port);", "", "", "            OutputStream output = socket.getOutputStream();", "            PrintWriter writer = new PrintWriter(output, true);", "", "            writer.println(\"HEAD \" + url.getPath() + \" HTTP/1.1\");", "            writer.println(\"Host: \" + hostname);", "            writer.println(\"User-Agent: Simple Http Client\");", "            writer.println(\"Accept: text/html\");", "            writer.println(\"Accept-Language: en-US\");", "            writer.println(\"Connection: close\");", "            writer.println();", "", "            InputStream input = socket.getInputStream();", "", "            BufferedReader reader = new BufferedReader(new InputStreamReader(input));", "", "            String line;", "", "            while ((line = reader.readLine()) != null) {", "                System.out.println(line);", "            }", "", "", "        } catch(Exception e){System.out.println(e);}", "", "", "    }", "", "}", ""]}, "re": {"n": "RestApi_Ornegi.cs", "l": ["using System;", "using System.Collections.Generic;", "using System.IO;", "using System.Linq;", "using System.Net;", "using System.Text;", "using System.Threading.Tasks;", "", "namespace LogToplamaServis.IsKatmani", "{", "    public enum httpVerb", "    {", "        GET,", "        POST,", "        PUT,", "        DELETE", "    }", "    public class restClient", "    {", "        public string endPoint { get; set; }", "        public httpVerb httpMethod { get; set; }", "", "        public restClient()", "        {", "            endPoint = string.Empty;", "            httpMethod = httpVerb.GET;", "        }", "", "        //OPC Sunucusuna Rest isteği atmak için fonksiyon", "", "        public string makeRequest()", "        {", "            string strResponseValue = string.Empty;", "", "            HttpWebRequest request = (HttpWebRequest)WebRequest.Create(endPoint);", "", "            request.Method = httpMethod.ToString();", "", "            using (HttpWebResponse response = (HttpWebResponse)request.GetResponse())", "            {", "                if (response.StatusCode != HttpStatusCode.OK)", "                {", "                    throw new ApplicationException(\"Hata kodu:\" + response.StatusCode);", "                }", "", "                using (Stream responseStream = response.GetResponseStream())", "                {", "                    if (responseStream != null)", "                    {", "                        using (StreamReader reader = new StreamReader(responseStream))", "                        {", "                            strResponseValue = reader.ReadToEnd();", "                        }", "                    }", "                }", "            }", "            return strResponseValue;", "        }", "", "        //OPC Sunucusundan dönen json formatındaki cevapları pars etmek için", "", "        public string stringParsing(string cevap)", "        {", "            string[] parcalar;", "            parcalar = cevap.Split(':');", "            string value_ham = parcalar[5];", "            string value = value_ham.Substring(0, value_ham.Length - 4);", "            return value;", "        }", "    }", "}", ""]}, "sd": {"n": "SDN_ornek.py", "l": ["#!/usr/bin/python", "#7 kavşaklı bir şehir merkezi modellemesi yapılmıştır. Her kavşakta 6 adet düğüm", "# 4 adet trafik lambası+1 adet trafik sunucusu+1 adet e_levha", "", "try:", "    import sys", "    import os", "    #import MySQLdb", "    from mininet.net import Mininet", "    from mininet.node import Controller, RemoteController, OVSKernelSwitch, UserSwitch", "    from mininet.cli import CLI", "    from mininet.log import setLogLevel, info", "    from mininet.link import Link, TCLink", "    from time import sleep", "", "except ImportError, err:", "    import sys", "    print >> sys.stderr, err", "    sys.exit(1)", "", "", "def deneme():", "", "    #kavsak_id = 1", "", "", "    n=6", "    CONTROLLER_IP='192.168.30.133'", "", "    net = Mininet( controller=RemoteController, link=TCLink, switch=OVSKernelSwitch )", "", "    c0= net.addController( 'c0',", "                      controller=RemoteController,", "                      ip=CONTROLLER_IP )", "", "    #Switchleri tanimlama", "", "    yenicami_sw = net.addSwitch( 's1', mac='00:00:00:00:00:01' )", "    bulvar_sw = net.addSwitch( 's2', mac='00:00:00:00:00:02' )", "    orhancami_sw = net.addSwitch( 's3', mac='00:00:00:00:00:03' )", "    gecit_sw = net.addSwitch( 's4', mac='00:00:00:00:00:04' )", "    askeriye_sw = net.addSwitch( 's5', mac='00:00:00:00:00:05' )", "    hastane_sw = net.addSwitch( 's6', mac='00:00:00:00:00:06' )", "    sgk_sw = net.addSwitch( 's7', mac='00:00:00:00:00:07' )", "    merkez_sw = net.addSwitch( 's8', mac='00:00:00:00:00:08' )", "", "    host = net.addHost('fuzzymodel', mac='00:00:00:00:00:82', ip='10.0.0.82' )", "    net.addLink(host, merkez_sw)", "", "", "", "    #Her switch icin 6 host olusturma ve ilgili switche baglama", "", "", "    for a in range(n):", "            host = net.addHost('yenicami%s' % (a + 1), mac='00:00:00:00:00:1%s' % (a + 1), ip='10.0.0.1%s/8' % (a + 1) )", "            net.addLink(host, yenicami_sw)", "", "    for a in range(n):", "            host = net.addHost('orhancami%s' % (a + 1), mac='00:00:00:00:00:2%s' % (a + 1), ip='10.0.0.2%s/8' % (a + 1) )", "            net.addLink(host, bulvar_sw)", "", "    for a in range(n):", "            host = net.addHost('bulvar%s' % (a + 1), mac='00:00:00:00:00:3%s' % (a + 1), ip='10.0.0.3%s/8' % (a + 1) )", "            net.addLink(host, orhancami_sw)", "", "    for a in range(n):", "            host = net.addHost('gecit%s' % (a + 1), mac='00:00:00:00:00:4%s' % (a + 1), ip='10.0.0.4%s/8' % (a + 1) )", "            net.addLink(host, gecit_sw)", "", "    for a in range(n):", "            host = net.addHost('askeriye%s' % (a + 1), mac='00:00:00:00:00:5%s' % (a + 1), ip='10.0.0.5%s/8' % (a + 1) )", "            net.addLink(host, askeriye_sw)", "", "    for a in range(n):", "            host = net.addHost('sgk%s' % (a + 1), mac='00:00:00:00:00:6%s' % (a + 1), ip='10.0.0.6%s/8' % (a + 1) )", "            net.addLink(host, hastane_sw)", "", "    for a in range(n):", "            host = net.addHost('hastane%s' % (a + 1), mac='00:00:00:00:00:7%s' % (a + 1), ip='10.0.0.7%s/8' % (a + 1) )", "            net.addLink(host, sgk_sw)", "", "    #h1 = net.get('h1')", "", "", "    #Switchleri birbirleriyle bağlama", "", "    net.addLink(merkez_sw, yenicami_sw)", "    net.addLink(merkez_sw, bulvar_sw)", "    net.addLink(merkez_sw, orhancami_sw)", "    net.addLink(yenicami_sw, bulvar_sw)", "    net.addLink(yenicami_sw, gecit_sw)", "    net.addLink(yenicami_sw, hastane_sw)", "    net.addLink(orhancami_sw, bulvar_sw)", "    net.addLink(orhancami_sw, gecit_sw)", "    net.addLink(bulvar_sw, gecit_sw)", "    net.addLink(gecit_sw, askeriye_sw)", "    net.addLink(askeriye_sw, hastane_sw)", "    net.addLink(askeriye_sw, sgk_sw)", "    net.addLink(hastane_sw, sgk_sw)", "", "", "", "    net.build()", "", "    #Switchleri kontrolurda baslatma", "", "    yenicami_sw.start( [c0] )", "    bulvar_sw.start( [c0] )", "    orhancami_sw.start( [c0] )", "    gecit_sw.start( [c0] )", "    askeriye_sw.start( [c0] )", "    hastane_sw.start( [c0] )", "    sgk_sw.start( [c0] )", "    merkez_sw.start( [c0] )", "", "", "    c0.start()", "", "    #h1.cmdPrint('python Desktop/parser.py Desktop/makale/500/output-tripinfos_500.xml h1-eth0')", "    #h1.cmd('sleep 5')", "", "    CLI( net )", "    net.stop()", "", "", "", "if __name__ == '__main__':", "    setLogLevel( 'info' )", "    deneme()", ""]}};
+
+// Kod testi soruları. Sayfayı build-kod-test.py üretir; kod parçaları dosyadan satır numarasıyla alınır.
+// f: dosya anahtarı (build-kod-test.py FILES) · c: gösterilen satırlar [baş, son] ya da [dosya, baş, son]
+// b: [satır, metin] boşluk bırakılan yer, cevaptan sonra dolar · h: işaretli satırlar · ah: cevaptan sonra işaretlenen satırlar
+// o[0] her zaman doğru cevap · m:1 şıklar kod yazı tipiyle · gizli:1 dosya adı cevaba kadar gizli · `x` kod, **x** kalın
+const Q = [
+// ───────────── FTP ─────────────
+{sec:"FTP",f:"fs",c:[[14,16]],b:[14,"new ServerSocket(13267)"],m:1,q:"Dosya sunucusu 13267 portunu dinleyecek. Boşluğa ne gelmelidir?",
+ o:["new ServerSocket(13267)","new Socket(13267)","new Socket(\"127.0.0.1\", 13267)","new DatagramSocket(13267)","ServerSocket.accept(13267)"],
+ exp:"Sunucu tarafında portu açıp dinleyen sınıf `ServerSocket`'tir. `Socket(\"127.0.0.1\", 13267)` istemcinin yazdığı satırdır, `DatagramSocket` ise UDP içindir."},
+{sec:"FTP",f:"fs",c:[[14,20]],b:[18,"accept()"],m:1,q:"Gelen istemci bağlantısını kabul edip `Socket` döndüren metot hangisidir?",
+ o:["accept()","listen()","connect()","receive()","getInputStream()"],
+ exp:"Java'da `listen()` çağrısı yoktur, dinlemeyi `ServerSocket` kurucusu başlatır. `receive()` UDP'deki `DatagramSocket` metodudur."},
+{sec:"FTP",f:"fs",c:[[14,20]],h:[18],q:"Hiçbir istemci bağlanmamışken program işaretli satıra gelirse ne olur?",
+ o:["Bir istemci bağlanana kadar bu satırda bekler","`sock` değişkenine `null` atanır ve devam eder","`IOException` fırlatır ve program kapanır","`while` döngüsünün başına dönüp tekrar \"Waiting...\" yazar","1 saniye bekleyip zaman aşımına uğrar"],
+ exp:"`accept()` bloklayan bir çağrıdır. Ekranda bir kez \"Waiting...\" görünür, bağlantı gelince \"Accepted connection\" satırına geçilir."},
+{sec:"FTP",f:"fs",c:[[14,25]],h:[15],q:"`while (true)` kaldırılıp gövdesi bir kez çalışacak şekilde bırakılırsa ne değişir?",
+ o:["Sunucu tek bir istemciye hizmet verip kapanır","Sunucu hiçbir bağlantıyı kabul edemez","Aynı anda birden çok istemciye hizmet verir","`accept()` artık beklemez","Hiçbir şey değişmez, `accept()` zaten döngülüdür"],
+ exp:"Döngü, bir istemcinin işi bitince (`sock.close()`) yeniden `accept()`'e dönülmesini sağlar."},
+{sec:"FTP",f:"fs",c:[[14,25]],q:"Sunucu birinci istemcinin dosyasını alırken ikinci bir istemci bağlanırsa ne olur?",
+ o:["İkinci istemci, birincinin işi bitene kadar sırada bekler","İkisine de aynı anda hizmet verilir","Birinci istemcinin bağlantısı kesilir","İkinci istemci için yeni bir iş parçacığı açılır","Sunucu port çakışması hatası verir"],
+ exp:"Kodda `Thread` yok: her şey tek akışta çalışıyor. Aynı anda birden çok istemci için `accept()`'ten sonra soketi yeni bir iş parçacığına vermek gerekir (`TCPSunucu.java`'daki gibi)."},
+{sec:"FTP",f:"fc",c:[[13,20]],ah:[16],m:1,q:"Sunucu programı 10.0.0.5 adresli başka bir makineye taşındı. İstemcide 16. satır nasıl olmalıdır?",
+ o:["Socket sock = new Socket(\"10.0.0.5\", 13267);","Socket sock = new Socket(13267, \"10.0.0.5\");","ServerSocket sock = new ServerSocket(13267);","Socket sock = new Socket(\"127.0.0.1\", 10005);","Socket sock = servsock.accept(\"10.0.0.5\");"],
+ exp:"`Socket(adres, port)`: önce sunucunun adresi, sonra portu. `127.0.0.1` yalnızca iki program aynı bilgisayardayken çalışır."},
+{sec:"FTP",f:"fs",c:[[20,24],["fc",18,26]],h:[],q:"İki program bu haliyle çalıştırılırsa ne olur?",
+ o:["Bağlantı kurulur ama iki taraf da okumada bekler, dosya gitmez","Bağlantı kurulur, dosya sunucudan istemciye gider ve ikisi de kapanır","Bağlantı kurulur, dosya istemciden sunucuya gider","İstemci bağlanamaz, çünkü port numaraları farklıdır","İki taraf da aynı anda birbirine dosya gönderir"],
+ exp:"İki tarafta da `send(os)` satırı yorumda, `receiveFile(is)` açık. Herkes karşıdan veri beklediği için kimse göndermez."},
+{sec:"FTP",f:"fs",c:[[20,24],["fc",18,26]],q:"Dosyanın **sunucudan istemciye** gitmesi için hangi değişiklik yapılmalıdır?",
+ o:["Sunucuda `send(os)` açılır, `receiveFile(is)` yoruma alınır","İstemcide `send(os)` açılır, `receiveFile(is)` yoruma alınır","İki tarafta da `receiveFile(is)` yoruma alınır","İki tarafta da `send(os)` açılır, `receiveFile(is)` kalır","Sunucudaki `sock.close()` satırı silinir"],
+ exp:"Gönderen taraf `send`, alan taraf `receiveFile` çağırır. İstemcide `receiveFile` zaten açık. Sunucu göndermeyi bitirip soketi kapatınca istemcinin okuma döngüsü de biter."},
+{sec:"FTP",f:"fs",c:[[30,37]],b:[32,"new FileInputStream(myFile)"],m:1,q:"`send` metodu diskteki dosyayı okuyup sokete yazar. Boşluğa ne gelmelidir?",
+ o:["new FileInputStream(myFile)","new FileOutputStream(myFile)","new BufferedOutputStream(myFile)","sock.getInputStream()","new Socket(myFile)"],
+ exp:"Dosyadan **okunuyor**, o yüzden giriş akışı: `FileInputStream`. Alan taraftaki `receiveFile` ise dosyaya yazdığı için `FileOutputStream` kullanır."},
+{sec:"FTP",f:"fs",c:[[30,37]],h:[31],q:"`about.html` tam 1000 bayt ise `os.write` sokete kaç bayt yazar?",
+ o:["1001","1000","999","1024","6022386"],
+ exp:"Dizi `myFile.length() + 1` boyunda açılıyor ve `mybytearray.length` kadar yazılıyor. Son bayt 0 olur, karşıda dosya 1 bayt büyük çıkar."},
+{sec:"FTP",f:"fs",c:[[48,56]],b:[56,"bytesRead > -1"],m:1,q:"Dosya bitene kadar okumaya devam eden döngünün koşulu hangisidir?",
+ o:["bytesRead > -1","bytesRead == -1","current > -1","filesize > 0","is != null"],
+ exp:"`read()` akış bitince **-1** döndürür. `current > -1`, `filesize > 0` ve `is != null` hep doğru kalacağı için döngü bitmezdi."},
+{sec:"FTP",f:"fs",c:[[48,56]],h:[52],q:"İşaretli `is.read(...)` çağrısının -1 döndürmesi ne anlama gelir?",
+ o:["Karşı taraf göndermeyi bitirip bağlantıyı kapattı","Ağda bir bayt kayboldu, yeniden istenmesi gerekir","Tampon dizi doldu, yeni veri sığmıyor","Karşıdan henüz veri gelmedi, beklenmeli","Dosya diskte bulunamadı"],
+ exp:"-1 \"akışın sonu\" demektir. Veri henüz gelmediyse `read()` -1 döndürmez, bekler."},
+{sec:"FTP",f:"fs",c:[[48,56]],h:[52,53],q:"İşaretli çağrıda ikinci parametre olan `current` ne işe yarar?",
+ o:["Gelen baytların dizide yazılmaya başlanacağı yeri verir","Bu çağrıda okunacak en fazla bayt sayısını belirler","Alınacak dosyanın toplam boyutunu bayt olarak verir","Bağlantının port numarasını verir","Kaç kez okuma yapıldığını sayar"],
+ exp:"`read(dizi, başlangıç, uzunluk)`. Her parça bir öncekinin bittiği yere yazılır. En fazla bayt sayısı üçüncü parametredir: `mybytearray.length - current`."},
+{sec:"FTP",f:"fs",c:[[48,58]],q:"`read()` çağrıları sırayla 1000, 500, 250 ve -1 döndürürse 58. satır dosyaya kaç bayt yazar?",
+ o:["1750","1749","750","1000","6022386"],
+ ah:[49,55,58],
+ exp:"`current` önce 1000 olur, döngüde 500 ve 250 eklenir: 1750. -1 gelince `if (bytesRead >= 0)` sağlanmaz, eklenmez."},
+{sec:"FTP",f:"fs",c:[[41,47]],h:[46],q:"İşaretli satırdaki `\"def\"` nedir?",
+ o:["Alınan verinin kaydedileceği dosyanın adı","Karşıdan istenecek dosyanın adı","Varsayılan (default) tampon boyutu","Bağlantının kullanıcı adı","Dosyanın karakter kodlaması"],
+ exp:"`FileOutputStream(\"def\")` programın çalıştığı klasörde `def` adlı dosyayı açar. Karşı taraf dosya adını göndermediği için ad burada sabit yazılmış."},
+{sec:"FTP",f:"fc",c:[[13,24]],q:"İstemcinin son satırda ekrana yazdığı sayı nedir?",ah:[13,23,24],
+ o:["Bağlanma ve dosyayı alma süresi (milisaniye)","Alınıp diske yazılan dosyanın boyutu (bayt)","Dosyanın ortalama aktarım hızı (bayt/saniye)","Bağlantının açık kaldığı süre (saniye)","Bağlanılan port numarası"],
+ exp:"`System.currentTimeMillis()` başta ve sonda alınıp farkı yazdırılıyor."},
+{sec:"FTP",f:"fs",c:[[14,24]],q:"Bu örnek, gerçek FTP protokolünden hangi yönüyle ayrılır?",
+ o:["Tek bağlantıdan ham dosya baytı yollar, `USER`, `RETR` gibi komutlar yoktur","Dosyayı UDP datagramları halinde yollar, FTP ise TCP kullanır","Dosyayı göndermeden önce şifreler, FTP ise açık gönderir","Yalnızca metin dosyası gönderebilir","Kontrol ve veri için iki ayrı bağlantı açar, FTP tek bağlantı kullanır"],
+ exp:"FTP'de komutlar 21, aktif kipte veri 20 numaralı porttan gider. Buradaki kod ise 13267'de tek bir TCP soketidir. İki ayrı bağlantı açan bu kod değil, gerçek FTP'dir."},
+
+// ───────────── SMTP ─────────────
+{sec:"SMTP",f:"sm",c:[[9,12]],b:[10,"25"],m:1,q:"SMTP istemcisi hangi porta bağlanır?",
+ o:["25","21","80","110","161"],
+ exp:"SMTP **25**. Diğerleri: 21 FTP, 80 HTTP, 110 POP3, 161 SNMP."},
+{sec:"SMTP",f:"sm",c:[[12,12]],h:[12],q:"Soketin `try (...)` parantezi içinde açılmasının yararı nedir?",
+ o:["Blok bitince ya da hata çıkınca soket kendiliğinden kapanır","Bağlantı kurulamazsa birkaç kez otomatik yeniden denenir","Bağlantı şifreli (TLS) olarak açılır","`catch` yazmaya gerek kalmaz","Soket ayrı bir iş parçacığında çalışır"],
+ exp:"Buna try-with-resources denir. Bu yüzden kodda `socket.close()` satırı yok."},
+{sec:"SMTP",f:"sm",c:[[16,24]],h:[17],q:"`PrintWriter`'ın ikinci parametresi olan `true` ne sağlar?",
+ o:["Her `println` çağrısında verinin hemen gönderilmesini","Yazılan satırların var olan dosyanın sonuna eklenmesini","Verinin gönderilmeden önce şifrelenmesini","Her satırdan sonra sunucudan yanıt beklenmesini","Satırların büyük harfe çevrilmesini"],
+ exp:"Otomatik flush. `true` yazılmazsa komut tamponda kalır, sunucuya ulaşmaz ve program yanıt beklerken takılır. O durumda her komuttan sonra `writer.flush()` gerekir."},
+{sec:"SMTP",f:"sm",c:[[14,22]],b:[19,"InputStreamReader"],m:1,q:"Soketten gelen baytları karaktere çeviren sınıf hangisidir?",
+ o:["InputStreamReader","OutputStreamWriter","BufferedInputStream","PrintWriter","FileReader"],
+ exp:"Zincir: `InputStream` (bayt) → `InputStreamReader` (karakter) → `BufferedReader` (satır, `readLine()`)."},
+{sec:"SMTP",f:"sm",c:[[16,27]],h:[21],q:"Program hiçbir komut göndermeden önce neden bir satır okuyor?",
+ o:["Bağlantı kurulunca önce sunucu karşılama satırı (220) gönderir","Sunucunun IP adresini DNS'ten öğrenmek için","Komutlardan önce klavyeden kullanıcı adını almak için","`readLine()` bağlantıyı başlatan ilk komut olduğu için","Önceki bağlantıdan kalan veriyi tampondan temizlemek için"],
+ exp:"SMTP'de ilk sözü sunucu söyler. HTTP'de tersidir: önce istemci isteğini gönderir."},
+{sec:"SMTP",f:"sm",c:[[21,31]],b:[24,"helo"],m:1,q:"SMTP istemcisinin kendini tanıttığı ilk komut hangisidir?",
+ o:["helo","user","get","head","connect"],
+ exp:"`HELO` (genişletilmiş sürümü `EHLO`). `USER` POP3 ve FTP'de, `GET` ve `HEAD` HTTP'de geçer."},
+{sec:"SMTP",f:"sm",c:[[21,31]],h:[21,26,30],q:"Her şey yolunda giderse işaretli üç okumada sırasıyla hangi yanıt kodları gelir?",
+ o:["220, 250, 221","250, 220, 221","200, 250, 404","220, 354, 250","221, 250, 220"],
+ exp:"**220** sunucu hazır, **250** komut (HELO) kabul edildi, **221** bağlantı kapatılıyor (QUIT). 354, `DATA` komutunun yanıtıdır."},
+{sec:"SMTP",f:"sm",c:[[21,31]],q:"Bu program çalıştığında bir e-posta gönderilmiş olur mu?",
+ o:["Hayır, yalnızca `HELO` ve `QUIT` gönderiliyor","Evet, `helo` komutu boş bir e-posta gönderir","Evet, `quit` komutu yazılan postayı yollar","Hayır, çünkü SMTP yalnızca posta almaya yarar","Evet, posta `hostname` adresine gider"],
+ exp:"Posta için arada `MAIL FROM`, `RCPT TO` ve `DATA` komutları gerekir. Program yalnızca sunucuyla tanışıp çıkıyor."},
+{sec:"SMTP",f:"sm",c:[[9,12],[33,40]],q:"`hostname` var olmayan bir sunucu adıyla değiştirilirse program ne yazdırır?",ah:[33,35],
+ o:["`Server not found: ...`","`I/O error: ...`","`220 ...`","`null`","Hiçbir şey yazmaz, sonsuza kadar bekler"],
+ exp:"Ad DNS'te çözülemeyince `UnknownHostException` oluşur, ilk `catch` yakalar."},
+{sec:"SMTP",f:"sm",c:[[9,12],[33,40]],q:"Sunucu adı doğru çözülüyor ama 25 numaralı port bağlantıyı reddediyor. Hangi blok çalışır?",ah:[37,39],
+ o:["`catch (IOException ex)`","`catch (UnknownHostException ex)`","İki `catch` bloğu da sırayla","Hiçbiri, `socket` `null` olur","`try` bloğu baştan çalışır"],
+ exp:"Bağlantı reddi `ConnectException`'dır, o da bir `IOException`'dır. `UnknownHostException` da `IOException`'dan türediği için özel olan **önce** yazılmış."},
+
+// ───────────── SNMP ─────────────
+{sec:"SNMP",f:"sn",c:[[33,37]],b:[33,"161"],m:1,q:"SNMP ajanına sorgu göndermek için hangi port yazılmalıdır?",
+ o:["161","162","25","80","13267"],
+ exp:"Ajan sorguları **161**'de dinler. **162** ters yön içindir: ajanın yöneticiye kendiliğinden yolladığı trap mesajları."},
+{sec:"SNMP",f:"sn",c:[[39,44]],b:[41,"DefaultUdpTransportMapping()"],m:1,q:"SNMP'nin standart taşıma protokolüne uygun olarak boşluğa ne gelmelidir?",
+ o:["DefaultUdpTransportMapping()","DefaultTcpTransportMapping()","ServerSocket(161)","Socket(adress, 161)","CommunityTarget()"],
+ exp:"SNMP **UDP** üzerinde çalışır. Bu yüzden kodda zaman aşımı ve tekrar sayısı elle ayarlanıyor: UDP kaybolan paketi kendisi yeniden göndermez."},
+{sec:"SNMP",f:"sn",c:[[39,44]],h:[43],q:"İşaretli satır silinirse ne olur?",
+ o:["Ajanın yanıtı alınamaz, istek zaman aşımına uğrar","İstek TCP üzerinden gönderilir","Program derlenmez","Yanıt gelir ama şifreli olur","Hiçbir şey değişmez"],
+ exp:"`transport.listen()` gelen UDP paketlerini dinlemeyi başlatır. İstek gitse bile yanıtı okuyacak kimse olmaz."},
+{sec:"SNMP",f:"sn",c:[[36,36]],b:[36,"sysDescr"],q:"`.1.3.6.1.2.1.1.1.0` OID'i cihazın hangi bilgisini verir?",
+ o:["Sistem tanımı (`sysDescr`)","Çalışma süresi (`sysUpTime`)","Cihaz adı (`sysName`)","Arayüz sayısı (`ifNumber`)","Yönetici iletişim bilgisi (`sysContact`)"],
+ exp:"`1.3.6.1.2.1` MIB-2, sonraki `.1` system grubu, `.1` sysDescr. Sondaki `.0` tek değerli (skaler) nesneyi gösterir. sysUpTime `.1.3.0`, sysName `.1.5.0` ile biter."},
+{sec:"SNMP",f:"sn",c:[[52,60]],b:[59,"PDU.GET"],m:1,q:"Verilen OID'in değerini doğrudan okumak için PDU tipi ne olmalıdır?",
+ o:["PDU.GET","PDU.SET","PDU.TRAP","PDU.GETNEXT","PDU.RESPONSE"],
+ exp:"`SET` değer yazar, `GETNEXT` ağaçta bir **sonraki** nesneyi okur, `TRAP` ajanın kendiliğinden gönderdiği bildirimdir, `RESPONSE` ajanın yanıtıdır."},
+{sec:"SNMP",f:"sn",c:[[54,60]],h:[57],q:"İşaretli satır ne yapar?",
+ o:["Sorulacak OID'i istek paketine ekler","Gelen yanıttaki değeri okur","Ajanın adresini pakete yazar","OID'in değerini ajanda değiştirir","Paketi ağa gönderir"],
+ exp:"`VariableBinding` bir OID-değer çiftidir. İstekte yalnız OID doludur, değeri ajan yanıtta doldurur. Paketi gönderen satır `snmp.send(...)`."},
+{sec:"SNMP",f:"sn",c:[[68,77]],h:[72],q:"İşaretli satırdaki `\"public\"` nedir?",
+ o:["Ajanın kabul ettiği topluluk adı, parola yerine geçer","Metodun Java'daki erişim belirleyicisi","Sorgulanan OID'in MIB ağacındaki adı","Ajanın internetteki genel (public) IP adresi","İletilen paketin şifreleme anahtarı"],
+ exp:"SNMPv1 ve v2c'de kimlik denetimi bu topluluk adıyla yapılır ve ağda **açık metin** gider. `public` yaygın salt okuma varsayılanıdır."},
+{sec:"SNMP",f:"sn",c:[[68,77]],h:[74,75],q:"Ajan hiç yanıt vermezse istek toplam yaklaşık ne kadar sonra zaman aşımına uğrar?",
+ o:["4500 ms","3000 ms","1500 ms","1502 ms","750 ms"],
+ exp:"İlk deneme + 2 tekrar = 3 deneme. 3 × 1500 ms = 4500 ms. `setRetries` ilk denemeyi saymaz, tuzak cevap 3000 ms."},
+{sec:"SNMP",f:"sn",c:[[46,50]],h:[49],q:"İşaretli satırdaki `get(0)` neyi döndürür?",
+ o:["Yanıt paketindeki ilk OID-değer çiftini","OID numarasının 0. basamağını","Yanıt veren ilk ajanın IP adresini","Hata kodunu (0 = hata yok)","Ajana gönderilen isteği"],
+ exp:"Zincir: `getResponse()` yanıt PDU'su → `get(0)` ilk `VariableBinding` → `getVariable()` değeri → `toString()` metin."},
+{sec:"SNMP",f:"sn",c:[[33,37]],q:"Bu programın SNMP mimarisindeki rolü nedir?",
+ o:["Yönetici (manager): ajana sorgu gönderir","Ajan (agent): 161 portundan gelen sorguları yanıtlar","Trap alıcısı: 162 portunu dinler","MIB sunucusu: OID ağacını dağıtır","Vekil (proxy): sorguları başka ajana aktarır"],
+ exp:"Sınıfın adı da `SNMPManager`. Ajan, `demo.snmplabs.com` adresindeki cihazda çalışıyor."},
+{sec:"SNMP",f:"sn",c:[[33,37],[46,48],[59,60]],q:"Programda metotlar hangi sırayla çağrılır?",m:1,ah:[34,36,48,60],
+ o:["start → getAsString → get → getTarget","getTarget → start → get → getAsString","get → getTarget → start → getAsString","start → getTarget → getAsString → get","getAsString → start → getTarget → get"],
+ exp:"`main` önce `start()` ile dinlemeyi açar, sonra `getAsString` → `get`. `getTarget()`, `snmp.send(...)` parametresi hazırlanırken çağrılır."},
+
+// ───────────── HTTP ─────────────
+{sec:"HTTP",f:"ht",c:[[17,23]],h:[17],m:1,q:"İşaretli satırda adres hatalı yazılmış, program siteye bağlanamıyor. Doğrusu hangisidir?",
+ o:["new URL(\"https://www.sakarya.edu.tr\")","new URL(\"https:\\www.sakarya.edu.tr\")","new URL(\"www.sakarya.edu.tr\")","new URL(\"https.www.sakarya.edu.tr\")","new URL(\"www.sakarya.edu.tr:https\")"],
+ exp:"Java metninde `\\\\` tek ters bölü demektir, adres `https:\\www...` olur. `//` olmadığı için `getHost()` **boş** döner ve soket kendi bilgisayarına (localhost) bağlanmaya çalışır. Hocanın dosyasında satır bu haliyle duruyor."},
+{sec:"HTTP",f:"ht",c:[[17,23]],h:[20],m:1,q:"Adres `https://www.sakarya.edu.tr` olarak düzeltilirse `url.getHost()` ne döndürür?",
+ o:["www.sakarya.edu.tr","https://www.sakarya.edu.tr","sakarya.edu.tr","https","/"],
+ exp:"`getHost()` yalnız sunucu adını verir, `Socket` da bunu ister. Protokol için `getProtocol()`, yol için `getPath()` vardır."},
+{sec:"HTTP",f:"ht",c:[[29,35]],b:[29,"HEAD"],m:1,q:"Sayfanın içeriğini değil, **yalnızca başlıklarını** isteyen metot hangisidir?",
+ o:["HEAD","GET","POST","PUT","OPTIONS"],
+ exp:"`GET` aynı başlıkların yanında gövdeyi (HTML) de getirir. `OPTIONS` sunucunun desteklediği metotları sorar."},
+{sec:"HTTP",f:"ht",c:[[29,35],[43,45]],q:"29. satırdaki `HEAD` yerine `GET` yazılırsa çıktıda ne değişir?",ah:[29],
+ o:["Durum satırı ve başlıklardan sonra yanıtın gövdesi de yazdırılır","Yalnızca yanıtın gövdesi yazdırılır, başlıklar artık görünmez","Çıktı aynı kalır, iki metot arasında fark yoktur","Sunucu 405 hatası verir, başka satır yazdırılmaz","Yalnızca durum satırı yazdırılır"],
+ exp:"Döngü soketten gelen her satırı yazdırıyor. HEAD yanıtında gövde olmadığı için yalnız durum satırı ve başlıklar görünür."},
+{sec:"HTTP",f:"ht",c:[[29,43]],h:[35],q:"İşaretli boş `println()` satırı silinirse ne olur?",
+ o:["Sunucu başlıkların bittiğini anlamaz, isteğin devamını bekler","Sunucu isteği HTTP/1.0 olarak işler","Yalnızca çıktıda bir boş satır eksilir","`Connection: close` başlığı yok sayılır ama yanıt gelir","Program derlenmez"],
+ exp:"HTTP isteğinde başlıkların sonunu **boş satır** belirler. Sunucu beklerken istemci de `readLine()`'da bekler."},
+{sec:"HTTP",f:"ht",c:[[29,35]],b:[30,"Host"],m:1,q:"HTTP/1.1'de gönderilmesi **zorunlu** olan başlık hangisidir?",
+ o:["Host","Accept","Cookie","Server","Referer"],
+ exp:"Aynı IP'de birden çok site bulunabilir, sunucu hangisinin istendiğini `Host` başlığından anlar. Eksikse 400 Bad Request döner. `Server` ise yanıt başlığıdır."},
+{sec:"HTTP",f:"ht",c:[[29,45]],h:[34],q:"İşaretli başlık, 43. satırdaki döngünün bitmesini nasıl sağlar?",
+ o:["Sunucu yanıttan sonra bağlantıyı kapatır, `readLine()` `null` döner","Sunucu yanıtın sonuna `close` yazan ek bir satır koyar, döngü onu arar","İstemcinin soketi isteği gönderir göndermez kapanır","Sunucu yanıtı tek satırda gönderir","`readLine()` için zaman aşımı süresi koyar"],
+ exp:"HTTP/1.1'de bağlantı varsayılan olarak açık kalır (keep-alive). Başlık olmasaydı döngü, sunucu bağlantıyı kendiliğinden kapatana kadar beklerdi."},
+{sec:"HTTP",f:"ht",c:[[37,45]],b:[43,"null"],m:1,q:"Yanıtın sonuna kadar okuyan döngüde boşluğa ne gelmelidir?",
+ o:["null","\"\"","-1","0","false"],
+ exp:"`readLine()` akış bitince `null` döndürür. `-1` bayt okuyan `read()` içindir. `\"\"` ise boş satırdır, bağlantının bittiği anlamına gelmez."},
+{sec:"HTTP",f:"ht",c:[[20,30]],h:[29],m:1,q:"Adres `https://www.sakarya.edu.tr` (sonunda `/` yok) ise işaretli satır sokete ne yazar?",
+ o:["HEAD  HTTP/1.1","HEAD / HTTP/1.1","HEAD www.sakarya.edu.tr HTTP/1.1","HEAD https://www.sakarya.edu.tr HTTP/1.1","HEAD null HTTP/1.1"],
+ exp:"Adreste yol olmadığı için `getPath()` boş metin döndürür, araya bir şey yazılmaz. Geçerli istek `HEAD / HTTP/1.1` olmalıdır, bunun için adresin sonuna `/` eklenir."},
+{sec:"HTTP",f:"ht",c:[[17,27]],h:[21,23],q:"Aynı istek siteye **HTTPS** ile gönderilmek istenirse ne değişmelidir?",
+ o:["Port 443 olmalı ve düz `Socket` yerine `SSLSocket` kullanılmalı","Yalnızca port 443 yapılmalı, `Socket` şifrelemeyi kendisi başlatır","`Socket` yerine `DatagramSocket` kullanılmalı","`HTTP/1.1` yerine `HTTPS/1.1` yazılmalı","Bir şey değişmez, adres zaten `https` ile başlıyor"],
+ exp:"`URL` nesnesinden burada yalnız ad ve yol alınıyor, protokolün bir etkisi yok. Düz `Socket` şifreleme yapmaz, TLS el sıkışması gerekir."},
+
+// ───────────── REST ─────────────
+{sec:"REST",f:"re",c:[[11,27]],q:"`new restClient()` ile nesne oluşturulup yalnızca `endPoint` verilirse istek hangi metotla gider?",ah:[26],
+ o:["GET","POST","PUT","DELETE","Metot seçilmediği için hata verir"],
+ exp:"Kurucu metot `httpMethod = httpVerb.GET` atıyor. Başka metot için isteği göndermeden önce `httpMethod` değiştirilir."},
+{sec:"REST",f:"re",c:[[33,39]],b:[35,"WebRequest.Create(endPoint)"],m:1,q:"Verilen adres için istek nesnesini oluşturan ifade hangisidir?",
+ o:["WebRequest.Create(endPoint)","request.GetResponse()","new StreamReader(endPoint)","WebRequest.Send(endPoint)","new HttpWebResponse(endPoint)"],
+ exp:"`Create` genel bir `WebRequest` döndürür, bu yüzden başında `(HttpWebRequest)` dönüşümü var. Bu satırda henüz istek gönderilmez."},
+{sec:"REST",f:"re",c:[[33,39]],b:[37,"request.Method"],m:1,q:"İsteğin GET, POST gibi türünü belirleyen özellik hangisidir?",
+ o:["request.Method","request.StatusCode","request.ContentType","request.Timeout","request.RequestUri"],
+ exp:"`request.Method` metin ister. `httpMethod` bir enum olduğu için `ToString()` ile `\"GET\"` gibi bir metne çevriliyor."},
+{sec:"REST",f:"re",c:[[35,53]],m:1,q:"İsteği sunucuya gönderip yanıtı alan ifade hangisidir?",ah:[39],
+ o:["request.GetResponse()","WebRequest.Create(endPoint)","httpMethod.ToString()","response.GetResponseStream()","reader.ReadToEnd()"],
+ exp:"`Create` yalnız nesneyi hazırlar. `GetResponseStream()` ve `ReadToEnd()` ise gelen yanıtın gövdesini okur."},
+{sec:"REST",f:"re",c:[[39,44]],b:[41,"HttpStatusCode.OK"],m:1,q:"İstek **başarısızsa** hata fırlatılıyor. Boşluğa ne gelmelidir?",
+ o:["HttpStatusCode.OK","HttpStatusCode.NotFound","HttpStatusCode.BadRequest","httpVerb.GET","null"],
+ exp:"Koşul \"durum kodu 200 OK **değilse**\". `NotFound` yazılsaydı başarılı yanıtlar da hata sayılırdı."},
+{sec:"REST",f:"re",c:[[39,44]],h:[41,43],q:"POST isteğine sunucu **201 Created** yanıtı verirse bu kod ne yapar?",
+ o:["Başarılı olduğu halde \"Hata kodu:Created\" hatası fırlatır","Yanıtı normal şekilde okuyup döndürür","Boş metin döndürür","İsteği GET ile yeniden gönderir","\"Hata kodu:404\" hatası fırlatır"],
+ exp:"Kod yalnız 200 OK'i kabul ediyor, 201 de bir başarı kodu olsa bile `!= OK` sağlanır. `StatusCode` bir enum olduğu için metinde sayı değil adı görünür."},
+{sec:"REST",f:"re",c:[[46,57]],b:[52,"ReadToEnd()"],m:1,q:"Yanıtın **tamamını** tek seferde metin olarak okuyan metot hangisidir?",
+ o:["ReadToEnd()","ReadLine()","Read()","Close()","GetResponse()"],
+ exp:"`ReadLine()` yalnız ilk satırı, `Read()` tek karakteri okur."},
+{sec:"REST",f:"re",c:[[39,56]],h:[39,46,50],q:"İşaretli satırlardaki `using (...)` ne sağlar?",
+ o:["Blok bitince yanıtın ve akışların kendiliğinden kapatılmasını","Bloğun ihtiyaç duyduğu kütüphanenin dosyaya eklenmesini","Bloğun ayrı bir iş parçacığında çalışmasını","Hata çıkarsa bloğun baştan çalışmasını","Yanıtın önbelleğe alınmasını"],
+ exp:"Java'daki `try (Socket socket = ...)` yapısının C# karşılığı. Dosyanın başındaki `using System;` satırlarıyla aynı kelime ama işi farklı."},
+{sec:"REST",f:"re",c:[[62,69]],h:[65,66],m:1,q:"`cevap` değeri `A:B:C:D:E:F:G` ise `value_ham` ne olur?",
+ o:["F","E","G","D:E","A:B:C:D:E"],
+ exp:"`Split(':')` metni `:` işaretlerinden böler. İndis 0'dan başlar: A=0, B=1, C=2, D=3, E=4, **F=5**."},
+{sec:"REST",f:"re",c:[[62,69]],h:[67],m:1,q:"`value_ham` değeri `42.5\"}]}` ise metot ne döndürür?",
+ o:["42.5","42.5\"","\"}]}","42","5\"}]}"],
+ exp:"`Substring(0, uzunluk - 4)` sondaki 4 karakteri (`\"}]}`) atar. JSON'u böyle elle parçalamak kırılgandır, yanıtın biçimi değişirse yanlış yeri keser."},
+{sec:"REST",f:"re",c:[[11,17]],m:1,q:"Sunucuda **var olan** bir kaydı güncellemek için `httpMethod`'a hangisi atanır?",
+ o:["httpVerb.PUT","httpVerb.GET","httpVerb.POST","httpVerb.DELETE","httpVerb.UPDATE"],
+ exp:"GET okur, POST yeni kayıt ekler, PUT günceller, DELETE siler. `UPDATE` SQL komutudur, enum'da da HTTP'de de yoktur."},
+
+// ───────────── SDN ─────────────
+{sec:"SDN",f:"sd",c:[[28,30]],b:[30,"RemoteController"],m:1,q:"Kontrolör Mininet'in dışında, ayrı bir makinede çalışıyor. Boşluğa ne gelmelidir?",
+ o:["RemoteController","Controller","OVSKernelSwitch","TCLink","CLI"],
+ exp:"`Controller` Mininet'in aynı makinede kendisinin başlattığı kontrolördür. `RemoteController` ise `ip` ile verilen adresteki çalışan kontrolöre bağlanır."},
+{sec:"SDN",f:"sd",c:[[27,28],[30,34]],h:[32,33,34],q:"İşaretli satırlara göre kontrolör nerededir?",
+ o:["192.168.30.133 adresindeki makinede","10.0.0.82 adresli `fuzzymodel` host'unda","`merkez_sw` anahtarının içinde","Programın çalıştığı makinede, 127.0.0.1'de","Her anahtarın kendi içinde"],
+ exp:"SDN'de kontrol düzlemi anahtarlardan ayrılmıştır. Anahtarlar kurallarını bu adresteki kontrolörden alır."},
+{sec:"SDN",f:"sd",c:[[30,30]],h:[30],q:"`link=TCLink` seçilmesi neye olanak verir?",
+ o:["Bağlantılara bant genişliği, gecikme ve kayıp oranı verilebilmesine","Bağlantılardan yalnızca TCP trafiğinin geçirilmesine","Anahtarlar arası trafiğin şifrelenmesine","Kontrolöre uzaktan bağlanılmasına","Anahtarların birbirini otomatik bulmasına"],
+ exp:"TC, Linux'un trafik kontrol aracı (traffic control). Örneğin `net.addLink(a, b, bw=10, delay='5ms', loss=1)`. Bu kodda bağlantılara böyle bir değer verilmemiş."},
+{sec:"SDN",f:"sd",c:[[27,27],[38,48],[55,57]],q:"55-57. satırlardaki döngü 7 kavşak için tekrarlanıyor (`merkez_sw` için yok). Ağda toplam kaç **host** vardır?",ah:[27,47,55],
+ o:["43","42","48","49","8"],
+ exp:"7 kavşak × 6 host = 42, bir de `merkez_sw`'ye bağlı `fuzzymodel` = **43**. Anahtar sayısı ise 8."},
+{sec:"SDN",f:"sd",c:[[27,27],[55,57]],h:[55,56],q:"İşaretli döngü hangi host'ları oluşturur?",
+ o:["`yenicami1` … `yenicami6`","`yenicami0` … `yenicami5`","`yenicami0` … `yenicami6`","`yenicami1` … `yenicami7`","Altı kez aynı adla `yenicami`"],
+ exp:"`range(6)` 0, 1, 2, 3, 4, 5 verir. Ada `a + 1` yazıldığı için numaralar 1'den 6'ya gider."},
+{sec:"SDN",f:"sd",c:[[27,27],[67,69]],h:[68],m:1,q:"`gecit3` host'unun IP adresi nedir?",
+ o:["10.0.0.43/8","10.0.0.42/8","10.0.0.34/8","10.0.0.3/8","10.0.4.3/8"],
+ exp:"`'10.0.0.4%s/8' % (a + 1)`: `gecit3` için a = 2, `%s` yerine 3 gelir → 10.0.0.4**3**. MAC adresi de aynı mantıkla `00:00:00:00:00:43`."},
+{sec:"SDN",f:"sd",c:[[38,40],[59,65]],m:1,q:"`orhancami3` host'u hangi anahtara bağlanıyor?",ah:[60,61],
+ o:["bulvar_sw","orhancami_sw","yenicami_sw","merkez_sw","gecit_sw"],
+ exp:"Dikkat: 61. satırda `orhancami` host'ları `bulvar_sw`'ye, 65. satırda `bulvar` host'ları `orhancami_sw`'ye bağlanmış. Ada göre değil `addLink` satırına göre cevapla. Aynı çaprazlık `sgk` ve `hastane`'de de var."},
+{sec:"SDN",f:"sd",c:[[67,69]],h:[68],m:1,q:"IP adresinin sonundaki `/8` hangi alt ağ maskesidir?",
+ o:["255.0.0.0","255.255.255.0","255.255.0.0","255.255.255.248","0.0.0.255"],
+ exp:"İlk 8 bit ağ kısmıdır. Bütün host'lar 10.0.0.x olduğu için hepsi aynı ağdadır, aralarında yönlendirici gerekmez."},
+{sec:"SDN",f:"sd",c:[[47,48],[88,100]],m:1,q:"Hangisi `merkez_sw` anahtarına **doğrudan bağlı değildir**?",ah:[48,88,89,90],
+ o:["gecit_sw","yenicami_sw","bulvar_sw","orhancami_sw","fuzzymodel"],
+ exp:"`merkez_sw`'nin geçtiği `addLink` satırları: 48 (`fuzzymodel`), 88, 89 ve 90. `gecit_sw` ona yenicami, orhancami ya da bulvar üzerinden ulaşır."},
+{sec:"SDN",f:"sd",c:[[88,100]],m:1,q:"`yenicami_sw`'den `sgk_sw`'ye giden **en kısa** yol hangisidir?",ah:[93,100],
+ o:["yenicami_sw → hastane_sw → sgk_sw","yenicami_sw → gecit_sw → askeriye_sw → sgk_sw","yenicami_sw → merkez_sw → sgk_sw","yenicami_sw → bulvar_sw → sgk_sw","yenicami_sw → sgk_sw"],
+ exp:"`sgk_sw` yalnız `askeriye_sw` ve `hastane_sw`'ye bağlı. gecit → askeriye yolu da var ama bir adım daha uzun. Diğer üç şıkta kodda olmayan bağlantı geçiyor."},
+{sec:"SDN",f:"sd",c:[[32,34],[104,110]],h:[108],q:"İşaretli satır ne yapar?",
+ o:["`yenicami_sw` anahtarını başlatıp `c0` kontrolörüne bağlar","`c0` kontrolörünü çalıştırıp bütün anahtarlara tanıtır","`yenicami_sw` ile `c0` arasına yeni bir host ekler","`yenicami_sw`'nin akış tablosunu siler","`yenicami_sw`'ye bağlı host'ları çalıştırır"],
+ exp:"Liste (`[c0]`) verilmesinin nedeni, bir anahtarın birden çok kontrolöre bağlanabilmesi. Kontrolörün kendisini `c0.start()` başlatır."},
+{sec:"SDN",f:"sd",c:[[118,124]],b:[123,"CLI( net )"],m:1,q:"Ağ kurulduktan sonra `mininet>` komut satırını açan satır hangisidir?",
+ o:["CLI( net )","net.build()","net.addHost( 'cli' )","setLogLevel( 'info' )","info( net )"],
+ exp:"Burada `pingall`, `h1 ping h2`, `links` gibi komutlar yazılır."},
+{sec:"SDN",f:"sd",c:[[118,124]],h:[124],q:"İşaretli satır ne zaman çalışır?",
+ o:["Kullanıcı Mininet komut satırından çıkınca","Ağ başlatılır başlatılmaz","Kontrolör bağlantısı kopunca","İlk ping tamamlanınca","Hiçbir zaman, `CLI` programı sonlandırır"],
+ exp:"`CLI( net )` kullanıcı `exit` yazana kadar bekler. Sonra `net.stop()` anahtarları, bağlantıları ve host'ları temizler."},
+{sec:"SDN",f:"sd",c:[[5,19]],h:[16,18],q:"Bu dosya **Python 3** ile çalıştırılırsa ne olur?",
+ o:["Söz dizimi hatası verir, kod Python 2 için yazılmış","Sorunsuz çalışır, iki sürüm arasında fark yoktur","Yalnızca `import` satırları atlanır","Ağ kurulur ama kontrolör bağlanmaz","Uyarı verir ama çalışmaya devam eder"],
+ exp:"`except ImportError, err` ve `print >> sys.stderr, err` Python 2 yazımıdır. Python 3'te `except ImportError as err` ve `print(err, file=sys.stderr)` yazılır."},
+{sec:"SDN",f:"sd",c:[[5,19]],h:[16],q:"(Python 2'de) Makinede Mininet kurulu değilse program ne yapar?",
+ o:["Hatayı standart hata çıktısına yazıp 1 koduyla çıkar","Mininet'i internetten indirip kurar ve devam eder","Hatayı yok sayıp `deneme()`'yi çalıştırır","Ağı kontrolörsüz kurar","Hiçbir şey yazmadan sonsuz döngüye girer"],
+ exp:"`from mininet...` satırı `ImportError` verir, `except` bloğu hatayı yazar ve `sys.exit(1)` programı bitirir. 0 dışındaki çıkış kodu hata demektir."},
+
+// ───────────── KARIŞIK ─────────────
+{sec:"KARMA",f:"sm",gizli:1,c:[[21,30]],q:"Bu parça hangi protokolün istemcisine aittir?",
+ o:["SMTP","FTP","HTTP","SNMP","DNS"],
+ exp:"İpucu `helo` ve `quit`: metin tabanlı SMTP komutları. İstemcinin yazmadan önce okuması da SMTP'ye uyar."},
+{sec:"KARMA",f:"sn",gizli:1,c:[[70,77]],q:"Bu parça hangi protokolle ilgilidir?",
+ o:["SNMP","SMTP","FTP","HTTP","OpenFlow"],
+ exp:"İpucu topluluk adı (`setCommunity`). Tekrar sayısı ve zaman aşımının elle verilmesi UDP kullanıldığını da gösterir."},
+{sec:"KARMA",f:"fs",gizli:1,c:[[14,20]],q:"Bu parça ne tür bir programa aittir?",
+ o:["TCP sunucu","TCP istemci","UDP sunucu","UDP istemci","HTTP istemcisi"],
+ exp:"`ServerSocket` + `accept()` = TCP sunucu. TCP istemci `new Socket(adres, port)` ile başlar, UDP'de ise iki taraf da `DatagramSocket` kullanır."},
+{sec:"KARMA",f:"sn",gizli:1,c:[],q:"Hocanın verdiği uygulama katmanı kodlarından hangisi taşıma katmanında **UDP** kullanır?",
+ o:["SNMP yöneticisi","SMTP istemcisi","HTTP istemcisi","FTP dosya sunucusu","FTP dosya istemcisi"],
+ ac:[[41,43]],
+ exp:"Diğer dördü `Socket` ya da `ServerSocket` ile TCP bağlantısı açıyor."},
+{sec:"KARMA",f:"sm",gizli:1,c:[],q:"Kodlarda kullanılan port numaraları hangi şıkta doğru eşleştirilmiştir?",
+ o:["SMTP 25, HTTP 80, SNMP 161, dosya sunucusu 13267","SMTP 80, HTTP 25, SNMP 161, dosya sunucusu 21","SMTP 25, HTTP 443, SNMP 162, dosya sunucusu 13267","SMTP 110, HTTP 80, SNMP 161, dosya sunucusu 20","SMTP 25, HTTP 80, SNMP 13267, dosya sunucusu 161"],
+ ac:[[10,10],["ht",21,21],["sn",33,33],["fs",14,14]],
+ exp:"13267 standart bir port değildir, örnekte rastgele seçilmiş. Gerçek FTP 21 (kontrol) ve 20 (veri) kullanır."},
+{sec:"KARMA",f:"fs",gizli:1,c:[[51,56],["ht",43,45]],q:"İki okuma döngüsünde akışın bittiği nasıl anlaşılıyor?",
+ o:["`read()` -1, `readLine()` `null` döndürür","İkisi de -1 döndürür","İkisi de `null` döndürür","`read()` `null`, `readLine()` -1 döndürür","`read()` 0, `readLine()` boş metin döndürür"],
+ ah:[56],
+ exp:"`read()` sayı (`int`), `readLine()` nesne (`String`) döndürdüğü için bitiş işaretleri de farklıdır."},
+{sec:"KARMA",f:"ht",gizli:1,c:[[29,31],["re",35,39]],q:"Birinci parça Java, ikincisi C#. İkisi de HTTP isteği yapıyor. Aradaki temel fark nedir?",
+ o:["Birincisi isteği sokete elle yazar, ikincisinde bunu hazır sınıf yapar","Birincisi TCP üzerinden, ikincisi UDP üzerinden istek gönderir","Birincisi sunucu, ikincisi istemcidir","Birincisi yalnız GET, ikincisi yalnız POST gönderebilir","Birincisi şifreli, ikincisi açık metin gönderir"],
+ exp:"`HttpWebRequest` bağlantıyı, istek satırını, `Host` başlığını ve sondaki boş satırı kendisi halleder. İkisinin altında da TCP vardır."}
+];
+
+const SEC_COLOR = {"FTP": "var(--s1)", "SMTP": "var(--s2)", "SNMP": "var(--s3)", "HTTP": "var(--s4)", "REST": "var(--s5)", "SDN": "var(--s6)", "KARMA": "var(--s7)"};
+const SEC_NAME = {"FTP": "Dosya aktarımı: FTP sunucu ve istemci (Java)", "SMTP": "SMTP istemcisi (Java)", "SNMP": "SNMP yöneticisi (Java, snmp4j)", "HTTP": "HTTP istemcisi (Java)", "REST": "REST API istemcisi (C#)", "SDN": "SDN topolojisi (Python, Mininet)", "KARMA": "Karışık: hangi kod, hangi protokol?"};
+const LETTERS = "ABCDE";
+const KEY = "kod-test-v1";
+
+// Sabit karıştırma: her soru her açılışta aynı şık sırasıyla gelir.
+function seeded(n){ let x = (n + 1) * 2654435761 % 4294967296; return () => { x = (x * 1664525 + 1013904223) % 4294967296; return x / 4294967296; }; }
+Q.forEach((q, i) => {
+  q.id = i;
+  const r = seeded(i * 7 + 3);
+  const idx = q.o.map((_, k) => k);
+  for (let k = idx.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [idx[k], idx[j]] = [idx[j], idx[k]]; }
+  q.order = idx; // order[görünen konum] = orijinal indeks
+});
+
+let answers = {};
+try { answers = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { answers = {}; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch (e) {} }
+
+let fSec = "all", fOnly = null, revealAll = false;
+const main = document.getElementById("main");
+
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function fmt(s){ return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>"); }
+
+// Kod parçası: aralıklar dosyaya göre gruplanır, arası atlanan satırlar ⋮ ile gösterilir
+function codeHtml(q, ranges, open){
+  const groups = [];
+  ranges.forEach(r => {
+    const [f, a, b] = typeof r[0] === "string" ? r : [q.f, ...r];
+    const g = groups[groups.length - 1];
+    if (g && g.f === f) g.r.push([a, b]); else groups.push({f, r: [[a, b]]});
+  });
+  return groups.map(g => {
+    const L = SRC[g.f].l, all = g.r.flatMap(([a, b]) => L.slice(a - 1, b)).filter(s => s.trim());
+    const ind = Math.min(...all.map(s => s.match(/^ */)[0].length));
+    const rows = g.r.map(([a, b], k) => {
+      let out = k ? `<span class="ln gap"><i>⋮</i></span>` : "";
+      for (let n = a; n <= b; n++) {
+        const own = g.f === q.f, s = L[n - 1];
+        const hl = own && ((q.h || []).includes(n) || (open && (q.ah || []).includes(n)));
+        let h;
+        if (own && q.b && q.b[0] === n) {
+          const [x, y] = s.split(q.b[1]);
+          h = esc(x.slice(ind)) + (open ? `<mark>${esc(q.b[1])}</mark>` : `<span class="blank" role="img" aria-label="boşluk"></span>`) + esc(y);
+        } else h = esc(s.slice(ind));
+        out += `<span class="ln${hl ? " hl" : ""}"><i>${n}</i>${h}</span>`;
+      }
+      return out;
+    }).join("");
+    const name = q.gizli && !open ? "" : `<div class="fn">${esc(SRC[g.f].n)}</div>`;
+    return `<div class="code">${name}<pre tabindex="0"><span class="in">${rows}</span></pre></div>`;
+  }).join("");
+}
+
+function render(){
+  main.innerHTML = "";
+  let lastSec = null, list = null, shown = 0;
+  Q.forEach(q => {
+    if (fSec !== "all" && q.sec !== fSec) return;
+    const a = answers[q.id];
+    if (fOnly === "wrong" && !(a !== undefined && a !== 0)) return;
+    if (fOnly === "blank" && a !== undefined) return;
+    if (q.sec !== lastSec) {
+      lastSec = q.sec;
+      const h = document.createElement("h2");
+      h.className = "section-head";
+      h.style.color = SEC_COLOR[q.sec];
+      const cnt = Q.filter(x => x.sec === q.sec).length;
+      h.innerHTML = `<span>${SEC_NAME[q.sec]}</span><small>${cnt} soru</small>`;
+      main.appendChild(h);
+      list = document.createElement("div"); list.className = "list"; main.appendChild(list);
+    }
+    list.appendChild(card(q)); shown++;
+  });
+  if (!shown) main.innerHTML = `<p class="empty">Bu filtrede gösterilecek soru yok.</p>`;
+  stats();
+}
+
+function card(q){
+  const el = document.createElement("article");
+  el.className = "q"; el.style.setProperty("--sec", SEC_COLOR[q.sec]); el.id = "q" + q.id;
+  const a = answers[q.id];
+  const answered = a !== undefined;
+  const open = answered || revealAll;
+  el.innerHTML = `
+    <div class="q-top">
+      <span class="num">Soru ${q.id + 1}</span>
+      <span class="tag">${q.sec}</span>
+      ${q.gizli ? "" : `<span class="src">${esc(SRC[q.f].n)}</span>`}
+    </div>
+    <h3>${fmt(q.q)}</h3>
+    ${codeHtml(q, q.c, open)}
+    <div class="opts"></div>`;
+  const opts = el.querySelector(".opts");
+  q.order.forEach((orig, pos) => {
+    const b = document.createElement("button");
+    b.className = "opt" + (q.m ? " mono" : ""); b.type = "button"; b.id = `q${q.id}o${pos}`;
+    b.innerHTML = `<span class="l">${LETTERS[pos]}</span><span></span>`;
+    if (q.m) b.lastChild.textContent = q.o[orig]; else b.lastChild.innerHTML = fmt(q.o[orig]);
+    if (open) {
+      b.disabled = true;
+      if (orig === 0) b.classList.add("is-right");
+      else if (answered && orig === a) b.classList.add("is-wrong");
+      else b.classList.add("dim");
+    } else {
+      b.addEventListener("click", () => { answers[q.id] = orig; save(); el.replaceWith(card(q)); stats(); });
+    }
+    opts.appendChild(b);
+  });
+  if (open) {
+    const rightPos = q.order.indexOf(0);
+    const fb = document.createElement("div"); fb.className = "fb";
+    let verdict = "";
+    if (answered) verdict = a === 0
+      ? `<div class="verdict ok">Doğru. Cevap ${LETTERS[rightPos]}.</div>`
+      : `<div class="verdict bad">Yanlış. Doğru cevap ${LETTERS[rightPos]}.</div>`;
+    fb.innerHTML = `${verdict}
+      ${q.ac ? codeHtml(q, q.ac, true) : ""}
+      <p class="exp">${fmt(q.exp)}</p>`;
+    el.appendChild(fb);
+  }
+  return el;
+}
+
+function stats(){
+  const total = Q.length;
+  const done = Object.keys(answers).length;
+  const ok = Object.values(answers).filter(v => v === 0).length;
+  const bad = done - ok;
+  document.getElementById("s-total").textContent = total;
+  document.getElementById("s-done").textContent = done;
+  document.getElementById("s-ok").textContent = ok;
+  document.getElementById("s-bad").textContent = bad;
+  document.getElementById("s-pct").textContent = "%" + (done ? Math.round(ok / done * 100) : 0);
+  document.getElementById("p-ok").style.width = (ok / total * 100) + "%";
+  document.getElementById("p-bad").style.width = (bad / total * 100) + "%";
+}
+
+document.querySelectorAll("[data-sec]").forEach(b => b.addEventListener("click", () => {
+  fSec = b.dataset.sec;
+  document.querySelectorAll("[data-sec]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+}));
+document.querySelectorAll("[data-only]").forEach(b => b.addEventListener("click", () => {
+  fOnly = fOnly === b.dataset.only ? null : b.dataset.only;
+  document.querySelectorAll("[data-only]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.only === fOnly)));
+  render();
+}));
+const reveal = document.getElementById("b-reveal");
+reveal.addEventListener("click", () => {
+  revealAll = !revealAll;
+  reveal.textContent = revealAll ? "Cevapları gizle" : "Tüm cevapları göster";
+  render();
+});
+const reset = document.getElementById("b-reset");
+let armed = false;
+reset.addEventListener("click", () => {
+  if (!armed) { armed = true; reset.textContent = "Emin misin? Tekrar bas"; setTimeout(() => { armed = false; reset.textContent = "Sıfırla"; }, 3000); return; }
+  armed = false; reset.textContent = "Sıfırla";
+  answers = {}; save(); revealAll = false; reveal.textContent = "Tüm cevapları göster"; render();
+});
+
+render();
+</script>
+
+</body>
+</html>
